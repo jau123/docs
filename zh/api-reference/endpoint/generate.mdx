@@ -23,7 +23,7 @@ POST /api/generate/v2
 <ParamField body="prompt" type="string" required>
   GPT Image 2 与 2.5 的长提示词会自动压缩以适配模型限制，请明确写出关键要求和需要保留的内容。
 
-  要生成的图片或视频的文本描述。要引用已创建的角色，在文本中内嵌 `[character:<uuid>]` ——例如 `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`。每次生成最多引用 3 个角色。
+  要生成的图片或视频的文本描述。要引用已创建的角色，在文本中内嵌 `[character:<uuid>]` ——例如 `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`。每次生成最多引用 3 个角色，且受所选模型进一步限制；GIF/SVG 引导图共用最多两个名额。
 
   支持范围：所有接受参考图的图片模型（Flux 3 Image Klein 除外）+ 视频侧 **Seedance 2.5 / 2.0 和 HeyGen**。角色图片与用户上传图片共用内容参考图预算。模型不支持、角色不存在或无权访问、引用数超限均返回 `400`（`characters_not_supported`、`character_not_found`、`too_many_characters`）；部分角色需要更高的 `tier`（`character_tier_required`）。
 
@@ -37,7 +37,7 @@ POST /api/generate/v2
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
-  常用取值：图片 `gpt-image-2.5`、`gpt-image-2`、`nanobanana-2.1`、`nanobanana-2`、`midjourney-v8.1`；视频 `seedance-2-5`、`seedance-2-0`、`veo-3.1`。
+  常用取值：图片 `gpt-image-2.6`、`gpt-image-2.5`、`gpt-image-2`、`nanobanana-2.1`、`nanobanana-2`、`midjourney-v8.1`；视频 `seedance-2-5`、`seedance-2-0`、`veo-3.1`。
 
   Nanobanana 2.1 使用 `modelId: "nanobanana-2.1"`，`resolution: "2K"` 为 5 积分，`"4K"` 为 8 积分。它与 `nanobanana-2` 是独立模型，后者仍可使用，两种分辨率均为 5 积分。
 
@@ -69,15 +69,15 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="quality" type="string">
-  质量选项按模型区分。GPT Image 2.5 支持 `low`（Standard）、`medium`（Medium）、`high`（High）、`xhigh`（Extra High）、`max`（Max）。GPT Image 2 仅支持 `low` / `medium` / `high`。GPT Image 模型省略此字段或传 `auto` 时使用模型配置的默认值（当前为 `low`）。
+  质量选项按模型区分。GPT Image 2.5 和 2.6 支持 `low`（Standard）、`medium`（Medium）、`high`（High）、`xhigh`（Extra High）、`max`（Max）。GPT Image 2 仅支持 `low` / `medium` / `high`。GPT Image 模型省略此字段或传 `auto` 时使用模型配置的默认值（当前为 `low`）。
 
   Grok Imagine Image 2.0 支持 `low`（Standard，默认）/ `medium`。通过[模型列表](/zh/api-reference/endpoint/models)读取 `extra_config.qualities` 与 `extra_config.pricing`。GPT 不支持的质量值返回 `400` / `unsupported_quality`。
 </ParamField>
 
 <ParamField body="modelVariant" type="string">
-  仅 GPT Image 2.5 支持：`sunburst`（质量优先，配置默认值）或 `flare`（速度优先）。两者都支持图片生成和参考图编辑，同分辨率、同质量下同价。添加参考图不会自动改变此设置。
+  仅 GPT Image 2.5 和 2.6 支持：`sunburst`（质量优先，配置默认值）或 `flare`（速度优先）。两者都支持图片生成和参考图编辑，同分辨率、同质量下同价。添加参考图不会自动改变此设置。
 
-  与 `modelId: "gpt-image-2.5"` 一起使用。不要把型号选项名称当作独立模型 ID，也不要为 GPT Image 2 或其他模型传此字段。非法组合返回 `400` / `unsupported_model_variant`。
+  与兼容的 GPT Image 2.5 或 2.6 模型 ID 一起使用。不要把型号选项名称当作独立模型 ID，也不要为 GPT Image 2 或其他模型传此字段。非法组合返回 `400` / `unsupported_model_variant`。
 </ParamField>
 
 <ParamField body="referenceImages" type="string[]">
@@ -87,7 +87,7 @@ POST /api/generate/v2
 
   | 上限 | 模型 |
   | --- | --- |
-  | 16 | GPT Image 2.5, GPT Image 2.0 |
+  | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
   | 14 | Nanobanana 2 / 2.1、Nanobanana Pro |
   | 10 | Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
@@ -209,6 +209,72 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
   对于新的 API Token 请求，此 UUID 标识所属账号的一次逻辑尝试；提交前应保存 ID 和精确输入。沿用原 ID 与相同参数可恢复该尝试；已经建单时返回 `deduped: true`，不再扣费。修改参数返回 `409 idempotency_conflict`，不同账务上下文可能返回 `request_id_collision`，不能自动换 ID 绕过。详见[按请求 ID 恢复](/zh/api-reference/endpoint/requests)。MCP 普通生成把此句柄称为 `requestId`。
 </ParamField>
 
+## 图片格式与标注编辑
+
+先检查所选[模型](/zh/api-reference/endpoint/models)的 `imageOutput`。以下能力因模型而异，并非所有图片模型都支持。
+
+| 字段 | 取值和行为 |
+| --- | --- |
+| `outputFormat` | `png`、`jpeg`、`webp`、`gif`、`svg`，以 `imageOutput.formats` 为准。GIF 和 SVG 必须使用匹配的模型 ID。 |
+| `imageBackground` | `auto`、`opaque`、`transparent`。透明仅支持 `transparentFormats` 列出的格式（PNG/WebP）；GIF/SVG 仅接受 `auto`。 |
+| `imageComplexity` | `low`、`medium`、`high`，须在 `imageOutput.complexities` 中。普通生成省略时使用 `extra_config.defaultComplexity`；2.6 标注静态图片编辑省略时默认为 `medium`，目前不额外加价。 |
+| `gifOptions` | 仅 GIF：同时提供 `frameSize`、`frameCount`、`frameDurationMs`，或省略整个对象使用默认值。 |
+| `imageMask` | PNG 蒙版的 `{ url, width, height }`。透明像素标记修改区域，不透明区域用于引导保留，但不保证像素完全一致。 |
+| `imageMarkup` | 透明 PNG 上可见彩色标注的 `{ url, width, height }`。用文字描述修改目标；标注仅用于引导，不属于最终结果。 |
+
+### GIF 示例
+
+使用 `gpt-image-2.6-gif` 和 `outputFormat: "gif"`。通过 `gifOptions.frameSize` 设置尺寸，省略 `aspectRatio` 和 `resolution`。循环时长为 `frameCount × frameDurationMs`。
+
+```json
+{
+  "prompt": "一只小猫眨眼的无缝循环动画",
+  "modelId": "gpt-image-2.6-gif",
+  "outputFormat": "gif",
+  "gifOptions": { "frameSize": "384x384", "frameCount": 8, "frameDurationMs": 250 }
+}
+```
+
+本例为两秒循环。目前的帧数范围：
+
+| 帧尺寸 | 帧数 |
+| --- | --- |
+| `288x288`、`384x384`、`512x288`、`288x512`、`512x512` | 2–16 |
+| `768x768` | 2–12 |
+| `1024x512`、`1024x576`、`576x1024` | 2–9 |
+
+每帧时长为 20–2000 毫秒，按 10 毫秒递增。默认 512×512、9 帧、每帧 200 毫秒。最新取值请读 `imageOutput.gif.frameLimits`、`defaults` 及每帧时长限制。新建 GIF/SVG 可用 `referenceImages` 引导，遵守当前模型上限（目前两张），已选角色共用名额。这些是引导图，不是接续已有 GIF/SVG 编辑会话的方式；继续修改已有结果请使用 MeiGen 编辑器。
+
+### SVG 与透明静态图片
+
+```json
+{
+  "prompt": "简洁的横版植物徽标",
+  "modelId": "gpt-image-2.6-svg",
+  "outputFormat": "svg",
+  "aspectRatio": "16:9"
+}
+```
+
+SVG 支持模型列表中的比例及 Auto，并非仅限 1:1。要生成透明静态图片，请改用 `modelId: "gpt-image-2.6"`、`outputFormat: "png"`、`imageBackground: "transparent"` 并提供提示词。
+
+### 标注静态图片编辑
+
+先检查 `imageOutput.editing.imageMask` / `imageMarkup`。显式选择兼容的静态图片模型（`gpt-image-2.5` 或 `gpt-image-2.6`）；GIF/SVG 不支持这两个字段。将完整原图放在 `referenceImages` 第一项，只提供**一种**标注类型，不能混用，也不能与已保存角色一起使用。
+
+标注必须为可公开访问的 HTTPS PNG，最大 10 MiB，宽高与原图完全一致。蒙版最大 3600 万像素，彩色标注最大 16,777,216 像素。原图与标注 URL 均须直接公开访问，不能含凭证、片段或自定义端口。MCP 不支持标注编辑的本地原图路径，普通上传可能改变尺寸。保持原图与标注分离；恢复任务时保留相同 URL、尺寸和请求 ID。
+
+```json
+{
+  "prompt": "将标记的靠垫改为蓝色，保留房间其他内容",
+  "modelId": "gpt-image-2.6",
+  "referenceImages": ["https://your-public-host.example/original.png"],
+  "imageMarkup": { "url": "https://your-public-host.example/annotations.png", "width": 1024, "height": 1024 }
+}
+```
+
+将示例 URL 替换为尺寸匹配的真实原图与标注。REST 恢复请求请增加 UUID `idempotencyKey`，MCP 使用 `requestId`。不要在已有 ID 下更改输入。
+
 ## 响应
 
 <ResponseField name="success" type="boolean">
@@ -316,6 +382,8 @@ GET /api/generate/v2/status/:generationId
   "aspectRatio": "16:9"
 }
 ```
+
+GIF 的 `imageUrl` / `imageUrls` 指向动画结果。SVG 的这两个字段为 PNG 预览图；下载 SVG 原文件请使用 **`vectorOutput.url`**。`vectorOutput` 另含 `width`、`height`，保存或展示时应区分原文件和预览图。
 
 ### 响应（视频已完成）
 

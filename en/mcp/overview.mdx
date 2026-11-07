@@ -14,3 +14,7 @@ Use MeiGen in ChatGPT or [connect your MCP client](/en/mcp/remote). For an exist
 Search the gallery with `search_gallery`. Search uses the account’s search allowance. Image and video generation use purchased credits. Check the available models and prices with `list_models` before generating.
 
 For available tools and permissions, see [the tool reference](/en/mcp/remote#tools). For a cutout, poster or other image workflow, get the required materials and price with `list_skills`. See [Skills inputs](/en/api-reference/skills/overview), [video drafts](/en/mcp/drafts) and [recovering a request](/en/mcp/composable-workflows).
+
+## GIF, SVG and image editing
+
+Ask for a looping GIF or a scalable SVG with `generate_image`, using the format's model from `list_models`. Remote connections and local npm **3.4.0** support these formats, transparent stills and compatible annotated edits. See [format examples](/en/mcp/remote#image-formats-and-editing) and the [API contract](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).

@@ -116,8 +116,8 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 | `insufficient_credits` | 402 | 本次请求的可用积分不足 |
 | `premium_model_paywall` | 402 | 所选模型需要购买积分（每日免费积分不适用） |
 | `unsupported_quality` | 400 | 所选 GPT Image 模型不支持此质量档位 |
-| `unsupported_model_variant` | 400 | 型号选项不合法，或为 GPT Image 2.5 以外的模型传了 `modelVariant` |
-| `invalid_model` | 400 | 显式拒绝技能专用模型 ID 或不支持的 GPT Image 2.5 模型配置；普通模型不存在/未启用的校验可能返回 `invalid_input` |
+| `unsupported_model_variant` | 400 | 型号选项不合法，或为不支持此选项的模型传了 `modelVariant` |
+| `invalid_model` | 400 | 显式拒绝技能专用模型 ID 或不支持的 GPT Image 模型配置；普通模型不存在/未启用的校验可能返回 `invalid_input` |
 | `unsupported_duration` | 400 | 该模型不支持这个时长 |
 | `unsupported_tier` | 400 | 该模型不支持这个档位 |
 | `unsupported_resolution` | 400 | 该模型/档位不支持这个分辨率 |

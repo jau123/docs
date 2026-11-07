@@ -17,11 +17,11 @@ After adding references, type `@` and select an item. Each type is numbered sepa
 
 Create a character once and reference it across generations, so the same figure stays consistent from image to image — and into video.
 
-1. Click the **Characters** button above the prompt editor (available in both the image and video sidebars)
+1. Open the prompt editor’s **…** menu and choose **Characters** (image and video sidebars)
 2. In **Create Character**, give it a name and add **1–4 images** — upload them, or pick from your recent creations
 3. Back in the prompt, type `@` and select the character: *"@Mia standing in a neon-lit alley, cinematic lighting"*
 
-You don't need to attach the character's images as reference images again — selecting it in the prompt is enough. Rename or delete characters under **My Characters**; deleting one breaks the prompts that reference it.
+You don't need to attach the character's images as reference images again — selecting it in the prompt is enough. Rename or delete characters under **Assets → Characters**; deleting one breaks the prompts that reference it.
 
 <Tip>
   Best results: give the character one vertical full-body shot plus one neutral face close-up of the same character.
@@ -32,7 +32,7 @@ You don't need to attach the character's images as reference images again — se
 </Warning>
 
 <Note>
-  **Limits** — there is a cap on how many characters an account can keep, and on how many you can create per day. The dialog tells you when you reach it; delete unused characters under **My Characters** to free up room.
+  **Limits** — there is a cap on how many characters an account can keep, and on how many you can create per day. The dialog tells you when you reach it; delete unused characters under **Assets → Characters** to free up room.
 
   Select a model that supports saved characters. See [model capabilities](/en/features/models).
 
@@ -47,16 +47,18 @@ Type `#` to pick a color for a specific subject. Select **Translate** to turn yo
 
 Use **Enhance Prompt** to expand a short description with details about composition, lighting or materials.
 
-### AI Edit
+<a id="ai-edit" />
+
+### Rewrite Prompt
 
 Give the AI a one-line instruction to make a precise change to your current prompt — not a full rewrite.
 
-1. Click **AI Edit** above the prompt editor
+1. Open the prompt editor’s **…** menu and choose **Rewrite Prompt**
 2. Describe the change, e.g. *"make the lighting warmer"* or *"change the cat to a dog"*
 3. The AI applies just that change and leaves the rest of the prompt untouched
 
 <Note>
-  AI Edit shares a daily quota with [Prompt Enhancement](#prompt-enhancement) and Storyboard, and doesn't spend generation credits.
+  Rewrite Prompt shares a daily quota with [Prompt Enhancement](#prompt-enhancement) and Storyboard, and doesn't spend generation credits.
 </Note>
 
 ### Keyboard Shortcuts
@@ -99,14 +101,34 @@ Choose **Auto** to let MeiGen select the aspect ratio, or pick a supported ratio
 
 For model-specific settings such as GPT Image quality or Midjourney style weight, see the [model guide](/en/features/models) and [parameter reference](/en/api-reference/endpoint/generate).
 
-## Describe Image
+## Image Formats and Editing
 
-See an image you like but don't know how to describe it? **Describe Image** uses AI vision to analyze an image and generate a detailed text prompt that captures its content, style, and composition.
+Choose **GPT Image 2.6**, then choose PNG, GIF or SVG. Format availability follows your model list. Use PNG when you need a transparent background; JPEG and WebP output are also available through the API. In **Preference**, choose quality-first or speed-first and a Complexity level. See [model options and prices](/en/features/models#gpt-image-26).
+
+For GIF, adjust frame size, frame count and timing in its settings. Larger sizes allow fewer frames. SVG supports Auto and the model's other aspect ratios; download the SVG original when you need a scalable file, rather than its PNG preview.
+
+### Make a GIF
+
+Open a supported image and choose **Make a GIF** in the editor tools. On desktop, this opens a canvas for the image. Auto selects a supported frame shape close to the source, so an exact ratio match is not always possible. Optionally describe the movement, review settings and credits, then select **Run**. The original guides the starting frame and composition; it is not a guarantee of pixel-identical preservation.
+
+### Edit and erase
+
+Choose **Edit** to describe a change to the current image. To point at a detail, add a comment. Check the output resolution and price before running.
+
+For **Erase**, paint over the object, choose one of the three brush sizes and undo strokes as needed. A stroke does not submit a task. Select **Run** when ready; no prompt is required. Desktop also supports `Cmd+Z` / `Ctrl+Z`. The tool chooses 1K or 2K to suit the source and currently costs **4 credits** in either case. Review the result: removal can affect nearby detail.
+
+On mobile, swipe the editor toolbar to see all tools. Available actions depend on the result: GIF/SVG do not offer pixel-only tools such as Erase, Cutout or Upscale. GIF is not offered as a reference image. Remix is available for eligible prompt-based generations; enhancement and other results without a reusable prompt do not offer it.
+
+<a id="describe-image" />
+
+## Image to Prompt
+
+See an image you like but don't know how to describe it? **Image to Prompt** uses AI vision to analyze an image and generate a detailed text prompt that captures its content, style, and composition.
 
 ### How to Use
 
-1. **Image detail dialog** — open any image's detail view and click the **Describe Image** button. The AI analyzes the image and generates a descriptive prompt.
-2. **Drag and drop** — drag any external image (or a gallery card) onto the **Describe Image dropzone** above the prompt editor in the generation sidebar.
+1. Open the prompt editor’s **…** menu and choose **Image to Prompt**, then select an image. The same action is available on supported image-detail menus.
+2. On desktop, you can also drag an image or gallery card onto the prompt-tools area.
 
 ## Video Generation
 

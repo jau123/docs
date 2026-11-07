@@ -14,6 +14,7 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 
 | Model | Credits | Speed | Ref Images | App | Best For |
 | --- | --- | --- | --- | --- | --- |
+| **GPT Image 2.6** | 4–88; GIF/SVG 4–28 | Varies by settings | 16; GIF/SVG 2 | Compatible versions | Still images, GIF and SVG |
 | **GPT Image 2.5** | 4–88 (by resolution × quality) | Depends on quality and variant | 16 | See availability note | Generation and editing, five quality levels, Sunburst / Flare |
 | **GPT Image 2.0** | 2–80 (by resolution × quality) | Fast (~30s) | 16 | ✓ | Instruction following, text rendering, multi-reference scenes |
 | **Nanobanana Pro** | 10 | Fast (~34s) | 14 | ✓ | High quality, complex scenes |
@@ -35,6 +36,26 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 
 ## Image Models
 
+### GPT Image 2.6
+
+Create still images, looping GIFs and SVG illustrations on Web and compatible iOS/Android versions. For API/MCP, select the model for the format:
+
+| Format | Model ID | References | Size controls |
+| --- | --- | --- | --- |
+| PNG / JPEG / WebP | `gpt-image-2.6` | Up to 16 | 1K / 2K / 4K and supported aspect ratios |
+| GIF | `gpt-image-2.6-gif` | Up to 2 guides | Frame size, count and duration |
+| SVG | `gpt-image-2.6-svg` | Up to 2 guides | Supported aspect ratios; 1K preview |
+
+Still images use the same [resolution × quality prices as GPT Image 2.5](#gpt-image-25): **4 credits** for 1K Standard. GIF and SVG currently cost **4 / 6 / 12 / 18 / 28 credits** for Standard / Medium / High / Extra High / Max. GIF size, frame count and timing do not add credits within the supported limits. Confirm current prices before submitting.
+
+**Preference** groups quality-first / speed-first with **Complexity** (Low / Medium / High). Complexity does not add credits; ordinary 2.6 generation defaults to High, GIF/SVG to Low. Canvas edits can use their own defaults. Higher settings can take longer; they do not guarantee a particular result.
+
+Still images and SVG support Auto and the ratios returned by the catalog, including 27:16, 16:27, 9:8 and 8:9. GIF uses its own frame sizes and is not restricted to a square. For a new GIF or SVG, each selected saved character occupies one guide slot; uploaded references share the limit. Existing GIF/SVG editing is available in the MeiGen editor.
+
+Use PNG or WebP for a transparent still image. SVG results include a preview and a downloadable SVG original. See [format parameters and examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
+
+---
+
 ### GPT Image 2.5
 
 For precise generation and editing. Select one public model ID and choose how to balance quality and speed.
@@ -47,7 +68,7 @@ For precise generation and editing. Select one public model ID and choose how to
 | **Resolutions** | 1K, 2K, 4K |
 | **Quality** | Standard / Medium / High / Extra High / Max |
 | **Variant** | Sunburst: quality priority (default); Flare: speed priority |
-| **Aspect ratios** | 1:1, 3:2, 2:3, 16:9, 9:16, 4:3, 3:4, 5:4, 4:5, 21:9, 9:21, 3:1, 1:3 |
+| **Aspect ratios** | 1:1, 3:2, 2:3, 16:9, 9:16, 4:3, 3:4, 5:4, 4:5, 21:9, 9:21, 3:1, 1:3, 27:16, 16:27, 9:8, 8:9 |
 
 **Credits per image:**
 
@@ -59,7 +80,7 @@ For precise generation and editing. Select one public model ID and choose how to
 
 Sunburst and Flare cost the same at the same resolution and quality. Adding reference images or changing the aspect ratio does not add credits. Higher quality can take longer; there is no fixed completion-time guarantee.
 
-When selected, the configured starting settings are **2K Standard (6 credits) on desktop** and **1K Standard (4 credits) on mobile**, with Sunburst. Saved settings may differ.
+Read the current default resolution from the catalog and review the form before submitting; an editor or an explicit retry may use different settings.
 
 Both variants accept text-only prompts and reference images. For an edit, specify what to change and what to preserve. For a person, product, or style reference, explain the role of each image. Attaching a reference does not automatically switch variants.
 

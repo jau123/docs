@@ -23,7 +23,7 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="prompt" type="string" required>
   Long prompts for GPT Image 2 and 2.5 are automatically shortened to fit model limits. Keep essential instructions and preservation constraints explicit.
 
-  The text description of the image or video to generate. To reference a saved character, include `[character:<uuid>]` inline — e.g. `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`. Up to 3 character references per generation.
+  The text description of the image or video to generate. To reference a saved character, include `[character:<uuid>]` inline — e.g. `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`. Up to 3 character references per generation, further limited by the selected model; GIF/SVG guides share a maximum of two slots.
 
   Supported on image models that accept reference images (all except Flux 3 Image Klein) and on **Seedance 2.5 / 2.0 and HeyGen** for video. Character images consume the same content-reference image budget as user-uploaded images. An unsupported model, a nonexistent or inaccessible character, or too many references returns `400` (`characters_not_supported`, `character_not_found`, `too_many_characters`); some characters require a higher `tier` (`character_tier_required`).
 
@@ -37,7 +37,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
-  Frequently used values: `gpt-image-2.5`, `gpt-image-2`, `nanobanana-2.1`, `nanobanana-2`, `midjourney-v8.1` (images); `heygen-video-1`, `seedance-2-5`, `seedance-2-0`, `veo-3.1` (video).
+  Frequently used values: `gpt-image-2.6`, `gpt-image-2.5`, `gpt-image-2`, `nanobanana-2.1`, `nanobanana-2`, `midjourney-v8.1` (images); `heygen-video-1`, `seedance-2-5`, `seedance-2-0`, `veo-3.1` (video).
 
   Nanobanana 2.1 uses `modelId: "nanobanana-2.1"` and `resolution: "2K"` (5 credits) or `"4K"` (8 credits). It is separate from `nanobanana-2`, which remains available at 5 credits for either resolution.
 
@@ -70,15 +70,15 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="quality" type="string">
-  Quality is model-specific. GPT Image 2.5 accepts `low` (Standard), `medium` (Medium), `high` (High), `xhigh` (Extra High), and `max` (Max). GPT Image 2 accepts only `low` / `medium` / `high`. For GPT Image models, omit the field or use `auto` to follow the model's configured default (currently `low`).
+  Quality is model-specific. GPT Image 2.5 and 2.6 accept `low` (Standard), `medium` (Medium), `high` (High), `xhigh` (Extra High), and `max` (Max). GPT Image 2 accepts only `low` / `medium` / `high`. For GPT Image models, omit the field or use `auto` to follow the model's configured default (currently `low`).
 
   Grok Imagine Image 2.0 accepts `low` (Standard, default) / `medium`. Read `extra_config.qualities` and `extra_config.pricing` from [List Models](/en/api-reference/endpoint/models). Unsupported GPT quality values return `400` / `unsupported_quality`.
 </ParamField>
 
 <ParamField body="modelVariant" type="string">
-  GPT Image 2.5 only: `sunburst` (quality priority, configured default) or `flare` (speed priority). Both support generation and reference-image editing, with the same price for the same resolution and quality. References do not change this setting automatically.
+  GPT Image 2.5 and 2.6: `sunburst` (quality priority, configured default) or `flare` (speed priority). Both support generation and reference-image editing, with the same price for the same resolution and quality. References do not change this setting automatically.
 
-  Use `modelId: "gpt-image-2.5"` with this field. Do not use the variant names as separate model IDs or pass `modelVariant` with GPT Image 2 or another model. Invalid combinations return `400` / `unsupported_model_variant`.
+  Use a compatible GPT Image 2.5 or 2.6 model ID with this field. Do not use the variant names as separate model IDs or pass `modelVariant` with GPT Image 2 or another model. Invalid combinations return `400` / `unsupported_model_variant`.
 </ParamField>
 
 <ParamField body="referenceImages" type="string[]">
@@ -88,7 +88,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
   | Limit | Models |
   | --- | --- |
-  | 16 | GPT Image 2.5, GPT Image 2.0 |
+  | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
   | 14 | Nanobanana 2 / 2.1, Nanobanana Pro |
   | 10 | Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
@@ -210,6 +210,72 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
   For new API-token requests, the key identifies one logical attempt in the owning account. Reusing it with identical caller inputs recovers that attempt; an existing generation returns `deduped: true` without another charge. Changed inputs return `409 idempotency_conflict`; a different billing context can return `request_id_collision`. Do not automatically allocate a new key to bypass either conflict. See [request-ID recovery](/en/api-reference/endpoint/requests).
 </ParamField>
 
+## Image Formats and Annotated Edits
+
+Check `imageOutput` on the selected [model](/en/api-reference/endpoint/models). These options are model-specific; do not assume every image model accepts them.
+
+| Field | Values and behavior |
+| --- | --- |
+| `outputFormat` | `png`, `jpeg`, `webp`, `gif`, `svg`, as listed in `imageOutput.formats`. GIF and SVG require their matching model ID. |
+| `imageBackground` | `auto`, `opaque`, `transparent`. Transparency is available only for listed `transparentFormats` (PNG/WebP); GIF/SVG accept only `auto`. |
+| `imageComplexity` | `low`, `medium`, `high`, when listed in `imageOutput.complexities`. Omit to use `extra_config.defaultComplexity` for ordinary generation; 2.6 annotated still edits default to `medium` when omitted. Currently no additional credit charge. |
+| `gifOptions` | GIF only: supply `frameSize`, `frameCount` and `frameDurationMs` together, or omit the object for defaults. |
+| `imageMask` | `{ url, width, height }` for a PNG mask. Transparent pixels mark the edit area; opaque areas guide preservation, without guaranteeing identical pixels. |
+| `imageMarkup` | `{ url, width, height }` for visible colored annotations on a transparent PNG. Describe the intended change; the annotations are guidance, not part of the result. |
+
+### GIF example
+
+Use `gpt-image-2.6-gif` with `outputFormat: "gif"`. Set dimensions through `gifOptions.frameSize`; omit `aspectRatio` and `resolution`. Loop length is `frameCount × frameDurationMs`.
+
+```json
+{
+  "prompt": "A small cat blinking in a seamless loop",
+  "modelId": "gpt-image-2.6-gif",
+  "outputFormat": "gif",
+  "gifOptions": { "frameSize": "384x384", "frameCount": 8, "frameDurationMs": 250 }
+}
+```
+
+This example makes a two-second loop. Current frame ranges:
+
+| Frame size | Frames |
+| --- | --- |
+| `288x288`, `384x384`, `512x288`, `288x512`, `512x512` | 2–16 |
+| `768x768` | 2–12 |
+| `1024x512`, `1024x576`, `576x1024` | 2–9 |
+
+Frame delay is 20–2000 ms in 10 ms steps. Defaults are 512×512, 9 frames, 200 ms. Read `imageOutput.gif.frameLimits`, `defaults` and the delay limits for current values. Optional `referenceImages` can guide a new GIF/SVG, within the live model limit (currently two). Saved characters share those slots. These are image guides, not a way to continue an existing GIF/SVG conversation; use the MeiGen editor for that.
+
+### SVG and transparent stills
+
+```json
+{
+  "prompt": "A simple wide botanical emblem",
+  "modelId": "gpt-image-2.6-svg",
+  "outputFormat": "svg",
+  "aspectRatio": "16:9"
+}
+```
+
+SVG supports the ratios in its catalog, including Auto; it is not restricted to 1:1. To request a transparent still instead, use `modelId: "gpt-image-2.6"`, `outputFormat: "png"` and `imageBackground: "transparent"` with your prompt.
+
+### Annotated still-image editing
+
+Check `imageOutput.editing.imageMask` / `imageMarkup` before using them. Use an explicit compatible still-image model (`gpt-image-2.5` or `gpt-image-2.6`); GIF/SVG do not support these fields. Put the exact original source first in `referenceImages` and supply **one** annotation type, never both. Do not combine with saved characters.
+
+The annotation must be a public HTTPS PNG, at most 10 MiB, with exactly the original source width and height. Masks allow up to 36 million pixels; markup up to 16,777,216 pixels. Source and annotation URLs must be direct public HTTPS URLs without credentials, fragments or custom ports. Local annotated source paths are not supported by MCP; ordinary upload may resize them. Keep the original source and overlay separate, and retain the same URLs, dimensions and request ID when recovering a request.
+
+```json
+{
+  "prompt": "Change the marked cushion to blue, keeping the room unchanged",
+  "modelId": "gpt-image-2.6",
+  "referenceImages": ["https://your-public-host.example/original.png"],
+  "imageMarkup": { "url": "https://your-public-host.example/annotations.png", "width": 1024, "height": 1024 }
+}
+```
+
+Replace example URLs with your own matching source and overlay. For REST recovery add a UUID `idempotencyKey`; MCP uses `requestId` for the same purpose. Do not change inputs under an existing ID.
+
 ## Response
 
 <ResponseField name="success" type="boolean">
@@ -319,6 +385,8 @@ Poll this endpoint to check if your image is ready.
   "aspectRatio": "16:9"
 }
 ```
+
+For GIF, `imageUrl` / `imageUrls` point to the animated result. For SVG, those fields contain the PNG preview; download **`vectorOutput.url`** for the SVG original. `vectorOutput` also includes `width` and `height`. Keep the original and preview distinct when saving or displaying results.
 
 ### Response (Video Completed)
 

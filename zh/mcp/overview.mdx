@@ -14,3 +14,7 @@ description: "连接 AI 助手，生成图片与视频、搜索画廊，并使�
 用 `search_gallery` 查找画廊作品，搜索计入账号的搜索额度。生成图片和视频使用充值积分，提交前可用 `list_models` 查看可用模型和价格。
 
 工具名称及权限见[工具清单](/zh/mcp/remote#工具)。制作抠图、海报等作品时，可用 `list_skills` 查询所需素材和价格。另见[图片工作流参数](/zh/api-reference/skills/overview)、[视频草稿](/zh/mcp/drafts)和[中断后恢复任务](/zh/mcp/composable-workflows)。
+
+## GIF、SVG 与图片编辑
+
+要生成循环 GIF 或可缩放 SVG，请使用 `generate_image` 和 `list_models` 中对应格式的模型。远程连接及本地 npm **3.4.0** 支持这些格式、透明静态图片和兼容的标注编辑。参见[格式示例](/zh/mcp/remote#图片格式与编辑)与 [API 参数](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。

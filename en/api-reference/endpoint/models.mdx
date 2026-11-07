@@ -40,8 +40,10 @@ This public endpoint lists active generation models by default. Read `is_default
 </ResponseField>
 
 <ResponseField name="credits_per_generation" type="number">
-  A nominal fallback value. **Do not use it as the price for every configuration.** For GPT Image 2.5 and GPT Image 2, read `extra_config.pricing[resolution][quality]`. Use `extra_config.pricingPerSec` × `duration`, `extra_config.pricingPerCall[tier][duration]` for Veo 3.1, or the reference-video rules below. The authoritative charge is `creditsUsed` in the generate response.
+  A nominal fallback value. **Do not use it as the price for every configuration.** For GPT Image still images, read `extra_config.pricing[resolution][quality]`. Use `extra_config.pricingPerSec` × `duration`, `extra_config.pricingPerCall[tier][duration]` for Veo 3.1, or the reference-video rules below. The authoritative charge is `creditsUsed` in the generate response.
 </ResponseField>
+
+For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512` is the pricing key, not a required square frame. SVG uses `pricing["1K"][quality]`. Read `extra_config.defaultComplexity` for ordinary generation; 2.6 annotated still edits default to `medium` when omitted. Complexity currently adds no credits.
 
 <ResponseField name="supported_ratios" type="string[]">
   Aspect ratios accepted by `aspectRatio`. Seedance additionally accepts `"adaptive"`.
@@ -65,15 +67,21 @@ This public endpoint lists active generation models by default. Read `is_default
   `capabilities.video.referenceVideo` carries `enabled`, `minSeconds` and `maxSeconds` (per clip), plus `maxCount` and `maxTotalSeconds` for the whole array — Seedance 2.5 allows 10 clips totalling 30s, Seedance 2.0 allows 3 clips totalling 15s. `capabilities.video.referenceAudio` has the same shape plus `formats` (`["wav", "mp3"]`) and `requiresVisualReference`: when it is `true` (Seedance 2.0) the request must also carry at least one reference image or reference video, so audio-only generation is rejected. Current responses always include both objects. A response body cached before 2026-09 may still lack them, so treat a missing `referenceVideo` or `referenceAudio` as `{ "enabled": false }` rather than as "unlimited". The additive `referenceAudio.canCombineWithVideo` field defaults to `true` when absent. When `false` (HeyGen), separate reference audio and reference video cannot coexist; audio embedded in video is allowed. Audio seconds are never added to billing. HeyGen retains the content-reference tier for existing clients, but its text and content-reference rates are equal for each resolution.
 </ResponseField>
 
+<ResponseField name="imageOutput" type="object">
+  Present on supported GPT Image models. `formats` lists output formats, `transparentFormats` the formats that accept transparency, and `complexities` the allowed complexity levels (an empty list means unsupported). `editing` declares `imageMask` / `imageMarkup` support, original-source requirements and annotation limits.
+
+  GIF models additionally expose `gif.frameLimits` keyed by exact `widthxheight`, `gif.defaults`, `minFrameDurationMs`, `maxFrameDurationMs` and `frameDurationStepMs` inside `gif`. Use these limits for GIF dimensions, not `supported_ratios` or the pricing resolution key. See [format examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
+</ResponseField>
+
 <ResponseField name="extra_config" type="object">
   Model-specific configuration, kept for backward compatibility. New integrations should prefer `capabilities.video` for video-capability shape (see above); the pricing keys below are still only available here. Keys you may rely on:
 
   | Key | Used by | Description |
   | --- | --- | --- |
   | `resolutions` | Image / video | Allowed values for `resolution` (`"1K"` / `"2K"` / `"3K"` / `"4K"` for image, `"480p"` / `"720p"` / `"1080p"` / `"4k"` for video) |
-  | `qualities` | Image models with quality options | Accepted `quality` values; GPT Image 2.5 has `low`, `medium`, `high`, `xhigh`, `max` |
-  | `defaultQuality` | Image models with quality options | Used when `quality` is omitted or `auto`; GPT Image 2.5 is configured as `low` |
-  | `variants` / `defaultVariant` | GPT Image 2.5 | Accepted `modelVariant` values (`sunburst`, `flare`) and the configured default (`sunburst`) |
+  | `qualities` | Image models with quality options | Accepted `quality` values; GPT Image 2.5 / 2.6 have `low`, `medium`, `high`, `xhigh`, `max` |
+  | `defaultQuality` | Image models with quality options | Used when `quality` is omitted or `auto`; GPT Image 2.5 / 2.6 are configured as `low` |
+  | `variants` / `defaultVariant` | GPT Image 2.5 / 2.6 | Accepted `modelVariant` values (`sunburst`, `flare`) and the configured default (`sunburst`) |
   | `defaultResolution` | Image / video | Resolution used when the request omits `resolution` |
   | `pricing` | Image models with variable prices | Credits by resolution then quality, for example `pricing["2K"]["low"]`; some models expose a number per resolution |
   | `tierResolutions` | Seedance 2.0 / Grok Video 1.5 | Resolutions actually available in each tier, keyed by tier. Takes precedence over the top-level `resolutions` |
@@ -106,13 +114,13 @@ curl https://www.meigen.ai/api/models
       "name": "GPT Image 2.5",
       "provider": "OpenAI",
       "is_default": false,
-      "credits_per_generation": 6,
+      "credits_per_generation": 4,
       "supported_ratios": ["1:1", "3:2", "2:3", "16:9", "9:16", "4:3", "3:4", "5:4", "4:5", "21:9", "9:21", "3:1", "1:3"],
       "max_reference_images": 16,
       "media_type": "image",
       "extra_config": {
         "resolutions": ["1K", "2K", "4K"],
-        "defaultResolution": "2K",
+        "defaultResolution": "1K",
         "qualities": ["low", "medium", "high", "xhigh", "max"],
         "defaultQuality": "low",
         "variants": ["sunburst", "flare"],

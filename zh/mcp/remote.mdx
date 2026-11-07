@@ -178,3 +178,26 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 ```
 
 引用格式以模型的 `capabilities.videoInputs.referenceMentionSyntax` 为准，各类素材从 1 编号。按 `pricingMode` 和 `capabilities.video.billing` 报价：只有明确声明计入输入的模式才加输入视频秒数，`output_only` 只计输出。音频秒数不计费，但音频或内容图可能触发参考档费率。HeyGen 已开放，参考视频是否可用以实时目录为准。遵守 `capabilities.video.referenceAudio.canCombineWithVideo`：为 false 时，不可同时提交视频与单独音频，视频自带音轨可保留。HeyGen 在同一分辨率下的文本和内容参考单价相同；参考视频按输出秒数＋每段视频向上取整后的秒数计费。恢复请求时保留原 requestId 和完全相同的素材。
+
+## 图片格式与编辑
+
+连接后刷新工具列表。GIF/SVG 使用 `generate_image`，不是 `generate_video`；从 `list_models` 选择对应模型并读取 `imageOutput` 和价格。已有本地接入请更新至 [npm 3.4.0](/zh/mcp/setup)，这些选项适用于 MeiGen 供应商，不适用于 BYOK。
+
+```json
+{
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "prompt": "一只小猫眨眼的无缝循环动画",
+  "modelId": "gpt-image-2.6-gif",
+  "outputFormat": "gif",
+  "gifOptions": { "frameSize": "384x384", "frameCount": 8, "frameDurationMs": 250 },
+  "wait": false
+}
+```
+
+仅新生成使用新的 UUID。本例是付费的两秒 GIF；省略 `aspectRatio` 和 `resolution`，GIF 尺寸由 `frameSize` 决定。可选引导图放在 `referenceImages`，远程 OAuth 已选角色共用当前上限（目前两个名额）。本地 npm 可接受普通参考图文件路径，使用已保存角色则需远程连接。
+
+SVG 选择 `gpt-image-2.6-svg`、设置 `outputFormat: "svg"`、省略 `gifOptions`，再选择受支持的 `aspectRatio` 或 `auto`。结果的 `vectorOutput.url` 是 SVG 原文件，`imageUrl` / `urls` 为 PNG 预览图；GIF URL 保留动画。本地下载保存请求的对应格式文件。
+
+透明静态图片选择 `gpt-image-2.6`、`outputFormat: "png"` 或 `"webp"`、`imageBackground: "transparent"`。模型声明支持时可用 `imageComplexity`，目前不额外加价。标注静态图片编辑只使用 `imageMask` 或 `imageMarkup` 中的一种，`referenceImages[0]` 为完整原图；原图和标注均用公开 HTTPS URL，不用本地标注原图文件或已保存角色。参见[限制与示例](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。
+
+继续修改已有 GIF/SVG 请使用 MeiGen 编辑器。查询或恢复任务时保留原请求 ID；失败后的 `creditsStatus` 表示结算状态，不要自动新建付费任务替代。

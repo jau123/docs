@@ -40,8 +40,10 @@ GET /api/models
 </ResponseField>
 
 <ResponseField name="credits_per_generation" type="number">
-  名义兜底值，不能作为所有配置的价格。GPT Image 2.5 与 GPT Image 2 应读取 `extra_config.pricing[resolution][quality]`。视频使用 `extra_config.pricingPerSec` × `duration`、Veo 3.1 的 `pricingPerCall[tier][duration]` 或参考视频计费规则。实扣以生成响应中的 `creditsUsed` 为准。
+  名义兜底值，不能作为所有配置的价格。GPT Image 静态图片应读取 `extra_config.pricing[resolution][quality]`。视频使用 `extra_config.pricingPerSec` × `duration`、Veo 3.1 的 `pricingPerCall[tier][duration]` 或参考视频计费规则。实扣以生成响应中的 `creditsUsed` 为准。
 </ResponseField>
+
+GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是计价键，不代表帧必须是正方形。SVG 使用 `pricing["1K"][quality]`。普通生成省略复杂度时读 `extra_config.defaultComplexity`；2.6 标注静态图片编辑省略时为 `medium`。复杂度目前不额外加价。
 
 <ResponseField name="supported_ratios" type="string[]">
   `aspectRatio` 接受的取值。Seedance 另支持 `"adaptive"`。
@@ -65,15 +67,21 @@ GET /api/models
   `capabilities.video.referenceVideo` 包含 `enabled`、`minSeconds` 和 `maxSeconds`（单条），以及面向整个数组的 `maxCount` 与 `maxTotalSeconds` —— Seedance 2.5 为 10 条、合计 30 秒，Seedance 2.0 为 3 条、合计 15 秒。`capabilities.video.referenceAudio` 结构相同，另加 `formats`（`["wav", "mp3"]`）和 `requiresVisualReference`：为 `true` 时（Seedance 2.0）请求还必须带至少 1 张参考图或 1 条参考视频，纯音频生成会被拒绝。当前响应总是包含这两个对象。早于 2026-09 的缓存响应体仍可能缺少它们，读到没有 `referenceVideo` 或 `referenceAudio` 时按 `{ "enabled": false }` 处理，而不是当作"不限"。增量字段 `referenceAudio.canCombineWithVideo` 缺省按 `true`；为 `false` 时（HeyGen），单独的参考音频不能与参考视频同时提交，视频内置音轨不受影响。音频秒数不计费；HeyGen 保留内容参考档结构以兼容现有客户端，但同一分辨率的文本和内容参考单价相同。
 </ResponseField>
 
+<ResponseField name="imageOutput" type="object">
+  支持的 GPT Image 模型会返回此字段。`formats` 为输出格式，`transparentFormats` 为支持透明的格式，`complexities` 为可选复杂度（空数组表示不支持）。`editing` 声明 `imageMask` / `imageMarkup` 能力、原图要求和标注限制。
+
+  GIF 模型另有 `gif.frameLimits`（按准确的 `宽x高` 索引）、`gif.defaults`，以及 `gif` 内的 `minFrameDurationMs`、`maxFrameDurationMs`、`frameDurationStepMs`。GIF 尺寸应读取这些限制，不用 `supported_ratios` 或计价分辨率键推断。参见[格式示例](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。
+</ResponseField>
+
 <ResponseField name="extra_config" type="object">
   模型特定配置，仅为兼容旧客户端保留。新集成的视频能力形状请优先用上面的 `capabilities.video`；下列定价相关字段仍只能从这里取。可放心使用的字段：
 
   | 字段 | 适用模型 | 说明 |
   | --- | --- | --- |
   | `resolutions` | 图片 / 视频 | `resolution` 允许的取值（图片 `"1K"` / `"2K"` / `"3K"` / `"4K"`，视频 `"480p"` / `"720p"` / `"1080p"` / `"4k"`）|
-  | `qualities` | 支持质量选项的图片模型 | `quality` 的合法值；GPT Image 2.5 为 `low`、`medium`、`high`、`xhigh`、`max` |
-  | `defaultQuality` | 支持质量选项的图片模型 | 省略 `quality` 或传 `auto` 时使用；GPT Image 2.5 配置为 `low` |
-  | `variants` / `defaultVariant` | GPT Image 2.5 | `modelVariant` 的合法值（`sunburst`、`flare`）与配置默认值（`sunburst`） |
+  | `qualities` | 支持质量选项的图片模型 | `quality` 的合法值；GPT Image 2.5 / 2.6 为 `low`、`medium`、`high`、`xhigh`、`max` |
+  | `defaultQuality` | 支持质量选项的图片模型 | 省略 `quality` 或传 `auto` 时使用；GPT Image 2.5 / 2.6 配置为 `low` |
+  | `variants` / `defaultVariant` | GPT Image 2.5 / 2.6 | `modelVariant` 的合法值（`sunburst`、`flare`）与配置默认值（`sunburst`） |
   | `defaultResolution` | 图片 / 视频 | 请求省略 `resolution` 时使用的分辨率 |
   | `pricing` | 按配置计价的图片模型 | 按分辨率与质量取积分，如 `pricing["2K"]["low"]`；部分模型每个分辨率直接对应一个数字 |
   | `tierResolutions` | Seedance 2.0 / Grok Video 1.5 | 各档位实际可用的分辨率，按档位分级。优先于顶层 `resolutions` |
@@ -106,13 +114,13 @@ curl https://www.meigen.ai/api/models
       "name": "GPT Image 2.5",
       "provider": "OpenAI",
       "is_default": false,
-      "credits_per_generation": 6,
+      "credits_per_generation": 4,
       "supported_ratios": ["1:1", "3:2", "2:3", "16:9", "9:16", "4:3", "3:4", "5:4", "4:5", "21:9", "9:21", "3:1", "1:3"],
       "max_reference_images": 16,
       "media_type": "image",
       "extra_config": {
         "resolutions": ["1K", "2K", "4K"],
-        "defaultResolution": "2K",
+        "defaultResolution": "1K",
         "qualities": ["low", "medium", "high", "xhigh", "max"],
         "defaultQuality": "low",
         "variants": ["sunburst", "flare"],

@@ -116,8 +116,8 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `insufficient_credits` | 402 | Not enough usable credits for this request |
 | `premium_model_paywall` | 402 | The selected model requires purchased credits (daily free credits don't apply) |
 | `unsupported_quality` | 400 | The selected GPT Image model does not support this quality |
-| `unsupported_model_variant` | 400 | Invalid variant, or `modelVariant` supplied for a model other than GPT Image 2.5 |
-| `invalid_model` | 400 | Explicit rejection of a Skill-only model ID or unsupported GPT Image 2.5 model configuration; ordinary missing/inactive model validation can return `invalid_input` |
+| `unsupported_model_variant` | 400 | Invalid variant, or `modelVariant` supplied for a model that does not support it |
+| `invalid_model` | 400 | Explicit rejection of a Skill-only model ID or unsupported GPT Image model configuration; ordinary missing/inactive model validation can return `invalid_input` |
 | `unsupported_duration` | 400 | This model doesn't support the requested duration |
 | `unsupported_tier` | 400 | This model doesn't support the requested tier |
 | `unsupported_resolution` | 400 | This model/tier doesn't support the requested resolution |
