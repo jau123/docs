@@ -37,7 +37,7 @@ POST /api/generate/v2
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
-  常用取值：图片 `gpt-image-2.6`、`gpt-image-2.5`、`gpt-image-2`、`nanobanana-2.1`、`nanobanana-2`、`midjourney-v8.1`；视频 `seedance-2-5`、`seedance-2-0`、`veo-3.1`。
+  常用图片模型有 `gpt-image-2.6`、`seedream-5.5`、`gpt-image-2.5`、`gpt-image-2`、`nanobanana-2.1`、`nanobanana-2`、`midjourney-v8.1`。常用视频模型有 `seedance-2-5`、`seedance-2-5-flash`、`seedance-2-0`、`veo-3.1`。
 
   Nanobanana 2.1 使用 `modelId: "nanobanana-2.1"`，`resolution: "2K"` 为 5 积分，`"4K"` 为 8 积分。它与 `nanobanana-2` 是独立模型，后者仍可使用，两种分辨率均为 5 积分。
 
@@ -89,28 +89,28 @@ POST /api/generate/v2
   | --- | --- |
   | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
   | 14 | Nanobanana 2 / 2.1、Nanobanana Pro |
-  | 10 | Seedream 5.0 Pro、Seedream 4.5 |
+  | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5、Seedance 2.0、Veo 3.1 —— 默认 `frame` 模式（首/尾帧），见下方 `referenceMode` |
+  | 2 | Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0、Veo 3.1。默认 `frame` 模式（首/尾帧），见下方 `referenceMode` |
   | 1 | Midjourney V8.2、Agnes Image 2.5 Flash、Agnes Video 2.5 Flash、Grok Video 1.5(**必传** —— 仅支持图生视频) |
   | 0 | Flux 3 Image Klein |
 
-  `content` 模式下，Seedance 2.5 最多接受 30 张图片，Seedance 2.0 最多 9 张；使用角色时，角色解析出的图片也计入同一上限。
+  `content` 模式下，Seedance 2.5 最多接受 30 张图，Seedance 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
-  HeyGen 在此仅接受 1 张首帧，不支持尾帧，且不可与内容图、视频、音频或角色混用。Seedance 的结构化首尾帧输入为可选，顺序为首帧、末帧，最多 2 张。需要同时控制首尾帧与内容参考时，可与 `contentReferenceImages` 一起使用。结构化字段优先于旧的 `referenceImages` / `referenceMode` 组合。
+  HeyGen 在此仅接受 1 张首帧，首帧模式与内容图、视频、音频及角色互斥。Seedance 可选传入最多 2 张，顺序为首帧、尾帧。需要精确控制首尾帧时，请只传首尾帧图。REST 请求同时传入首尾帧图与内容参考时，首尾帧图用于引导起止构图。MCP 中请选择首尾帧模式或内容参考模式。结构化字段优先于旧的 `referenceImages` / `referenceMode` 组合。
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
-  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可配合视频**或**音频，不能同时配合两者。Seedance 的结构化内容参考图为可选：Seedance 2.5 最多 30 张，Seedance 2.0 最多 9 张。可与 `frameReferenceImages`、`referenceVideos`、`referenceAudios` 和角色引用同时使用。图片、视频、音频是三份互不占用的预算；角色图片计入本图片上限。
+  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度，系统可合并普通图给角色图腾出位置。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
-  用于 Seedance 2.5、Seedance 2.0 和 HeyGen 的旧字段 `referenceImages`。HeyGen 的 `frame` 最多 1 张，`content` 最多 9 张；新接入建议使用结构化字段。
+  用于 Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0 和 HeyGen 的旧字段 `referenceImages`。HeyGen 的 `frame` 最多 1 张，`content` 最多 9 张；新接入建议使用结构化字段。
 
   - `frame`（默认）—— 首/尾帧参考，最多 2 张
-  - `content` —— 内容参考，不绑定具体帧位置。当前 API 上限请读 `extra_config.maxContentReferenceImages`（Seedance 2.5 为 30，Seedance 2.0 为 9）
+  - `content` —— 内容参考，不绑定具体帧位置。当前 API 上限请读 `extra_config.maxContentReferenceImages`
 
   Veo、Grok、Agnes 视频模型不要传此字段：它们不支持内容参考模式。超过受支持的上限会返回 `400`——Seedance `frame` 模式为 `frame_reference_limit`，内容参考或其他模型上限为 `too_many_references`。
 </ParamField>
@@ -145,6 +145,7 @@ POST /api/generate/v2
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
   | Seedance 2.5 | 4-30 | 4 |
+  | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4-15 | 4 |
   | Veo 3.1 | 仅 4、6、8 | 4 |
   | Grok Video 1.5 | 4-15 | 4 |
@@ -170,6 +171,7 @@ POST /api/generate/v2
   | --- | --- | --- | --- | --- | --- |
   | HeyGen Video 1（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 2 / 768p 5 / 1080p 12 / 2K 16 积分/秒 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 积分/秒 |
+  | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 9 / 720p 19 积分/秒 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | ≤50MB | Mini 480p 7 / 720p 13、Fast 480p 8 / 720p 14、Pro 720p 16 / 1080p 28 积分/秒(带参考视频时 Pro 仅限 720p / 1080p) |
 
   按每段参考视频的实际时长计费。如果素材校验返回 `503 reference_probe_timeout` 且 `retryable: true`，本次未扣点，请使用同一 `idempotencyKey` 和相同参数重试。Seedance 的参考视频时长按以下方式合计：
@@ -192,6 +194,7 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
   | --- | --- | --- | --- | --- |
   | HeyGen Video 1 | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | 允许 |
+  | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | 不允许 —— 至少还要 1 张参考图或 1 条参考视频 |
 
   **参考音频秒数不计费**：Seedance 加音频不改变价格；HeyGen 的文本、首帧和内容参考使用相同的分辨率单价，图片数量和音频不额外增加积分。Seedance 只带参考音频、不带参考视频的请求按该模型的**直接生成**每秒单价计费，不走带参考视频的折扣价。
@@ -257,6 +260,8 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
 ```
 
 SVG 支持模型列表中的比例及 Auto，并非仅限 1:1。要生成透明静态图片，请改用 `modelId: "gpt-image-2.6"`、`outputFormat: "png"`、`imageBackground: "transparent"` 并提供提示词。
+
+Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedream-5.5"` 和 `imageBackground: "transparent"`，提供提示词，并可选传入最多 10 张参考图。输出格式为 `png`，请求请省略 `imageComplexity`、`imageMask` 和 `imageMarkup`。
 
 ### 标注静态图片编辑
 

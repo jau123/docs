@@ -37,7 +37,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
-  Frequently used values: `gpt-image-2.6`, `gpt-image-2.5`, `gpt-image-2`, `nanobanana-2.1`, `nanobanana-2`, `midjourney-v8.1` (images); `heygen-video-1`, `seedance-2-5`, `seedance-2-0`, `veo-3.1` (video).
+  Frequently used image models include `gpt-image-2.6`, `seedream-5.5`, `gpt-image-2.5`, `gpt-image-2`, `nanobanana-2.1`, `nanobanana-2`, and `midjourney-v8.1`. Video models include `heygen-video-1`, `seedance-2-5`, `seedance-2-5-flash`, `seedance-2-0`, and `veo-3.1`.
 
   Nanobanana 2.1 uses `modelId: "nanobanana-2.1"` and `resolution: "2K"` (5 credits) or `"4K"` (8 credits). It is separate from `nanobanana-2`, which remains available at 5 credits for either resolution.
 
@@ -67,6 +67,8 @@ Submits a generation request. The output is generated asynchronously — use the
   Available values depend on the model: image models use `1K` / `2K` / `3K` / `4K`; video models use `480p` / `720p` / `1080p` / `4k` (note the lowercase `k` on video). Seedance 2.5 supports 480p / 720p / 1080p. Seedance 2.0 adds 1080p / 4k on `pro`; Veo 3.1 also supports 4k. With Seedance 2.0 `referenceVideos`, the ceiling is 1080p. See [Models](/en/features/models) for the complete matrix.
 
   Grok Video 1.5 accepts `480p`, `720p`, or `1080p` on both Lite and Standard, defaulting to `480p`. With `tier` and `duration` also omitted, it uses Lite × 4 seconds (16 credits at 480p). Keep `modelId: "grok-video"` for either tier.
+
+  Seedream 5.5 accepts `1K` (default) and `2K`. Seedance 2.5 Flash accepts `480p` (default) and `720p`.
 </ParamField>
 
 <ParamField body="quality" type="string">
@@ -90,28 +92,28 @@ Submits a generation request. The output is generated asynchronously — use the
   | --- | --- |
   | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
   | 14 | Nanobanana 2 / 2.1, Nanobanana Pro |
-  | 10 | Seedream 5.0 Pro, Seedream 4.5 |
+  | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5, Seedance 2.0, Veo 3.1 — default `frame` mode (first/last frame), see `referenceMode` below |
+  | 2 | Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0, Veo 3.1 — default `frame` mode (first/last frame), see `referenceMode` below |
   | 1 | Midjourney V8.2, Agnes Image 2.5 Flash, Agnes Video 2.5 Flash, Grok Video 1.5 (**required** — image-to-video only) |
   | 0 | Flux 3 Image Klein |
 
-  In `content` mode, Seedance 2.5 accepts up to 30 images and Seedance 2.0 accepts up to 9. When character tokens are present, their resolved images count toward the same limit.
+  In `content` mode, Seedance 2.5 accepts up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
-  Optional structured Seedance input for the first and last frame, in that order. Maximum 2. Use this together with `contentReferenceImages` when you need frame control and content guidance in the same request. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
+  Optional Seedance frame inputs in first, last order. Maximum 2. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
-  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance: optional structured content references: up to 30 for Seedance 2.5 or 9 for Seedance 2.0. These can coexist with `frameReferenceImages`, `referenceVideos`, `referenceAudios`, and saved-character references. Image, video and audio limits are three independent budgets; saved-character images count toward this image limit.
+  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget, and MeiGen can group ordinary images to make room for a character reference.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
-  Controls legacy `referenceImages` for Seedance 2.5, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
+  Controls legacy `referenceImages` for Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
 
   - `frame` (default) — first/last-frame reference, up to 2 images.
-  - `content` — content reference, not tied to a frame position. Read the current API limit from `extra_config.maxContentReferenceImages` (30 for Seedance 2.5 and 9 for Seedance 2.0).
+  - `content` — content reference, not tied to a frame position. Read the current API limit from `extra_config.maxContentReferenceImages`.
 
   Do not send this field for Veo, Grok, or Agnes video models; they do not support content-reference mode. Exceeding a supported limit returns `400` — `frame_reference_limit` in Seedance frame mode or `too_many_references` for content/other per-model limits.
 </ParamField>
@@ -146,6 +148,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | Model | Accepted values | Default |
   | --- | --- | --- |
   | Seedance 2.5 | 4–30 | 4 |
+  | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4–15 | 4 |
   | Veo 3.1 | 4, 6, 8 only | 4 |
   | Grok Video 1.5 | 4–15 | 4 |
@@ -171,6 +174,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | --- | --- | --- | --- | --- | --- |
   | HeyGen Video 1 (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 2 / 768p 5 / 1080p 12 / 2K 16 credits/sec |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 credits/sec |
+  | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50MB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
 
   Billing uses the actual duration of each reference video. If media validation returns `503 reference_probe_timeout` with `retryable: true`, nothing was charged. Retry with the same `idempotencyKey` and unchanged inputs. For Seedance, add all reference video durations:
@@ -193,6 +197,7 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
   | --- | --- | --- | --- | --- |
   | HeyGen Video 1 | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
+  | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | Allowed |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | Not allowed — needs at least 1 reference image or 1 reference video |
 
   **Reference audio seconds are not billed.** For Seedance, adding audio does not change the price. HeyGen uses the same rate per resolution for text, first frames and content references; image count and audio add no credits. A Seedance request that carries reference audio but no reference video is billed at the model's **direct** (no-video) per-second rate, not the discounted with-video rate.
@@ -258,6 +263,8 @@ Frame delay is 20–2000 ms in 10 ms steps. Defaults are 512×512, 9 frames, 200
 ```
 
 SVG supports the ratios in its catalog, including Auto; it is not restricted to 1:1. To request a transparent still instead, use `modelId: "gpt-image-2.6"`, `outputFormat: "png"` and `imageBackground: "transparent"` with your prompt.
+
+Seedream 5.5 also creates transparent PNGs in ordinary generation. Use `modelId: "seedream-5.5"` and `imageBackground: "transparent"` with a prompt and up to 10 optional reference images. The supported output format is `png`. Omit `imageComplexity`, `imageMask` and `imageMarkup` with this model.
 
 ### Annotated still-image editing
 

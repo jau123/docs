@@ -68,7 +68,7 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
 </ResponseField>
 
 <ResponseField name="imageOutput" type="object">
-  支持的 GPT Image 模型会返回此字段。`formats` 为输出格式，`transparentFormats` 为支持透明的格式，`complexities` 为可选复杂度（空数组表示不支持）。`editing` 声明 `imageMask` / `imageMarkup` 能力、原图要求和标注限制。
+  支持的 GPT Image 模型和 Seedream 5.5 会返回此字段。`formats` 为输出格式，`transparentFormats` 为支持透明的格式，`complexities` 为可选复杂度。Seedream 5.5 的两种格式列表均为 PNG，复杂度列表为空。兼容的 GPT Image 模型通过 `editing` 声明 `imageMask` / `imageMarkup` 能力、原图要求和标注限制。
 
   GIF 模型另有 `gif.frameLimits`（按准确的 `宽x高` 索引）、`gif.defaults`，以及 `gif` 内的 `minFrameDurationMs`、`maxFrameDurationMs`、`frameDurationStepMs`。GIF 尺寸应读取这些限制，不用 `supported_ratios` 或计价分辨率键推断。参见[格式示例](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。
 </ResponseField>
@@ -88,11 +88,11 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
   | `tiers` | Seedance 2.0 / Veo 3.1 / Grok Video 1.5 | `tier` 可选值：Seedance 2.0 为 `mini` / `fast` / `pro`；Veo 3.1 为 `fast` / `pro`；Grok Video 1.5 为 `lite` / `standard` |
   | `defaultTier` | 有档位的视频模型 | 省略 `tier` 时使用的档位；Grok Video 1.5 默认为 `lite` |
   | `durations` | 视频模型 | `duration` 允许的取值（秒）|
-  | `pricingPerSec` | Seedance 2.5 / Seedance 2.0 / Grok Video 1.5 / Agnes Video 2.5 Flash | 直接生成每秒积分，按分辨率分级；有档位的模型先按档位再按分辨率 |
+  | `pricingPerSec` | Seedance 2.5 / 2.5 Flash / 2.0、Grok Video 1.5、Agnes Video 2.5 Flash | 直接生成每秒积分，按分辨率或档位与分辨率分级 |
   | `pricingPerCall` | Veo 3.1 | 每次生成消耗的积分，按档位再按 `duration` 二维查表。与 `pricingPerSec` 互斥，存在时优先 |
-  | `pricingPerSecWithVideo` | Seedance 2.5 / Seedance 2.0 | **只要带了参考视频**就适用的每秒积分，按分辨率或档位 + 分辨率分级。只带参考音频不会切到这档价，纯音频请求按 `pricingPerSec` 计费 |
-  | `minBillableTable` | Seedance 2.5 / Seedance 2.0 | 按输出 `duration` 的最低计费秒数；计费取 `max(参考视频时长总和 + 输出, 最低值)`。参考音频时长从不计入 |
-  | `maxContentReferenceImages` | Seedance 2.5 / Seedance 2.0 | `referenceMode` 为 `content` 时的图片上限；与 `max_reference_images` 的首帧/末帧槽位分开 |
+  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0 | **带参考视频**时适用的每秒积分。纯音频请求按 `pricingPerSec` 计费。 |
+  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
+  | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
 
   Grok Video 1.5 使用嵌套矩阵 `pricingPerSec[tier][resolution]`。480p / 720p / 1080p 下，当前 Lite 为 4 / 6 / 28，Standard 为 16 / 28 / 50 积分/秒。默认 `lite`、`480p`、4 秒（16 积分）。应读取当前值，不要继续沿用旧的仅按分辨率索引的价格结构。
 

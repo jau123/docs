@@ -68,7 +68,7 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
 </ResponseField>
 
 <ResponseField name="imageOutput" type="object">
-  Present on supported GPT Image models. `formats` lists output formats, `transparentFormats` the formats that accept transparency, and `complexities` the allowed complexity levels (an empty list means unsupported). `editing` declares `imageMask` / `imageMarkup` support, original-source requirements and annotation limits.
+  Present on supported GPT Image models and Seedream 5.5. `formats` lists output formats, `transparentFormats` lists formats that accept transparency, and `complexities` lists allowed complexity levels. Seedream 5.5 lists PNG for both format fields and an empty complexity list. On compatible GPT Image models, `editing` declares `imageMask` / `imageMarkup` support, original-source requirements and annotation limits.
 
   GIF models additionally expose `gif.frameLimits` keyed by exact `widthxheight`, `gif.defaults`, `minFrameDurationMs`, `maxFrameDurationMs` and `frameDurationStepMs` inside `gif`. Use these limits for GIF dimensions, not `supported_ratios` or the pricing resolution key. See [format examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
 </ResponseField>
@@ -88,11 +88,11 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
   | `tiers` | Seedance 2.0 / Veo 3.1 / Grok Video 1.5 | Available `tier` values: Seedance 2.0 `mini` / `fast` / `pro`; Veo 3.1 `fast` / `pro`; Grok Video 1.5 `lite` / `standard` |
   | `defaultTier` | Video models with tiers | Tier used when `tier` is omitted; Grok Video 1.5 defaults to `lite` |
   | `durations` | Video models | Allowed values for `duration` (seconds) |
-  | `pricingPerSec` | Seedance 2.5 / Seedance 2.0 / Grok Video 1.5 / Agnes Video 2.5 Flash | Per-second direct-generation rate, keyed by resolution — or by tier then resolution on models that expose tiers |
+  | `pricingPerSec` | Seedance 2.5 / 2.5 Flash / 2.0, Grok Video 1.5, Agnes Video 2.5 Flash | Per-second direct-generation rate, keyed by resolution or by tier then resolution |
   | `pricingPerCall` | Veo 3.1 | Credits per generation, looked up by tier then `duration`. Mutually exclusive with `pricingPerSec`; when present it takes precedence |
-  | `pricingPerSecWithVideo` | Seedance 2.5 / Seedance 2.0 | Per-second rate used when **any** reference video is present, keyed by resolution — or by tier then resolution. Reference audio alone does not switch to this rate; an audio-only request bills at `pricingPerSec` |
-  | `minBillableTable` | Seedance 2.5 / Seedance 2.0 | Minimum billable seconds keyed by output `duration`; bill `max(sum of reference video durations + output, minimum)`. Reference audio durations are never included |
-  | `maxContentReferenceImages` | Seedance 2.5 / Seedance 2.0 | Maximum images accepted when `referenceMode` is `content`; separate from the first/last-frame slots in `max_reference_images` |
+  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0 | Per-second rate used when **any** reference video is present. An audio-only request bills at `pricingPerSec`. |
+  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Bill `max(sum of reference video durations + output, minimum)`. |
+  | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 
   Grok Video 1.5 uses a nested matrix: `pricingPerSec[tier][resolution]`. Current rates at 480p / 720p / 1080p are Lite 4 / 6 / 28 and Standard 16 / 28 / 50 credits/sec. Defaults are `lite`, `480p`, 4 seconds (16 credits). Fetch current values rather than retaining the old resolution-only pricing shape.
 
