@@ -28,7 +28,7 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 | **Flux 3 Image Klein** | 2 | Fast (provisional: ~10–35s) | None | Web only | General-purpose base model, text rendering |
 | **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | ✓ | Cheapest model, high-volume drafts, covered by daily free credits |
 | **HeyGen Video 1** | 2–16 credits/sec | 5–15s video | One first frame or 9 content images; audio | Compatible versions | 5–15s with generated audio, first frame or content references |
-| **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec) | Video, ~2-3min | First/last frame or content reference, plus reference video & audio | ✓ | 4–30s, 480p/720p/1080p, generated audio, multi-clip reference video & audio continuation |
+| **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | ✓ | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | ✓ | 4–30s, 480p/720p, generated audio and multimodal references |
 | **Seedance 2.0** | Per-second (Mini 9–16/sec, Fast 13–20/sec, Pro 14–100/sec) | Video, ~2-6min | First/last frame or content reference, plus reference video & audio | ✓ | Three tiers (Mini / Fast / Pro), up to 4K on Pro, 4–15s, audio, reference video & audio |
 | **Grok Video 1.5** | Per-second (Lite 4–28/sec, Standard 16–50/sec) | Varies by tier and resolution | First frame (required) | ✓ | Lite (default) / Standard, 480p/720p/1080p, 4–15s, ratio follows input, audio |
@@ -355,7 +355,8 @@ Keep prompts within 32,000 characters. Type `@` in the editor to refer to an att
 | **Reference images** | Up to 2 first/last frames, or up to 30 content references (`referenceMode: content`) |
 | **Reference video** | Up to 10 clips, 2–30s each, 30s in total, ≤200MB per clip; actual durations are detected automatically |
 | **Reference audio** | Up to 10 clips, 2–30s each, 30s in total, ≤15MB per clip (WAV / MP3); free, and allowed with no image or video attached |
-| **Resolutions** | 480p, 720p, 1080p (default 480p) |
+| **Resolutions** | 480p (default), 720p, 1080p, native 4K |
+| **Drafts** | 480p preview, with separate confirmation for a 1080p or 4K final |
 | **Aspect ratios** | adaptive, 16:9, 4:3, 1:1, 3:4, 9:16, 21:9 |
 | **Audio** | Auto-generated |
 | **Tiers** | None — do not send `tier` |
@@ -371,6 +372,7 @@ Seedance 2.5 is the long-duration Seedance model on MeiGen. It supports text-to-
 | 480p | 18 credits/sec | 11 credits/sec |
 | 720p | 39 credits/sec | 24 credits/sec |
 | 1080p | 90 credits/sec | 54 credits/sec |
+| 4K | 135 credits/sec | 85 credits/sec |
 
 Direct generation bills only the selected output duration. With one or more reference videos, billing uses the **sum** of their durations:
 
@@ -388,6 +390,8 @@ The minimum-billable floor is 7 seconds for a 4-second output, 9 for 5 seconds, 
 | 480p, one 2s reference video + 1 reference audio clip + 5s output | 11 × max(2+5, 9); audio adds 0 | **99** |
 | 480p × 5s direct + 1 reference audio clip | 18 × 5; no reference video, so the direct rate applies | **90** |
 | 480p × 30s direct | 18 × 30 | **540** |
+| 4K × 4s direct | 135 × 4 | **540** |
+| 4K, one 2s reference video + 4s output | 85 × max(2+4, 7) | **595** |
 
 <Note>
   If generation fails, the **full** credit amount is automatically refunded.

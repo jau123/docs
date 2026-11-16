@@ -4,18 +4,18 @@ description: "Preview a Seedance 2.5 video before separately authorizing a full-
 ---
 
 <Note>
-Availability follows your connected server's tool list. You need `generate_video.draft`, `render_video_draft`, and a model with `capabilities.draft.enabled`. Refresh or reconnect after the server update. Local npm requires `meigen@3.2.0` or later; update an existing package pin and restart the host.
+Availability follows your connected server's tool list. You need `generate_video.draft`, `render_video_draft`, and a model with `capabilities.draft.enabled`. Refresh or reconnect after the server update. Check the connected tool schema for 4K Draft finals. Older local npm clients that offer Drafts support 1080p finals.
 </Note>
 
 ## Preview, then decide
 
 1. Ask for the current Seedance 2.5 capabilities and **480p draft price**, including any reference-video billing. Authorize that cost before generating.
 2. Call `generate_video` with `modelId: "seedance-2-5"`, `draft: true`, and a persistent `requestId`. A draft is always **480p**. Omit `draft` for ordinary generation; draft mode is never enabled automatically.
-3. Query `check_generation` using the same request ID. Show the completed video and its `seedanceDraft` details: `expiresAt`, `finalCredits`, and any existing `finalGenerationId`.
-4. If the user likes it, show the current **additional 1080p final cost** and obtain authorization. Call `render_video_draft` with a separate request ID, the draft's `generationId` as `sourceDraftGenerationId`, and that quote as `confirmedCredits`.
+3. Query `check_generation` using the same request ID. Show the completed video, its `expiresAt`, the available quotes in `finalCreditsByResolution`, and any existing `finalGenerationId`. The legacy `finalCredits` field quotes 1080p.
+4. Ask the user to authorize the resolution and its full quote. Call `render_video_draft` with a separate request ID, the draft's `generationId` as `sourceDraftGenerationId`, and that quote as `confirmedCredits`. Send `resolution: "4k"` for native 4K. Omitting `resolution` selects 1080p.
 5. Check the final with its own request ID. It reuses the original draft, duration and references; this step does not accept a new prompt or replacement references.
 
-Draft and final are **two separately charged jobs**. The final costs the full quoted 1080p amount, not the difference between 480p and 1080p. MCP uses purchased credits only. A normal 480p video is not necessarily a draft.
+Draft and final are **two separately charged jobs**. The final costs the full quote for the selected resolution. MCP uses purchased credits only. A normal 480p video is not necessarily a draft.
 
 The draft is usable for final rendering for seven days from creation; use the returned `expiresAt`, not the time you downloaded it. If no quote is returned, do not guess a price or start a final. A price change requires a new confirmation.
 
@@ -25,9 +25,9 @@ The draft is usable for final rendering for seven days from creation; use the re
 | --- | --- |
 | `generate_video` | Ordinary video inputs plus `draft: true`. Use current model reference limits. |
 | `check_generation` | The original `requestId`; completed drafts return a public `seedanceDraft` summary and current final quote when available. |
-| `render_video_draft` | `requestId`, `sourceDraftGenerationId`, `confirmedCredits`; optionally `retryFailedGenerationId` only for a separately authorized retry of that failed final. |
+| `render_video_draft` | `requestId`, `sourceDraftGenerationId`, `confirmedCredits`. Optional `resolution` selects `1080p` or `4k`, if offered by the connected server. Use `retryFailedGenerationId` for a separately authorized retry of that failed final. |
 
-For the official ChatGPT plugin, pass `responseVersion: 3` on these calls. It preserves draft details while old callers keep their prior response format. The result card's **Review final render** action asks for confirmation in the conversation; clicking it alone does not submit a paid job. Standard remote and npm MCP do not use `responseVersion`.
+For the official ChatGPT plugin, use `responseVersion: 6` with `list_models`, `5` with `check_generation`, `3` with `generate_video`, and `4` with `render_video_draft`. The result card's **Review final render** action asks for confirmation in the conversation. Standard remote MCP uses the tool schemas directly.
 
 ## Recover safely
 

@@ -4,18 +4,18 @@ description: "先预览 Seedance 2.5 视频，再单独确认高清成片的费�
 ---
 
 <Note>
-以当前连接的工具清单为准：需要 `generate_video.draft`、`render_video_draft`，以及模型的 `capabilities.draft.enabled`。服务更新后刷新工具清单或重新连接。本地 npm 需要 `meigen@3.2.0` 或更高版本；更新已有包版本并重启客户端。
+以当前连接的工具清单为准：需要 `generate_video.draft`、`render_video_draft`，以及模型的 `capabilities.draft.enabled`。服务更新后刷新工具清单或重新连接。4K 草稿成片以当前连接的工具参数为准。支持草稿的旧版 npm 客户端可生成 1080p 成片。
 </Note>
 
 ## 先看草稿，再决定是否生成成片
 
 1. 查询 Seedance 2.5 当前能力和 **480p 草稿价格**，包括参考视频的计费方式。获得费用授权后再提交。
 2. 调用 `generate_video`，传入 `modelId: "seedance-2-5"`、`draft: true` 和持久化的 `requestId`。草稿固定为 **480p**。普通生成不传 `draft`，不会自动切换为草稿。
-3. 使用原请求 ID 调用 `check_generation`。展示已完成的视频，以及 `seedanceDraft` 中的 `expiresAt`、`finalCredits` 和已有的 `finalGenerationId`。
-4. 用户满意后，展示当前**另外收取的 1080p 成片费用**并获得授权。调用 `render_video_draft`，使用独立请求 ID，将草稿的 `generationId` 作为 `sourceDraftGenerationId`，将确认的报价作为 `confirmedCredits`。
+3. 使用原请求 ID 调用 `check_generation`。展示已完成的视频、`expiresAt`、`finalCreditsByResolution` 中可选档位的报价，以及已有的 `finalGenerationId`。旧字段 `finalCredits` 对应 1080p。
+4. 请用户确认分辨率和完整报价，再调用 `render_video_draft`。使用独立请求 ID，将草稿的 `generationId` 作为 `sourceDraftGenerationId`，将确认的报价作为 `confirmedCredits`。原生 4K 传 `resolution: "4k"`，省略时默认为 1080p。
 5. 使用成片自己的请求 ID 查询结果。成片沿用原草稿、时长和参考素材，不接受新的提示词或替换素材。
 
-草稿和成片是**两笔独立计费的任务**。成片收取完整的 1080p 报价，并非 480p 升级至 1080p 的差价。MCP 仅使用购买积分。普通 480p 视频不一定是草稿。
+草稿和成片是**两笔独立计费的任务**。成片按所选分辨率收取完整报价。MCP 仅使用购买积分。普通 480p 视频不一定是草稿。
 
 草稿可转成片的期限为草稿创建后的七天，以返回的 `expiresAt` 为准，不从下载时间起算。没有返回成片报价时，不要猜测价格或发起成片。报价变化后需重新确认。
 
@@ -25,9 +25,9 @@ description: "先预览 Seedance 2.5 视频，再单独确认高清成片的费�
 | --- | --- |
 | `generate_video` | 普通视频参数加 `draft: true`；遵守当前模型的参考素材限制。 |
 | `check_generation` | 原 `requestId`；已完成草稿返回公开的 `seedanceDraft` 摘要，条件允许时包含当前成片报价。 |
-| `render_video_draft` | `requestId`、`sourceDraftGenerationId`、`confirmedCredits`；仅在用户单独授权重试失败成片时传 `retryFailedGenerationId`。 |
+| `render_video_draft` | `requestId`、`sourceDraftGenerationId`、`confirmedCredits`。服务支持时，可用 `resolution` 选择 `1080p` 或 `4k`。在用户单独授权重试失败成片时传 `retryFailedGenerationId`。 |
 
-官方 ChatGPT 插件调用这些工具时传 `responseVersion: 3`，保留草稿信息，同时兼容旧调用方的响应格式。结果卡片中的**确认成片方案**按钮只引导在对话中确认费用，点击本身不会提交付费任务。通用远程与 npm MCP 不使用 `responseVersion`。
+官方 ChatGPT 插件的 `list_models` 使用 `responseVersion: 6`，`check_generation` 使用 `5`，`generate_video` 使用 `3`，`render_video_draft` 使用 `4`。结果卡片中的**确认成片方案**按钮会在对话中引导用户确认费用。通用远程 MCP 直接使用工具参数。
 
 ## 中断和失败处理
 

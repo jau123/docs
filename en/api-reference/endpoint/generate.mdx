@@ -58,13 +58,13 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="draft" type="boolean" default="false">
-  Opt in to a paid Seedance 2.5 draft, fixed at 480p. Check `capabilities.draft.enabled` first. Omit for ordinary generation. A completed draft can be rendered as a separately paid 1080p final after reviewing its current quote; see [video drafts](/en/mcp/drafts).
+  Opt in to a paid Seedance 2.5 draft, fixed at 480p. Check `capabilities.draft.enabled` first. Omit for ordinary generation. A completed draft can be rendered as a separately paid 1080p or 4K final after reviewing its current quote. See [video drafts](/en/mcp/drafts).
 </ParamField>
 
 <ParamField body="resolution" type="string">
   The output resolution. HeyGen supports `480p` (default), `768p`, `1080p`, `2k` (lowercase k). Availability depends on the model. If omitted, the selected model's default is used.
 
-  Available values depend on the model: image models use `1K` / `2K` / `3K` / `4K`; video models use `480p` / `720p` / `1080p` / `4k` (note the lowercase `k` on video). Seedance 2.5 supports 480p / 720p / 1080p. Seedance 2.0 adds 1080p / 4k on `pro`; Veo 3.1 also supports 4k. With Seedance 2.0 `referenceVideos`, the ceiling is 1080p. See [Models](/en/features/models) for the complete matrix.
+  Image models use `1K`, `2K`, `3K`, or `4K`. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`. Veo 3.1 also supports `4k`. See [Models](/en/features/models) for the complete matrix.
 
   Grok Video 1.5 accepts `480p`, `720p`, or `1080p` on both Lite and Standard, defaulting to `480p`. With `tier` and `duration` also omitted, it uses Lite × 4 seconds (16 credits at 480p). Keep `modelId: "grok-video"` for either tier.
 
@@ -173,7 +173,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
   | HeyGen Video 1 (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 2 / 768p 5 / 1080p 12 / 2K 16 credits/sec |
-  | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 credits/sec |
+  | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50MB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
 
@@ -639,6 +639,6 @@ Pricing: the two clips are probed at 3s and 4s, so the reference sum is **7 seco
 
 ## Render a completed draft
 
-`POST /api/generate/v2/draft-final` requires the same authenticated account and `meigen:generate` permission. For API credentials, pass `idempotencyKey` (a persistent UUID), `sourceDraftGenerationId` and `confirmedCredits`. Check the draft's authenticated status for the live `seedanceDraft.finalCredits` quote first. An optional `retryFailedGenerationId` is only for a separately authorized replacement of that failed final. Recover using `/api/generate/v2/requests/{requestId}` with `meigen:read`.
+`POST /api/generate/v2/draft-final` requires the same authenticated account and `meigen:generate` permission. For API credentials, pass `idempotencyKey` (a persistent UUID), `sourceDraftGenerationId` and `confirmedCredits`. Set `resolution` to `"4k"` for native 4K or omit it for 1080p. Obtain the live quote from the authenticated status response in `seedanceDraft.finalCreditsByResolution`. The legacy `seedanceDraft.finalCredits` field quotes 1080p. Use `retryFailedGenerationId` for a separately authorized retry of that failed final. Recover using `/api/generate/v2/requests/{requestId}` with `meigen:read`.
 
 A changed price returns `409 price_changed` with `required`; confirm it before using a new ID and changed amount. `410 draft_expired` prevents new final renders. Final creation is owner-scoped, reuses the original draft, and charges purchased credits for API calls. Reusing the same ID never automatically replaces a failed job.

@@ -57,13 +57,13 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="draft" type="boolean" default="false">
-  显式启用 Seedance 2.5 付费草稿，固定为 480p。先检查 `capabilities.draft.enabled`，普通生成不传此字段。草稿完成后可确认当前费用并单独付费生成 1080p 成片，详见[视频草稿](/zh/mcp/drafts)。
+  显式启用 Seedance 2.5 付费草稿，固定为 480p。先检查 `capabilities.draft.enabled`，普通生成不传此字段。草稿完成后可确认对应档位的费用，并单独付费生成 1080p 或 4K 成片。详见[视频草稿](/zh/mcp/drafts)。
 </ParamField>
 
 <ParamField body="resolution" type="string">
   输出分辨率。HeyGen 支持 `480p`（默认）、`768p`、`1080p`、`2k`（小写 k）。可用性取决于模型。不传则使用所选模型的默认分辨率。
 
-  可选值取决于模型：图片模型用 `1K` / `2K` / `3K` / `4K`；视频模型用 `480p` / `720p` / `1080p` / `4k`（视频侧的 k 是小写）。Seedance 2.5 支持 480p / 720p / 1080p；Seedance 2.0 的 `pro` 档增加 1080p / 4k，Veo 3.1 也支持 4k。Seedance 2.0 带 `referenceVideos` 时最高 1080p。完整矩阵见[模型对比](/zh/features/models)。
+  图片分辨率用 `1K`、`2K`、`3K` 或 `4K`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。Veo 3.1 也支持 `4k`。完整矩阵见[模型对比](/zh/features/models)。
 
   Grok Video 1.5 的 Lite / Standard 两档均支持 `480p`、`720p`、`1080p`，默认 `480p`。同时省略 `tier` 和 `duration` 时使用 Lite × 4 秒（480p 共 16 积分）。两档的 `modelId` 都是 `grok-video`。
 </ParamField>
@@ -170,7 +170,7 @@ POST /api/generate/v2
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
   | HeyGen Video 1（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 2 / 768p 5 / 1080p 12 / 2K 16 积分/秒 |
-  | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 积分/秒 |
+  | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 积分/秒 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 9 / 720p 19 积分/秒 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | ≤50MB | Mini 480p 7 / 720p 13、Fast 480p 8 / 720p 14、Pro 720p 16 / 1080p 28 积分/秒(带参考视频时 Pro 仅限 720p / 1080p) |
 
@@ -634,6 +634,6 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 
 ## 生成草稿成片
 
-`POST /api/generate/v2/draft-final` 要求同一账户认证及 `meigen:generate` 权限。API 凭据调用须传 `idempotencyKey`（持久化 UUID）、`sourceDraftGenerationId` 和 `confirmedCredits`，先从草稿的认证状态查询中读取当前 `seedanceDraft.finalCredits` 报价。仅在单独授权重试失败成片时传 `retryFailedGenerationId`。使用 `meigen:read` 权限，通过 `/api/generate/v2/requests/{requestId}` 恢复任务。
+`POST /api/generate/v2/draft-final` 要求同一账户认证及 `meigen:generate` 权限。API 凭据调用须传 `idempotencyKey`（持久化 UUID）、`sourceDraftGenerationId` 和 `confirmedCredits`。原生 4K 成片传 `resolution: "4k"`，省略时默认为 1080p。先从草稿的认证状态查询读取 `seedanceDraft.finalCreditsByResolution` 中对应档位的实时报价。旧字段 `seedanceDraft.finalCredits` 对应 1080p。单独授权重试失败成片时，传 `retryFailedGenerationId`。使用 `meigen:read` 权限，通过 `/api/generate/v2/requests/{requestId}` 恢复任务。
 
 报价变化返回 `409 price_changed` 及 `required`；重新确认后，使用新 ID 和新金额提交。`410 draft_expired` 表示不能再生成新成片。成片仅能来自本账户草稿，沿用原任务，API 调用只扣购买积分。同一请求 ID 不会自动替换失败任务。
