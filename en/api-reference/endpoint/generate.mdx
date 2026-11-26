@@ -54,6 +54,8 @@ Submits a generation request. The output is generated asynchronously — use the
 
   HeyGen uses `auto` or a supported explicit ratio for text/content/video references. Only its first-frame mode uses `adaptive`; at 1080p/2K content mode supports 16:9 or 9:16.
 
+  Veo 3.1 accepts `16:9`, `9:16`, or `auto`. In Auto, MeiGen uses the prompt or first frame to infer a supported output ratio.
+
   The final ratio used is returned both in this endpoint's response and in the status endpoint's `aspectRatio` field.
 </ParamField>
 
@@ -64,7 +66,9 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="resolution" type="string">
   The output resolution. HeyGen supports `480p` (default), `768p`, `1080p`, `2k` (lowercase k). Availability depends on the model. If omitted, the selected model's default is used.
 
-  Image models use `1K`, `2K`, `3K`, or `4K`. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`. Veo 3.1 also supports `4k`. See [Models](/en/features/models) for the complete matrix.
+  Image models use `1K`, `2K`, `3K`, or `4K`. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
+
+  For Veo 3.1, check `extra_config.resolutions` in [List Models](/en/api-reference/endpoint/models). If Veo offers Lite, choose `720p` (default) or `1080p`.
 
   Grok Video 1.5 accepts `480p`, `720p`, or `1080p` on both Lite and Standard, defaulting to `480p`. With `tier` and `duration` also omitted, it uses Lite × 4 seconds (16 credits at 480p). Keep `modelId: "grok-video"` for either tier.
 
@@ -86,7 +90,7 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="referenceImages" type="string[]">
   Array of reference images. Each entry must be either a publicly accessible HTTP(S) URL, or inline base64 data in the form `data:image/png;base64,...`. Local file paths (e.g. `C:/Users/...`) and `file://` URIs are rejected with `400` / `invalid_reference_url`.
 
-  Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). Seedance `content` mode instead uses `extra_config.maxContentReferenceImages`. At the time of writing:
+  Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
 
   | Limit | Models |
   | --- | --- |
@@ -94,7 +98,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | 14 | Nanobanana 2 / 2.1, Nanobanana Pro |
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0, Veo 3.1 — default `frame` mode (first/last frame), see `referenceMode` below |
+  | 2 | Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0, and Veo 3.1 tiers that support endpoint frames |
   | 1 | Midjourney V8.2, Agnes Image 2.5 Flash, Agnes Video 2.5 Flash, Grok Video 1.5 (**required** — image-to-video only) |
   | 0 | Flux 3 Image Klein |
 
@@ -103,6 +107,8 @@ Submits a generation request. The output is generated asynchronously — use the
 
 <ParamField body="frameReferenceImages" type="string[]">
   Optional Seedance frame inputs in first, last order. Maximum 2. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
+
+  Veo accepts optional endpoint frames in order. Send one image for the first frame or two images for the first and last frames. If Veo lists Lite, only Fast (`fast`) and Standard (`pro`) accept frames. Use publicly accessible HTTPS URLs for JPEG or PNG files, or inline JPEG/PNG data. Omit content images, saved characters, reference video, and reference audio.
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
@@ -150,7 +156,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | Seedance 2.5 | 4–30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4–15 | 4 |
-  | Veo 3.1 | 4, 6, 8 only | 4 |
+  | Veo 3.1 | 4, 6, or 8. With Lite available, 1080p accepts 8 only. | 4, or 8 at 1080p when Lite is available |
   | Grok Video 1.5 | 4–15 | 4 |
   | Agnes Video 2.5 Flash (temporarily unavailable) | 5 only (fixed) | 5 |
 
@@ -161,10 +167,14 @@ Submits a generation request. The output is generated asynchronously — use the
   Quality tier for models that expose multiple tiers.
 
   - Seedance 2.0: `mini` (default), `fast` or `pro`
-  - Veo 3.1: `fast` (default) or `pro`
+  - Veo 3.1: read `extra_config.tiers` and `defaultTier` from [List Models](/en/api-reference/endpoint/models). When Lite is offered, omit `tier` for Lite or specify `lite`, `fast`, or `pro` (Standard). In the Fast/Pro configuration, Fast is the default.
   - Grok Video 1.5: `lite` (default) or `standard`; both require one first-frame image
 
   Seedance 2.5 has no tier; omit this field. Higher tiers render at higher fidelity for a higher price. If omitted, the model's own default tier is used — Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
+</ParamField>
+
+<ParamField body="videoQuotedCredits" type="number">
+  Optional total in credits that the user approved. For Veo 3.1 when Lite is available, use the selected tier and resolution rate from [List Models](/en/api-reference/endpoint/models) multiplied by the output duration. If the API returns `409` / `video_settings_changed`, reload the model catalog and ask the user to approve the updated settings and total before submitting with a new `idempotencyKey`.
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">

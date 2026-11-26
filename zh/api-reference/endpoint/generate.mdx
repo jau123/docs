@@ -54,6 +54,8 @@ POST /api/generate/v2
 
   最终采用的比例会同时在本端点的响应和状态端点的 `aspectRatio` 字段返回。
   HeyGen 文本／内容图／参考视频使用 `auto` 或受支持的固定比例，仅首帧模式使用 `adaptive`；1080p/2K 内容模式只接受 16:9 或 9:16。
+
+  Veo 3.1 接受 `16:9`、`9:16` 或 `auto`。使用 Auto 时，MeiGen 根据提示词或首帧图推断受支持的输出比例。
 </ParamField>
 
 <ParamField body="draft" type="boolean" default="false">
@@ -63,7 +65,9 @@ POST /api/generate/v2
 <ParamField body="resolution" type="string">
   输出分辨率。HeyGen 支持 `480p`（默认）、`768p`、`1080p`、`2k`（小写 k）。可用性取决于模型。不传则使用所选模型的默认分辨率。
 
-  图片分辨率用 `1K`、`2K`、`3K` 或 `4K`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。Veo 3.1 也支持 `4k`。完整矩阵见[模型对比](/zh/features/models)。
+  图片分辨率用 `1K`、`2K`、`3K` 或 `4K`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
+
+  Veo 3.1 的可用分辨率见[模型列表](/zh/api-reference/endpoint/models)中的 `extra_config.resolutions`。如果模型提供 Lite，可选 `720p`（默认）或 `1080p`。
 
   Grok Video 1.5 的 Lite / Standard 两档均支持 `480p`、`720p`、`1080p`，默认 `480p`。同时省略 `tier` 和 `duration` 时使用 Lite × 4 秒（480p 共 16 积分）。两档的 `modelId` 都是 `grok-video`。
 </ParamField>
@@ -83,7 +87,7 @@ POST /api/generate/v2
 <ParamField body="referenceImages" type="string[]">
   参考图数组。每一项必须是可公开访问的 HTTP(S) URL，或形如 `data:image/png;base64,...` 的内联 base64 数据。本地文件路径（如 `C:/Users/...`）与 `file://` URI 会被拒绝，返回 `400` / `invalid_reference_url`。
 
-  最大数量按模型不同。图片模型和视频首帧/末帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`；Seedance 的 `content` 模式改读 `extra_config.maxContentReferenceImages`。撰写时的实况：
+  最大数量按模型不同。图片模型和视频首尾帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理。Seedance 的 `content` 模式读取 `extra_config.maxContentReferenceImages`。撰写时的实况：
 
   | 上限 | 模型 |
   | --- | --- |
@@ -91,7 +95,7 @@ POST /api/generate/v2
   | 14 | Nanobanana 2 / 2.1、Nanobanana Pro |
   | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0、Veo 3.1。默认 `frame` 模式（首/尾帧），见下方 `referenceMode` |
+  | 2 | Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0，以及支持首尾帧的 Veo 3.1 档位 |
   | 1 | Midjourney V8.2、Agnes Image 2.5 Flash、Agnes Video 2.5 Flash、Grok Video 1.5(**必传** —— 仅支持图生视频) |
   | 0 | Flux 3 Image Klein |
 
@@ -100,6 +104,8 @@ POST /api/generate/v2
 
 <ParamField body="frameReferenceImages" type="string[]">
   HeyGen 在此仅接受 1 张首帧，首帧模式与内容图、视频、音频及角色互斥。Seedance 可选传入最多 2 张，顺序为首帧、尾帧。需要精确控制首尾帧时，请只传首尾帧图。REST 请求同时传入首尾帧图与内容参考时，首尾帧图用于引导起止构图。MCP 中请选择首尾帧模式或内容参考模式。结构化字段优先于旧的 `referenceImages` / `referenceMode` 组合。
+
+  Veo 可按顺序传入首尾帧。传一张时用作首帧，传两张时分别用作首帧和尾帧。如果 Veo 提供 Lite，只有 Fast（`fast`）和 Standard（`pro`）接受帧图片。请使用 JPEG 或 PNG 图片的公开 HTTPS 地址，或内联 JPEG/PNG 数据。请省略内容参考图、已保存角色、参考视频与参考音频。
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
@@ -147,7 +153,7 @@ POST /api/generate/v2
   | Seedance 2.5 | 4-30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4-15 | 4 |
-  | Veo 3.1 | 仅 4、6、8 | 4 |
+  | Veo 3.1 | 4、6 或 8。提供 Lite 时，1080p 仅支持 8。 | 4。提供 Lite 时，1080p 默认为 8。 |
   | Grok Video 1.5 | 4-15 | 4 |
   | Agnes Video 2.5 Flash（暂时下线） | 仅 5(固定) | 5 |
 
@@ -158,10 +164,14 @@ POST /api/generate/v2
   支持多档位模型的画质档位。
 
   - Seedance 2.0:`mini`(默认)、`fast` 或 `pro`
-  - Veo 3.1:`fast`(默认)或 `pro`
+  - Veo 3.1：从[模型列表](/zh/api-reference/endpoint/models)读取 `extra_config.tiers` 和 `defaultTier`。提供 Lite 时可省略 `tier` 使用 Lite，也可传 `lite`、`fast` 或 `pro`（Standard）。只有 Fast 和 Pro 时，默认使用 Fast。
   - Grok Video 1.5：`lite`（默认）或 `standard`，两档都必须提供一张首帧图
 
   Seedance 2.5 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
+</ParamField>
+
+<ParamField body="videoQuotedCredits" type="number">
+  可选。填写用户确认的总积分。Veo 3.1 提供 Lite 时，从[模型列表](/zh/api-reference/endpoint/models)读取所选档位和分辨率的每秒费率，再乘以输出时长。收到 `409` / `video_settings_changed` 时，重新读取模型目录，待用户确认新设置和总积分后用新的 `idempotencyKey` 提交。
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">

@@ -40,7 +40,7 @@ GET /api/models
 </ResponseField>
 
 <ResponseField name="credits_per_generation" type="number">
-  名义兜底值，不能作为所有配置的价格。GPT Image 静态图片应读取 `extra_config.pricing[resolution][quality]`。视频使用 `extra_config.pricingPerSec` × `duration`、Veo 3.1 的 `pricingPerCall[tier][duration]` 或参考视频计费规则。实扣以生成响应中的 `creditsUsed` 为准。
+  名义兜底值，不能作为所有配置的价格。GPT Image 静态图片应读取 `extra_config.pricing[resolution][quality]`。视频应先读取 `capabilities.video.billing.mode`，再按下方对应的按秒、按次或参考视频规则计算。实扣以生成响应中的 `creditsUsed` 为准。
 </ResponseField>
 
 GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是计价键，不代表帧必须是正方形。SVG 使用 `pricing["1K"][quality]`。普通生成省略复杂度时读 `extra_config.defaultComplexity`；2.6 标注静态图片编辑省略时为 `medium`。复杂度目前不额外加价。
@@ -50,7 +50,7 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
 </ResponseField>
 
 <ResponseField name="max_reference_images" type="number">
-  图片模型可接受的最大参考图数量（`0` 表示不支持）；视频模型中表示首帧/末帧槽位上限。Seedance 内容参考模式应读取 `extra_config.maxContentReferenceImages`。
+  图片模型可接受的最大参考图数量（`0` 表示不支持）。对于视频，该字段给出模型首尾帧槽位的上限。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理，包括为 0 的情况。Seedance 内容参考模式读取 `extra_config.maxContentReferenceImages`。
 </ResponseField>
 
 <ResponseField name="media_type" type="string">
@@ -58,11 +58,13 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
 </ResponseField>
 
 <ResponseField name="estimatedTiming" type="object">
-  该模型默认档位/分辨率的预估生成耗时（秒）：`{ p50, p90 }`。此估计值供参考，不是硬性截止时间；实际耗时仍会随分辨率、档位、时长变化。
+  可选字段，给出模型默认档位和分辨率下的预估生成耗时（单位为秒，格式为 `{ p50, p90 }`）。生成耗时数据不足时可能省略该字段。实际耗时随分辨率、档位和时长变化。
 </ResponseField>
 
 <ResponseField name="capabilities" type="object">
   稳定、向前兼容的能力契约。`capabilities.video` 始终是对象：用 `capabilities.video.valid` 区分视频模型（`true`）与图片模型（`false`）。`valid` 为真时，该对象描述输出时长、参考视频与参考音频限制、计费模式和是否必须提供首帧。**不要写 `if (capabilities.video)`**，因为图片模型也会返回该对象。新集成应读取这份契约，不要从 `extra_config` 自行拼装视频能力。
+
+  如有 `capabilities.video.durationsByResolution[resolution]`，按所选分辨率读取该列表中的时长。响应未提供分辨率专属列表时，使用 `capabilities.video.outputDuration`。
 
   `capabilities.video.referenceVideo` 包含 `enabled`、`minSeconds` 和 `maxSeconds`（单条），以及面向整个数组的 `maxCount` 与 `maxTotalSeconds` —— Seedance 2.5 为 10 条、合计 30 秒，Seedance 2.0 为 3 条、合计 15 秒。`capabilities.video.referenceAudio` 结构相同，另加 `formats`（`["wav", "mp3"]`）和 `requiresVisualReference`：为 `true` 时（Seedance 2.0）请求还必须带至少 1 张参考图或 1 条参考视频，纯音频生成会被拒绝。当前响应总是包含这两个对象。早于 2026-09 的缓存响应体仍可能缺少它们，读到没有 `referenceVideo` 或 `referenceAudio` 时按 `{ "enabled": false }` 处理，而不是当作"不限"。增量字段 `referenceAudio.canCombineWithVideo` 缺省按 `true`；为 `false` 时（HeyGen），单独的参考音频不能与参考视频同时提交，视频内置音轨不受影响。音频秒数不计费；HeyGen 保留内容参考档结构以兼容现有客户端，但同一分辨率的文本和内容参考单价相同。
 </ResponseField>
@@ -85,16 +87,18 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
   | `defaultResolution` | 图片 / 视频 | 请求省略 `resolution` 时使用的分辨率 |
   | `pricing` | 按配置计价的图片模型 | 按分辨率与质量取积分，如 `pricing["2K"]["low"]`；部分模型每个分辨率直接对应一个数字 |
   | `tierResolutions` | Seedance 2.0 / Grok Video 1.5 | 各档位实际可用的分辨率，按档位分级。优先于顶层 `resolutions` |
-  | `tiers` | Seedance 2.0 / Veo 3.1 / Grok Video 1.5 | `tier` 可选值：Seedance 2.0 为 `mini` / `fast` / `pro`；Veo 3.1 为 `fast` / `pro`；Grok Video 1.5 为 `lite` / `standard` |
+  | `tiers` | 有档位的视频模型 | `tier` 可选值，以该模型返回的列表为准。Veo 提供 Standard 时，请传 `pro`。 |
   | `defaultTier` | 有档位的视频模型 | 省略 `tier` 时使用的档位；Grok Video 1.5 默认为 `lite` |
-  | `durations` | 视频模型 | `duration` 允许的取值（秒）|
-  | `pricingPerSec` | Seedance 2.5 / 2.5 Flash / 2.0、Grok Video 1.5、Agnes Video 2.5 Flash | 直接生成每秒积分，按分辨率或档位与分辨率分级 |
-  | `pricingPerCall` | Veo 3.1 | 每次生成消耗的积分，按档位再按 `duration` 二维查表。与 `pricingPerSec` 互斥，存在时优先 |
+  | `durations` | 视频模型 | 模型支持的时长取值（秒）。如有分辨率专属限制，请按上文所述读取。 |
+  | `pricingPerSec` | 按秒计费的模型 | 直接生成每秒积分，按分辨率或档位与分辨率查询，再乘以输出时长。 |
+  | `pricingPerCall` | 按次计费的模型 | 每次生成消耗的积分，按档位再按 `duration` 查询。 |
   | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0 | **带参考视频**时适用的每秒积分。纯音频请求按 `pricingPerSec` 计费。 |
   | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
 
   Grok Video 1.5 使用嵌套矩阵 `pricingPerSec[tier][resolution]`。480p / 720p / 1080p 下，当前 Lite 为 4 / 6 / 28，Standard 为 16 / 28 / 50 积分/秒。默认 `lite`、`480p`、4 秒（16 积分）。应读取当前值，不要继续沿用旧的仅按分辨率索引的价格结构。
+
+  Veo 3.1 的档位列表只有 Fast 和 Pro 时，使用 `pricingPerCall[tier][duration]`。Veo 的档位包含 Lite 时，使用 `pricingPerSec[tier][resolution] × duration`。提交前请从当前响应读取默认设置。
 
   上述定价相关的键属于契约的一部分；响应里可能出现其它键，仅供参考。
 </ResponseField>
