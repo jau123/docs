@@ -27,7 +27,7 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 | **Midjourney V8.2** | 10 (1K) / 18 (2K) | Moderate (~1min) | 1 | ✓ | Photorealistic, universal aesthetics |
 | **Flux 3 Image Klein** | 2 | Fast (provisional: ~10–35s) | None | Web only | General-purpose base model, text rendering |
 | **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | ✓ | Cheapest model, high-volume drafts, covered by daily free credits |
-| **HeyGen Video 1** | 2–16 credits/sec | 5–15s video | One first frame or 9 content images; audio | Compatible versions | 5–15s with generated audio, first frame or content references |
+| **HeyGen Video 1** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images; audio | Compatible versions | 5–15s with generated audio, first frame or content references |
 | **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | ✓ | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | ✓ | 4–30s, 480p/720p, generated audio and multimodal references |
 | **Seedance 2.0** | Per-second (Mini 9–16/sec, Fast 13–20/sec, Pro 14–100/sec) | Video, ~2-6min | First/last frame or content reference, plus reference video & audio | ✓ | Three tiers (Mini / Fast / Pro), up to 4K on Pro, 4–15s, audio, reference video & audio |
@@ -327,16 +327,16 @@ Use `@character` to select a saved character as a content reference. Reference u
 
 #### Pricing
 
-The rates below include the 50% MeiGen discount. The default video model is MiniMax H3 HeyGen, with 480p and 5 seconds selected (10 credits).
+The 50% promotion has ended. The rates below are regular prices. With the default 480p resolution and 5-second duration, a video without reference video costs 20 credits.
 
 | Resolution | Single rate |
 | --- | --- |
-| 480p | 2 credits/sec |
-| 768p | 5 credits/sec |
-| 1080p | 12 credits/sec |
-| 2K | 16 credits/sec |
+| 480p | 4 credits/sec |
+| 768p | 10 credits/sec |
+| 1080p | 24 credits/sec |
+| 2K | 32 credits/sec |
 
-Credits = (output seconds + the sum of each reference video’s duration rounded up to whole seconds) × the rate for the resolution. With no reference video, only output seconds count. Text, first frames and content references use the same rate; the number of reference images and audio add no credits. There is no minimum-seconds multiplier. For example, 5 seconds at 768p costs 25 credits with or without reference images. A 4.1s reference video + 5s output at 768p costs (5 + 5) × 5 = 50 credits. This is a premium model and uses purchased credits only; check the live catalog and submission price for current rates.
+Credits = (output seconds + the sum of each reference video’s duration rounded up to whole seconds) × the rate for the resolution. With no reference video, only output seconds count. Text, first frames and content references use the same rate; the number of reference images and audio add no credits. There is no minimum-seconds multiplier. For example, 5 seconds at 768p costs 50 credits with or without reference images. A 4.1s reference video + 5s output at 768p costs (5 + 5) × 10 = 100 credits. This is a premium model and uses purchased credits only; check the live catalog and submission price for current rates.
 
 #### Images and prompts
 
