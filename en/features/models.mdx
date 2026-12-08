@@ -27,8 +27,8 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 | **Midjourney V8.2** | 10 (1K) / 18 (2K) | Moderate (~1min) | 1 | ✓ | Photorealistic, universal aesthetics |
 | **Flux 3 Image Klein** | 2 | Fast (provisional: ~10–35s) | None | Web only | General-purpose base model, text rendering |
 | **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | ✓ | Cheapest model, high-volume drafts, covered by daily free credits |
-| **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 30 content images, with video and audio reference support | Web rollout pending | 1080p, generated audio, prompt-directed camera movement |
-| **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | Web rollout pending | 1080p, generated audio, flexible multimodal references |
+| **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 30 content images, with video and audio reference support | Web | 1080p, generated audio, prompt-directed camera movement |
+| **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | Web | 1080p, generated audio, flexible multimodal references |
 | **HeyGen Video 1** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images; audio | Compatible versions | 5–15s with generated audio, first frame or content references |
 | **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | ✓ | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | ✓ | 4–30s, 480p/720p, generated audio and multimodal references |
@@ -305,7 +305,7 @@ The cheapest model on MeiGen at 1 credit per image, and the only basic-tier **im
 
 ### HappyWan and Wan 3.0
 
-Availability is pending. Use these models once they appear in the [live model catalog](/en/api-reference/endpoint/models).
+Both models are available on MeiGen Web. The [live model catalog](/en/api-reference/endpoint/models) shows current availability.
 
 Both models support text-to-video, first/last-frame generation, and generation with image, video, or audio references. Use either endpoint frames or content references in one request. For HappyWan camera direction, write the desired motion in the prompt, such as “slow push-in, then tilt up”. Both models generate a soundtrack.
 

@@ -179,7 +179,7 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 
 引用格式以模型的 `capabilities.videoInputs.referenceMentionSyntax` 为准，各类素材从 1 编号。按 `pricingMode` 和 `capabilities.video.billing` 报价：只有明确声明计入输入的模式才加输入视频秒数，`output_only` 只计输出。音频秒数不计费，但音频或内容图可能触发参考档费率。HeyGen 已开放，参考视频是否可用以实时目录为准。遵守 `capabilities.video.referenceAudio.canCombineWithVideo`：为 false 时，不可同时提交视频与单独音频，视频自带音轨可保留。HeyGen 在同一分辨率下的文本和内容参考单价相同；参考视频按输出秒数＋每段视频向上取整后的秒数计费。恢复请求时保留原 requestId 和完全相同的素材。
 
-两款模型开放后，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
+使用两款模型时，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
 
 ## 图片格式与编辑
 
