@@ -35,6 +35,10 @@ This public endpoint lists active generation models by default. Read `is_default
   Display name.
 </ResponseField>
 
+<ResponseField name="displayDescription" type="string | null">
+  Short English caption for model selection, with comma-separated specs and highlights.
+</ResponseField>
+
 <ResponseField name="provider" type="string">
   Model provider family (e.g. `OpenAI`, `Google`, `ByteDance`, `Midjourney`). Display only — not a request parameter.
 </ResponseField>
@@ -67,6 +71,8 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
   If `capabilities.video.durationsByResolution[resolution]` is present, use that list of allowed durations for the chosen resolution. Use `capabilities.video.outputDuration` when the response has no resolution-specific list.
 
   `capabilities.video.referenceVideo` carries `enabled`, `minSeconds` and `maxSeconds` (per clip), plus `maxCount` and `maxTotalSeconds` for the whole array — Seedance 2.5 allows 10 clips totalling 30s, Seedance 2.0 allows 3 clips totalling 15s. `capabilities.video.referenceAudio` has the same shape plus `formats` (`["wav", "mp3"]`) and `requiresVisualReference`: when it is `true` (Seedance 2.0) the request must also carry at least one reference image or reference video, so audio-only generation is rejected. Current responses always include both objects. A response body cached before 2026-09 may still lack them, so treat a missing `referenceVideo` or `referenceAudio` as `{ "enabled": false }` rather than as "unlimited". The additive `referenceAudio.canCombineWithVideo` field defaults to `true` when absent. When `false` (HeyGen), separate reference audio and reference video cannot coexist; audio embedded in video is allowed. Audio seconds are never added to billing. HeyGen retains the content-reference tier for existing clients, but its text and content-reference rates are equal for each resolution.
+
+  HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
 </ResponseField>
 
 <ResponseField name="imageOutput" type="object">
@@ -92,7 +98,7 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
   | `durations` | Video models | Model-wide values for `duration` in seconds. Check the resolution-specific limits above when present. |
   | `pricingPerSec` | Models with per-second billing | Direct generation rate, keyed by resolution or by tier then resolution. Multiply by output duration. |
   | `pricingPerCall` | Models with per-call billing | Credits per generation, looked up by tier then `duration`. |
-  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0 | Per-second rate used when **any** reference video is present. An audio-only request bills at `pricingPerSec`. |
+  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0, HappyWan, Wan 3.0 | Per-second rate used when **any** reference video is present. An audio-only request bills at `pricingPerSec`. |
   | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Bill `max(sum of reference video durations + output, minimum)`. |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 

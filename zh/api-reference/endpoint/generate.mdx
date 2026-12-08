@@ -110,6 +110,8 @@ POST /api/generate/v2
 
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度，系统可合并普通图给角色图腾出位置。
+
+  HappyWan 最多接受 30 张内容图，Wan 3.0 最多接受 10 张。两者均可搭配参考视频和音频。首尾帧模式请另外使用 `frameReferenceImages`，最多两张。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -150,6 +152,8 @@ POST /api/generate/v2
 
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
+  | HappyWan | 2–45 | 5 |
+  | Wan 3.0 | 无参考视频时 2–30 | 5 |
   | Seedance 2.5 | 4-30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4-15 | 4 |
@@ -165,6 +169,7 @@ POST /api/generate/v2
 
   - Seedance 2.0:`mini`(默认)、`fast` 或 `pro`
   - Veo 3.1：从[模型列表](/zh/api-reference/endpoint/models)读取 `extra_config.tiers` 和 `defaultTier`。提供 Lite 时可省略 `tier` 使用 Lite，也可传 `lite`、`fast` 或 `pro`（Standard）。只有 Fast 和 Pro 时，默认使用 Fast。
+  - HappyWan 与 Wan 3.0：省略 `tier`，用 `resolution` 选择 480p、720p 或 1080p
   - Grok Video 1.5：`lite`（默认）或 `standard`，两档都必须提供一张首帧图
 
   Seedance 2.5 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
@@ -175,10 +180,12 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
+  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 HappyWan、Wan 3.0、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
+  | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
+  | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | ≤100MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
   | HeyGen Video 1（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 积分/秒 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 9 / 720p 19 积分/秒 |
@@ -190,6 +197,10 @@ POST /api/generate/v2
 
   完整费率和示例见[模型](/zh/features/models)。Seedance 的参考视频、音频与内容参考图是独立预算。**HeyGen** 的 MP4 比例需为 1:4–4:1；按输出秒数＋每段参考视频分别向上取整后的秒数计费，无最低秒数门槛；全部参考素材合计不超过 12 项。视频不能与单独音频同时提交（扣点前返回 `reference_video_audio_conflict`），视频自带音轨可保留。
 
+  **HappyWan 与 Wan 3.0。** 计费秒数为所选输出秒数，加上所有参考视频时长之和向上取整后的秒数。同一分辨率下，直接生成与带参考视频的每秒费率相同。Wan 3.0 的参考视频总时长向上取整后，再加上输出，须在 30 秒内。超限时请缩短输出时长或参考视频。 请在模型出现在实时目录后再发起请求。
+
+  HappyWan 要求参考视频为 24–60 FPS、每边 240–4096 像素、宽高比在 1:8 至 8:1 之间。
+
   **旧字段别名。** 单数形式 `referenceVideo`（字符串）仍然受理，等价于只含一项的 `referenceVideos` 数组，并会长期保留。两者同时传时，`referenceVideo` 必须是 `referenceVideos` 的第一项；其他组合返回 `400` / `invalid_input`。
 </ParamField>
 
@@ -198,10 +209,12 @@ POST /api/generate/v2
 Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会在扣费前以 `400` / `unsupported_reference_video_frame_rate` 拒绝；请重新导出为 24–60 FPS。
 
 <ParamField body="referenceAudios" type="string[]">
-  用于 `capabilities.video.referenceAudio.enabled` 模型的参考音频数组，包括 Seedance 和 HeyGen。每一项都必须是通过[参考素材上传端点](#上传参考视频与音频)得到的 `https://images.meigen.ai/...` 地址，格式为 **wav** 或 **mp3**，Seedance 单条不超过 **15MB**，HeyGen 不超过 **16MB**。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_audio`。
+  用于 `capabilities.video.referenceAudio.enabled` 模型的参考音频数组，包括 HappyWan、Wan 3.0、Seedance 和 HeyGen。每一项都必须是通过[参考素材上传端点](#上传参考视频与音频)得到的 `https://images.meigen.ai/...` 地址，格式为 **wav** 或 **mp3**，HappyWan、Wan 3.0 和 Seedance 单条不超过 **15MB**，HeyGen 不超过 **16MB**。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_audio`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
+  | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | 允许 |
+  | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | 允许 |
   | HeyGen Video 1 | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |

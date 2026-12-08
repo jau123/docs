@@ -35,6 +35,10 @@ GET /api/models
   显示名称。
 </ResponseField>
 
+<ResponseField name="displayDescription" type="string | null">
+  模型选择器使用的简短英文简介，规格与卖点用逗号分隔。
+</ResponseField>
+
 <ResponseField name="provider" type="string">
   模型供应商家族（如 `OpenAI` / `Google` / `ByteDance` / `Midjourney`）。仅供展示，不是请求参数。
 </ResponseField>
@@ -67,6 +71,8 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
   如有 `capabilities.video.durationsByResolution[resolution]`，按所选分辨率读取该列表中的时长。响应未提供分辨率专属列表时，使用 `capabilities.video.outputDuration`。
 
   `capabilities.video.referenceVideo` 包含 `enabled`、`minSeconds` 和 `maxSeconds`（单条），以及面向整个数组的 `maxCount` 与 `maxTotalSeconds` —— Seedance 2.5 为 10 条、合计 30 秒，Seedance 2.0 为 3 条、合计 15 秒。`capabilities.video.referenceAudio` 结构相同，另加 `formats`（`["wav", "mp3"]`）和 `requiresVisualReference`：为 `true` 时（Seedance 2.0）请求还必须带至少 1 张参考图或 1 条参考视频，纯音频生成会被拒绝。当前响应总是包含这两个对象。早于 2026-09 的缓存响应体仍可能缺少它们，读到没有 `referenceVideo` 或 `referenceAudio` 时按 `{ "enabled": false }` 处理，而不是当作"不限"。增量字段 `referenceAudio.canCombineWithVideo` 缺省按 `true`；为 `false` 时（HeyGen），单独的参考音频不能与参考视频同时提交，视频内置音轨不受影响。音频秒数不计费；HeyGen 保留内容参考档结构以兼容现有客户端，但同一分辨率的文本和内容参考单价相同。
+
+  HappyWan 与 Wan 3.0 按输出秒数加上参考视频总时长向上取整后的秒数计费。费率取对应分辨率档，且 Wan 3.0 的参考视频与输出合计最长 30 秒。详情见[模型定价](/zh/features/models)。 请在模型出现在实时目录后再发起请求。
 </ResponseField>
 
 <ResponseField name="imageOutput" type="object">
@@ -92,7 +98,7 @@ GIF 当前画质价格使用 `extra_config.pricing["512"][quality]`；`512` 是�
   | `durations` | 视频模型 | 模型支持的时长取值（秒）。如有分辨率专属限制，请按上文所述读取。 |
   | `pricingPerSec` | 按秒计费的模型 | 直接生成每秒积分，按分辨率或档位与分辨率查询，再乘以输出时长。 |
   | `pricingPerCall` | 按次计费的模型 | 每次生成消耗的积分，按档位再按 `duration` 查询。 |
-  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0 | **带参考视频**时适用的每秒积分。纯音频请求按 `pricingPerSec` 计费。 |
+  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0, HappyWan, Wan 3.0 | **带参考视频**时适用的每秒积分。纯音频请求按 `pricingPerSec` 计费。 |
   | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
 

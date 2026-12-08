@@ -113,6 +113,8 @@ Submits a generation request. The output is generated asynchronously — use the
 
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget, and MeiGen can group ordinary images to make room for a character reference.
+
+  HappyWan accepts up to 30 and Wan 3.0 up to 10 content images, which can be combined with reference videos and audio. Use `frameReferenceImages` for up to two endpoint frames in a separate request mode.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -153,6 +155,8 @@ Submits a generation request. The output is generated asynchronously — use the
 
   | Model | Accepted values | Default |
   | --- | --- | --- |
+  | HappyWan | 2–45 | 5 |
+  | Wan 3.0 | 2–30 without reference video | 5 |
   | Seedance 2.5 | 4–30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4–15 | 4 |
@@ -168,6 +172,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
   - Seedance 2.0: `mini` (default), `fast` or `pro`
   - Veo 3.1: read `extra_config.tiers` and `defaultTier` from [List Models](/en/api-reference/endpoint/models). When Lite is offered, omit `tier` for Lite or specify `lite`, `fast`, or `pro` (Standard). In the Fast/Pro configuration, Fast is the default.
+  - HappyWan and Wan 3.0: omit `tier`, use `resolution` (480p, 720p or 1080p)
   - Grok Video 1.5: `lite` (default) or `standard`; both require one first-frame image
 
   Seedance 2.5 has no tier; omit this field. Higher tiers render at higher fidelity for a higher price. If omitted, the model's own default tier is used — Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
@@ -178,10 +183,12 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, Seedance, and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
+  | HappyWan | up to 10 | 2–45s | ≤45s | ≤200MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
+  | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | HeyGen Video 1 (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
@@ -193,6 +200,10 @@ Submits a generation request. The output is generated asynchronously — use the
 
   See [Models](/en/features/models) for the complete rate tables and examples. Seedance reference videos, audio and content images have separate budgets. **HeyGen:** MP4 aspect ratio must be 1:4–4:1; bill output seconds + each video’s seconds rounded up, with no minimum floor. At most 12 references total; do not combine video with separate audio (`reference_video_audio_conflict`, rejected before charge). Video-embedded audio is allowed.
 
+  **HappyWan and Wan 3.0.** Bill the selected output seconds plus the sum of reference-video durations rounded up once. Direct and with-video rates are equal for each resolution. For Wan 3.0, the same sum plus output must fit within 30 seconds after rounding. Reduce the output duration or shorten the reference videos if the request exceeds that limit. Send requests only when the model appears in the live catalog.
+
+  HappyWan expects 24–60 FPS, 240–4096 pixels per side, and an aspect ratio between 1:8 and 8:1.
+
   **Legacy alias.** The singular `referenceVideo` (a plain string) is still accepted and is treated as a one-element `referenceVideos` array; it will keep working indefinitely. If you send both, `referenceVideo` must be the first element of `referenceVideos` — any other combination returns `400` / `invalid_input`.
 </ParamField>
 
@@ -201,10 +212,12 @@ Submits a generation request. The output is generated asynchronously — use the
 For Seedance, a reliably measured reference-video frame rate outside 23.8–60 FPS is rejected before charging with `400` / `unsupported_reference_video_frame_rate`; re-export at 24–60 FPS.
 
 <ParamField body="referenceAudios" type="string[]">
-  Array of reference audio clips for models with `capabilities.video.referenceAudio.enabled`, including Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL from the [reference-media upload endpoint](#upload-reference-videos-and-audio), in **wav** or **mp3**, at most **15MB** per clip for Seedance or **16MB** for HeyGen. Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_audio` before any credits are deducted.
+  Array of reference audio clips for models with `capabilities.video.referenceAudio.enabled`, including HappyWan, Wan 3.0, Seedance, and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL from the [reference-media upload endpoint](#upload-reference-videos-and-audio), in **wav** or **mp3**, at most **15MB** per clip for HappyWan, Wan 3.0, and Seedance or **16MB** for HeyGen. Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_audio` before any credits are deducted.
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
+  | HappyWan | up to 10 | 2–45s | ≤45s | Allowed |
+  | Wan 3.0 | up to 5 | 1–15s | ≤15s | Allowed |
   | HeyGen Video 1 | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | Allowed |
