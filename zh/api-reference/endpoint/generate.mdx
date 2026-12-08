@@ -20,7 +20,7 @@ POST /api/generate/v2
 
 ### 请求体参数
 
-<ParamField body="prompt" type="string" required>
+<ParamField body="prompt" type="string">
   GPT Image 2 与 2.5 的长提示词会自动压缩以适配模型限制，请明确写出关键要求和需要保留的内容。
 
   要生成的图片或视频的文本描述。要引用已创建的角色，在文本中内嵌 `[character:<uuid>]` ——例如 `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`。每次生成最多引用 3 个角色，且受所选模型进一步限制；GIF/SVG 引导图共用最多两个名额。
@@ -30,6 +30,8 @@ POST /api/generate/v2
   **素材引用：** 在提示词中用 `[image1]`、`[video1]`、`[audio1]` 指定素材，例如「接续 [video1] 的动作，配合 [audio1] 的节奏」。图片、视频和音频分别按提交顺序从 1 编号，只引用本次已添加的素材。
 
   **HeyGen：** 这些标记用于内容参考，编号越界会在扣点前被拒绝。角色图计入 9 张图片上限。首帧模式不能与内容图、角色、视频或音频混用。
+
+  大多数请求需要提示词。HappyWan 或 Wan 3.0 用首尾帧或内容参考生成新视频时，可省略提示词。Wan 3.0 也支持只传文档或网页。编辑或延长视频时，请附上原片并将 `videoOperation` 设为 `edit` 或 `extend`。编辑时，请描述要做的修改。
 </ParamField>
 
 <ParamField body="modelId" type="string">
@@ -111,7 +113,7 @@ POST /api/generate/v2
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度，系统可合并普通图给角色图腾出位置。
 
-  HappyWan 最多接受 30 张内容图，Wan 3.0 最多接受 10 张。两者均可搭配参考视频和音频。首尾帧模式请另外使用 `frameReferenceImages`，最多两张。
+  HappyWan 最多接受 50 张内容图，Wan 3.0 最多接受 10 张。两者均可搭配参考视频和音频。首尾帧模式请另外使用 `frameReferenceImages`，最多两张。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -175,6 +177,28 @@ POST /api/generate/v2
   Seedance 2.5 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
 </ParamField>
 
+<ParamField body="wanOptions" type="object">
+  HappyWan（`happywan`）和 Wan 3.0（`wan3.0-video`）的可选高级参数。常规请求可省略整个对象。两个模型都默认生成声音、不加水印。
+
+  | 字段 | 模型 | 取值和默认行为 |
+  | --- | --- | --- |
+  | `audio` | 两款均支持 | 布尔值，默认 `true`。 |
+  | `watermark` | 两款均支持 | 布尔值，默认 `false`。 |
+  | `outputFormat` | HappyWan | `mp4`（默认）或 `mov`。 |
+  | `lastFrameOnly` | HappyWan | 设为 `true` 时，把 `frameReferenceImages` 中唯一的一张图用作尾帧。单图默认用作首帧。 |
+  | `returnLastFrame` | HappyWan | 设为 `true` 可请求生成视频尾帧的 JPEG 图片。默认 `false`。 |
+  | `seed` | Wan 3.0 | `0` 到 `2147483647` 的整数。设为 `-1` 或省略时随机生成种子。 |
+  | `promptExtend` | Wan 3.0 | 布尔值，默认 `true`，启用提示词改写。 |
+  | `documentUrl` 或 `webpageUrl` | Wan 3.0 | 用于生成新视频的公开 HTTPS 地址，两者选一，无需时均省略。 |
+  | `extensionDirection` | 两款均支持 | 用于续写，`before`、`after` 或 `both`。提示词中的方向应与该值一致。 |
+
+  文档或网页占用 Wan 3.0 最多 20 项参考素材中的一项。只可填写一个 URL 字段，并保持提示词改写开启。此类地址不能与首尾帧、视频编辑或视频续写一起使用。委托 OAuth 仅接受托管在 `https://images.meigen.ai` 上的 MeiGen 文档地址，且不支持 `webpageUrl`。
+
+  HappyWan 延长视频时，如果使用自定义提示词，须传入 `extensionDirection`。省略该字段会在扣点前返回 `422` / `video_extension_direction_required`。使用 `Extend this video` 等标准延长提示词时，省略该字段默认向后延长。
+
+  HappyWan 的 `before` 和 `after` 会返回新增片段，`duration` 填新增秒数。选择 `both` 时会返回包含原片的完整片段，`duration` 填总秒数。Wan 3.0 延长视频时也填总秒数。网页的「续写」操作会请你选择向前或向后。通过 REST 或 MCP 可在一次请求中双向延长。
+</ParamField>
+
 <ParamField body="videoQuotedCredits" type="number">
   可选。填写用户确认的总积分。Veo 3.1 提供 Lite 时，从[模型列表](/zh/api-reference/endpoint/models)读取所选档位和分辨率的每秒费率，再乘以输出时长。收到 `409` / `video_settings_changed` 时，重新读取模型目录，待用户确认新设置和总积分后用新的 `idempotencyKey` 提交。
 </ParamField>
@@ -199,7 +223,7 @@ POST /api/generate/v2
 
   **HappyWan 与 Wan 3.0。** 计费秒数为所选输出秒数，加上所有参考视频时长之和向上取整后的秒数。同一分辨率下，直接生成与带参考视频的每秒费率相同。Wan 3.0 的参考视频总时长向上取整后，再加上输出，须在 30 秒内。超限时请缩短输出时长或参考视频。 请在模型出现在实时目录后再发起请求。
 
-  HappyWan 要求参考视频为 24–60 FPS、每边 240–4096 像素、宽高比在 1:8 至 8:1 之间。
+  两款 Wan 模型都要求参考视频每边为 240–4096 像素，宽高比在 1:8 到 8:1 之间。HappyWan 支持 24–60 FPS，Wan 3.0 至少需要 16 FPS。
 
   **旧字段别名。** 单数形式 `referenceVideo`（字符串）仍然受理，等价于只含一项的 `referenceVideos` 数组，并会长期保留。两者同时传时，`referenceVideo` 必须是 `referenceVideos` 的第一项；其他组合返回 `400` / `invalid_input`。
 </ParamField>
@@ -371,7 +395,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 GET /api/generate/v2/status/:generationId
 ```
 
-轮询此端点以检查图片是否就绪。
+轮询此端点，直到图片或视频生成完成。
 
 ### 响应（处理中）
 
@@ -431,6 +455,7 @@ GIF 的 `imageUrl` / `imageUrls` 指向动画结果。SVG 的这两个字段为 
 <Note>
   - **`aspectRatio`** 是该次生成最终采用的比例（如果你传了 `auto`，这里是实际落地的值）。
   - **`mediaType`** 取值 `image` 或 `video`。视频生成时 `imageUrl/imageUrls` 为 `null`，反之亦然。
+  - HappyWan 设置 `wanOptions.returnLastFrame: true` 后，使用任务所有者的 Bearer Token 查询状态。尾帧可用时，**`lastFrameUrl`** 会提供 JPEG 地址。视频仍通过 `videoUrl` 返回。
   - Midjourney V8.2 每次返回 4 张候选图片，`imageUrls` 包含全部候选，`imageUrl` 始终指向第一张。其他图片模型返回单张。
 </Note>
 

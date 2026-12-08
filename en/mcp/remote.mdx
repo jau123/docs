@@ -158,7 +158,7 @@ Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `mo
 
 Preparing a reference is free and requires a positive purchased-credit balance. Check the model’s file size, format and duration limits. The returned link is public and expires seven days after upload; keep the original file.
 
-Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` for content/style/identity. Pass an empty content array for endpoint-only requests. Check `capabilities.videoInputs`, including tier overrides, for supported roles, counts and mutual exclusions. A last frame requires a first frame; saved characters use content slots and cannot be mixed with strict endpoint frames.
+Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` for content/style/identity. Pass an empty content array for endpoint-only requests. Check `capabilities.videoInputs`, including tier overrides, for supported roles, counts and mutual exclusions. HappyWan can use `lastFrame` on its own. For other models, supply a first frame when specifying a last frame. Saved characters use content slots and cannot be mixed with strict endpoint frames.
 
 ```json
 {
@@ -180,6 +180,14 @@ Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` 
 Read `capabilities.videoInputs.referenceMentionSyntax` for the model’s binding syntax; numbering is 1-based within each media kind. Use `pricingMode` and `capabilities.video.billing` for the quote: input-video seconds are added only when the model declares that billing mode. `output_only` bills only output. Audio seconds are not charged, but audio/content images can select a reference rate. HeyGen is available; reference-video availability follows the live catalog. Honor `capabilities.video.referenceAudio.canCombineWithVideo`: when false, do not combine separate audio with video. Embedded audio is allowed. HeyGen's text and content-reference rates are equal for each resolution; reference video bills output seconds plus each input video's rounded-up seconds. Preserve the original requestId and exact references during recovery.
 
 For HappyWan and Wan 3.0, choose `happywan` or `wan3.0-video` from `list_models`. Round the sum of reference-video durations up once, then add your output seconds before multiplying by the resolution rate. Wan 3.0 allows up to 30 seconds combined. See [model pricing](/en/features/models) for the full limits.
+
+Omit `wanOptions` in ordinary `generate_video` calls. Both models generate sound and leave the watermark off. HappyWan defaults to MP4, and Wan 3.0 defaults to prompt rewriting and a random seed. For a new video with endpoint frames or content references, you can omit `prompt`.
+
+Set `wanOptions.extensionDirection` to `before`, `after`, or `both`. HappyWan requires this field for custom extension prompts. If omitted with a standard prompt such as `Extend this video`, HappyWan extends after the source. Use the added segment length for single-direction HappyWan extensions, and the full output length including the source for bidirectional HappyWan and all Wan 3.0 extensions.
+
+For HappyWan, set `wanOptions.returnLastFrame` to `true` to request a JPEG of the new video's last frame. Read `lastFrameUrl` from the completed result when available, including results returned by `check_generation`. The separate `lastFrame` input sets the ending frame before generation. MOV playback depends on browser support. Use `videoUrl` to access the original file.
+
+With remote OAuth, `documentUrl` must be hosted on `https://images.meigen.ai`, and `webpageUrl` is unavailable. The [generation API reference](/en/api-reference/endpoint/generate) lists the supported fields and media constraints.
 
 ## Image Formats and Editing
 

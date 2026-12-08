@@ -20,7 +20,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
 ### Body Parameters
 
-<ParamField body="prompt" type="string" required>
+<ParamField body="prompt" type="string">
   Long prompts for GPT Image 2 and 2.5 are automatically shortened to fit model limits. Keep essential instructions and preservation constraints explicit.
 
   The text description of the image or video to generate. To reference a saved character, include `[character:<uuid>]` inline — e.g. `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`. Up to 3 character references per generation, further limited by the selected model; GIF/SVG guides share a maximum of two slots.
@@ -30,6 +30,8 @@ Submits a generation request. The output is generated asynchronously — use the
   **Reference mentions:** Use `[image1]`, `[video1]` and `[audio1]` in your prompt, for example “Continue the motion of [video1] to the rhythm of [audio1].” Number each type separately from 1, in the order you attach that type. Only refer to items you send.
 
   **HeyGen:** Use these mentions for content references. An out-of-range mention is rejected before charging. Character images count toward the 9-image limit. Use first-frame mode separately from content images, characters, video and audio.
+
+  Most requests require a prompt. For HappyWan or Wan 3.0, you can omit it when generating a new video from endpoint frames or content references. Wan 3.0 also allows a document or webpage without a prompt. For video editing or extension, attach the source video and set `videoOperation` to `edit` or `extend`. Describe the desired change when editing.
 </ParamField>
 
 <ParamField body="modelId" type="string">
@@ -114,7 +116,7 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget, and MeiGen can group ordinary images to make room for a character reference.
 
-  HappyWan accepts up to 30 and Wan 3.0 up to 10 content images, which can be combined with reference videos and audio. Use `frameReferenceImages` for up to two endpoint frames in a separate request mode.
+  HappyWan accepts up to 50 and Wan 3.0 up to 10 content images, which can be combined with reference videos and audio. Use `frameReferenceImages` for up to two endpoint frames in a separate request mode.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -178,6 +180,28 @@ Submits a generation request. The output is generated asynchronously — use the
   Seedance 2.5 has no tier; omit this field. Higher tiers render at higher fidelity for a higher price. If omitted, the model's own default tier is used — Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
 </ParamField>
 
+<ParamField body="wanOptions" type="object">
+  Optional advanced settings for HappyWan (`happywan`) and Wan 3.0 (`wan3.0-video`). Omit the object for most requests. Both models generate sound and leave the watermark off by default.
+
+  | Field | Models | Values and defaults |
+  | --- | --- | --- |
+  | `audio` | Both | Boolean. Defaults to `true`. |
+  | `watermark` | Both | Boolean. Defaults to `false`. |
+  | `outputFormat` | HappyWan | `mp4` (default) or `mov`. |
+  | `lastFrameOnly` | HappyWan | Set to `true` to use the sole image in `frameReferenceImages` as the ending frame. A single frame is the opening frame by default. |
+  | `returnLastFrame` | HappyWan | Set to `true` to request a JPEG of the generated video's last frame. Defaults to `false`. |
+  | `seed` | Wan 3.0 | Integer from `0` through `2147483647`, or `-1` for a random seed. Omit for a random seed. |
+  | `promptExtend` | Wan 3.0 | Boolean. Defaults to `true` for prompt rewriting. |
+  | `documentUrl` or `webpageUrl` | Wan 3.0 | One public HTTPS URL for a new video. Leave both out if unused. |
+  | `extensionDirection` | Both | `before`, `after`, or `both` for video extension. Keep any direction in the prompt consistent with this field. |
+
+  A document or webpage uses one slot in Wan 3.0's 20-item reference limit. Use only one of these URL fields and keep prompt rewriting on. These URLs cannot be combined with endpoint frames, video editing, or video extension. Delegated OAuth accepts only a hosted MeiGen document URL on `https://images.meigen.ai` and does not accept `webpageUrl`.
+
+  A HappyWan extension with a custom prompt requires `extensionDirection`. Omitting it returns `422` / `video_extension_direction_required` before charging. For a standard extension such as `Extend this video`, omitting the field defaults to `after`.
+
+  For HappyWan, `before` and `after` return the added segment, and `duration` specifies that segment's length. With `both`, the result includes the source clip, and `duration` specifies the full output length. Wan 3.0 also uses the full output length when extending a video. On the website, the Extend action asks you to choose before or after the source. Use REST or MCP to extend both ends in one request.
+</ParamField>
+
 <ParamField body="videoQuotedCredits" type="number">
   Optional total in credits that the user approved. For Veo 3.1 when Lite is available, use the selected tier and resolution rate from [List Models](/en/api-reference/endpoint/models) multiplied by the output duration. If the API returns `409` / `video_settings_changed`, reload the model catalog and ask the user to approve the updated settings and total before submitting with a new `idempotencyKey`.
 </ParamField>
@@ -202,7 +226,7 @@ Submits a generation request. The output is generated asynchronously — use the
 
   **HappyWan and Wan 3.0.** Bill the selected output seconds plus the sum of reference-video durations rounded up once. Direct and with-video rates are equal for each resolution. For Wan 3.0, the same sum plus output must fit within 30 seconds after rounding. Reduce the output duration or shorten the reference videos if the request exceeds that limit. Send requests only when the model appears in the live catalog.
 
-  HappyWan expects 24–60 FPS, 240–4096 pixels per side, and an aspect ratio between 1:8 and 8:1.
+  Both Wan models require reference videos to measure 240–4096 pixels per side and have an aspect ratio between 1:8 and 8:1. HappyWan accepts 24–60 fps. Wan 3.0 requires at least 16 fps.
 
   **Legacy alias.** The singular `referenceVideo` (a plain string) is still accepted and is treated as a one-element `referenceVideos` array; it will keep working indefinitely. If you send both, `referenceVideo` must be the first element of `referenceVideos` — any other combination returns `400` / `invalid_input`.
 </ParamField>
@@ -376,7 +400,7 @@ Replace example URLs with your own matching source and overlay. For REST recover
 GET /api/generate/v2/status/:generationId
 ```
 
-Poll this endpoint to check if your image is ready.
+Poll this endpoint until your image or video is ready.
 
 ### Response (Processing)
 
@@ -436,6 +460,7 @@ For GIF, `imageUrl` / `imageUrls` point to the animated result. For SVG, those f
 <Note>
   - **`aspectRatio`** is the final ratio applied to this generation (if you passed `auto`, this is the value that was actually used).
   - **`mediaType`** is `image` or `video`. For video generations `imageUrl/imageUrls` are `null`, and vice versa.
+  - For HappyWan with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
   - Midjourney V8.2 returns 4 candidate images per generation. `imageUrls` contains all candidates; `imageUrl` always points to the first one. Other image models return a single image.
 </Note>
 

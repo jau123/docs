@@ -158,7 +158,7 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 
 准备参考素材不扣点，但购买积分余额必须大于零。请查看所选模型的文件大小、格式与时长限制。返回的链接可公开访问，上传七天后失效，请保留原始文件。
 
-`firstFrame`／`lastFrame` 表示首尾帧，`contentReferenceImages` 表示内容／风格／身份参考；仅首尾帧时传空内容数组。按 `capabilities.videoInputs` 及档位覆盖设置遵守角色、数量与互斥约束。尾帧必须搭配首帧，已有角色占用内容槽位，不能与严格首尾帧混用。
+`firstFrame`／`lastFrame` 表示首尾帧，`contentReferenceImages` 表示内容／风格／身份参考；仅首尾帧时传空内容数组。按 `capabilities.videoInputs` 及档位覆盖设置遵守角色、数量与互斥约束。HappyWan 可以只传 `lastFrame`。其他模型传尾帧时须同时传首帧。已有角色占用内容槽位，不能与严格首尾帧混用。
 
 ```json
 {
@@ -180,6 +180,14 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 引用格式以模型的 `capabilities.videoInputs.referenceMentionSyntax` 为准，各类素材从 1 编号。按 `pricingMode` 和 `capabilities.video.billing` 报价：只有明确声明计入输入的模式才加输入视频秒数，`output_only` 只计输出。音频秒数不计费，但音频或内容图可能触发参考档费率。HeyGen 已开放，参考视频是否可用以实时目录为准。遵守 `capabilities.video.referenceAudio.canCombineWithVideo`：为 false 时，不可同时提交视频与单独音频，视频自带音轨可保留。HeyGen 在同一分辨率下的文本和内容参考单价相同；参考视频按输出秒数＋每段视频向上取整后的秒数计费。恢复请求时保留原 requestId 和完全相同的素材。
 
 使用两款模型时，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
+
+普通 `generate_video` 请求可省略 `wanOptions`。两款都默认生成声音、不加水印。HappyWan 默认输出 MP4，Wan 3.0 默认改写提示词并使用随机种子。用首尾帧或内容参考生成新视频时，可以省略 `prompt`。
+
+通过 `wanOptions.extensionDirection` 选择向前（`before`）、向后（`after`）或双向（`both`）延长。HappyWan 使用自定义延长提示词时须传此字段。使用 `Extend this video` 等标准提示词时，省略该字段默认向后延长。HappyWan 单向延长的时长填新增秒数，HappyWan 双向延长和 Wan 3.0 延长的时长填包含原片的输出总秒数。
+
+用 HappyWan 时，可将 `wanOptions.returnLastFrame` 设为 `true`，请求返回生成视频尾帧的 JPEG。尾帧可用时，从任务完成结果的 `lastFrameUrl` 读取，也可通过 `check_generation` 查询。生成前可另用 `lastFrame` 指定输入尾帧。MOV 能否播放取决于浏览器，可通过 `videoUrl` 获取原文件。
+
+远程 OAuth 下，`documentUrl` 必须托管在 `https://images.meigen.ai`，且不支持 `webpageUrl`。完整字段和素材约束见[生成 API 参考](/zh/api-reference/endpoint/generate)。
 
 ## 图片格式与编辑
 
