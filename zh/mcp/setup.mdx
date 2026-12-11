@@ -5,9 +5,25 @@ description: "通过远程 OAuth 登录，或维护已有旧版本地集成。"
 
 新连接请使用[远程 OAuth](/zh/mcp/remote) 或[安装 ChatGPT 插件](/zh/mcp/overview#chatgpt)。
 
-## 已有本地集成与 BYOK
+## 只支持 stdio 的客户端
 
-下列配置仅用于维护现有 stdio／API Key 集成或明确选用的 OpenAI 兼容供应商。本地 npm 没有 OAuth 登录，也不提供私人资料库工具；使用 `enhance_prompt` 和 `manage_preferences` 可以在本地增强提示词或设置偏好。本地 npm 生图也接受 `model` 作为 `modelId` 的别名，同时填写时两者须一致。
+如果客户端通过命令启动 MCP，请使用 Node.js 22.19 或更高版本，添加以下配置。桥接程序连接同一套远程工具。
+
+```json
+{
+  "mcpServers": {
+    "meigen": { "command": "npx", "args": ["-y", "meigen@4.0.0"] }
+  }
+}
+```
+
+首次连接时按提示在浏览器登录。已有 MeiGen API Key 时，桥接程序会沿用它，即使密钥失效也不会自动切换账号。要主动改用账号登录，请在 `args` 末尾添加 `"--oauth"` 并重新连接。私人资料库需要 OAuth 授权，使用充值积分前请核对登录账号。
+
+需要 BYOK、本地文件、自动下载、本地偏好、提示词增强或 `gen` 命令时，请保留 `meigen@3.4.0`。迁移前请私下备份配置，记下进行中任务的 ID，只保留一个有效连接。[迁移与回退说明](https://github.com/jau123/MeiGen-AI-Design-MCP/blob/main/MIGRATION.md)。
+
+## 旧版本地集成与 BYOK（3.4.0）
+
+下列配置仅用于维护现有 stdio／API Key 集成或明确选用的 OpenAI 兼容供应商。3.4.0 版没有 OAuth 登录，也不提供私人资料库工具；使用 `enhance_prompt` 和 `manage_preferences` 可以在本地增强提示词或设置偏好。本地 npm 生图也接受 `model` 作为 `modelId` 的别名，同时填写时两者须一致。
 
 以下示例使用 `meigen@3.4.0`。从 2.x 升级前，请先看[迁移说明](/zh/mcp/comfyui)。
 
@@ -49,7 +65,7 @@ tool_timeout_sec = 240
 
 ### 已有 Claude／OpenClaw 插件
 
-Claude marketplace 插件和 OpenClaw bundle 3.x 使用本地 stdio。[OpenClaw 4.0 ClawHub 插件](/zh/mcp/remote#openclaw)默认使用远程 OAuth，但已保存的本地／BYOK 配置不会自动迁移。先备份并检查已有连接，再决定是否切换；仅保留一套有效 MeiGen 服务，旧凭据私密保留。分发版本与指引独立于 npm 更新。独立 ClawHub Skill 只提供指引，插件已内置，无需重复安装。
+专用 Claude 插件已停止维护。已有安装可[迁移到原生 MCP](https://github.com/jau123/MeiGen-AI-Design-MCP/blob/main/plugin/README.md)。OpenClaw bundle 3.x 使用本地 stdio。[OpenClaw 4.0 ClawHub 插件](/zh/mcp/remote#openclaw)默认使用远程 OAuth，但已保存的本地／BYOK 配置不会自动迁移。先备份并检查已有连接，再决定是否切换；仅保留一套有效 MeiGen 服务，旧凭据私密保留。分发版本与指引独立于 npm 更新。独立 ClawHub Skill 只提供指引，插件已内置，无需重复安装。
 
 ### Hermes Agent (NousResearch)
 

@@ -13,7 +13,7 @@ Connect a host that supports **Streamable HTTP** to:
 https://www.meigen.ai/api/mcp
 ```
 
-The remote connection does not require Node.js or npm. If new tools are missing, refresh the tool list or reconnect. After a disconnect, check a paid job with its original request ID.
+Native HTTP connects directly. For a host that launches MCP over stdio, use the [npm 4.0.0 bridge](/en/mcp/setup#remote-tools-in-a-stdio-host). If new tools are missing, refresh the tool list or reconnect. After a disconnect, check a paid job with its original request ID.
 
 ## Account login
 
@@ -34,10 +34,9 @@ Use the same URL in Codex desktop/IDE MCP settings and complete the login flow. 
 
 ```bash
 claude mcp add --transport http meigen https://www.meigen.ai/api/mcp
-claude mcp login meigen
 ```
 
-You can also authenticate through `/mcp`. See the [official Claude guide](https://code.claude.com/docs/en/mcp). No preconfigured MeiGen client ID is required for automatic registration.
+In Claude Code, open `/mcp`, select MeiGen and authenticate. See the [official Claude guide](https://code.claude.com/docs/en/mcp). No preconfigured MeiGen client ID is required for automatic registration.
 
 ### OpenClaw
 
@@ -59,7 +58,7 @@ Complete the browser consent yourself. OpenClaw login needs a saved `mcp.servers
 Run `openclaw mcp doctor meigen --probe`, then ask MeiGen to list the available Skills and their prices.
 
 <Note>
-  ClawHub plugin 4.0 changes the default from local npm/stdio to remote OAuth. Back up your existing configuration before updating. Saved local, wrapper or BYOK entries are not migrated and still override the default. Choose whether to retain local capabilities or deliberately replace the active entry with OAuth; preserve old credentials privately and keep one active MeiGen connection. Remote MCP cannot directly read local files and does not offer local preferences, prompt enhancement or BYOK. [Legacy compatibility](/en/mcp/setup).
+  ClawHub plugin 4.0 changes the default from legacy local stdio to remote OAuth. Back up your existing configuration before updating. Saved local, wrapper or BYOK entries are not migrated and still override the default. Choose whether to retain local capabilities or deliberately replace the active entry with OAuth; preserve old credentials privately and keep one active MeiGen connection. Remote MCP cannot directly read local files and does not offer local preferences, prompt enhancement or BYOK. [Legacy compatibility](/en/mcp/setup).
 </Note>
 
 For a direct connection without creative guides, skip the plugin install and use the same add/login commands. The standalone [creative-toolkit Skill](https://clawhub.ai/jau123/skills/creative-toolkit) contains guidance only and is not needed alongside the plugin. No mcporter prerequisite is needed for remote OpenClaw. See [OpenClaw's transport documentation](https://docs.openclaw.ai/cli/mcp/transports).
@@ -76,7 +75,7 @@ Add the URL using your client's Streamable HTTP connection form, then choose Con
 }
 ```
 
-Field names vary; for example, Claude JSON also requires `"type": "http"`. New users need an OAuth-capable host; [local npm](/en/mcp/setup) is retained for existing legacy/BYOK integrations.
+Field names vary; for example, Claude JSON also requires `"type": "http"`. Use the [stdio bridge](/en/mcp/setup#remote-tools-in-a-stdio-host) if the client only supports commands.
 
 ### ChatGPT custom connections
 
@@ -86,7 +85,7 @@ This manual connection is separate from the [official ChatGPT plugin](/en/mcp/ov
 
 ### Moving an existing local connection to OAuth
 
-To switch an existing API-key connection to OAuth, remove its fixed Authorization header, then sign in through the client. If you need BYOK or local files, see [local setup](/en/mcp/setup).
+For native HTTP, remove the fixed Authorization header and sign in through the client. For the npm 4 bridge, add `--oauth` after the package name and reconnect. If you need BYOK or local files, see [local setup](/en/mcp/setup).
 
 ## Tools
 
@@ -99,7 +98,7 @@ Use the tool list in your connected client to check availability. If tools are m
 | `render_video_draft` | Render a separately priced final from a completed [video draft](/en/mcp/drafts) | Yes |
 | `check_generation` | Status/recovery by generationId or requestId | Request-ID lookup requires the owning account |
 | `list_models` | Available models and capabilities | No |
-| `search_gallery` | Search public prompts and image previews; returns at most 3 entries | No — but with authorization the search counts against that account's quota |
+| `search_gallery` | Search public prompts and image previews; returns up to 6 entries | No — but with authorization the search counts against that account's quota |
 | `get_inspiration` | Read a public gallery entry | No |
 | `list_skills` | Five workflows, materials, live prices and input schemas | No |
 | `upload_skill_image` | Prepare real image URLs or attachment bytes | Yes |
@@ -113,13 +112,13 @@ Use the tool list in your connected client to check availability. If tools are m
 
 ## Private library
 
-`search_favorites`, `list_boards`, `search_history`, `get_library_item` and `save_favorite` require OAuth. Approve `meigen:library:read` to read your library and `meigen:library:write` to save favorites; existing connections need consent for these additional permissions. Local npm and all API keys are excluded. The official ChatGPT plugin supports these tools too; their display depends on refreshed host discovery and permission consent.
+`search_favorites`, `list_boards`, `search_history`, `get_library_item` and `save_favorite` require OAuth. Approve `meigen:library:read` to read your library and `meigen:library:write` to save favorites; existing connections need consent for these additional permissions. Sign in through native HTTP or the npm 4 bridge for account-library access. The official ChatGPT plugin supports these tools too; their display depends on refreshed host discovery and permission consent.
 
 Lists return `promptExcerpt` (at most 500 Unicode code points), `promptLength` and `promptTruncated`. `get_library_item` takes the original `contentType` / `sourceId`, `promptOffset` (default 0) and `promptLimit` (default 8000, maximum 16000). All offsets and lengths count Unicode code points. `prompt.length` is the total safe prompt length; `nextOffset=null` marks the final page. Detailed data is returned once in `structuredContent`. Saving requires explicit intent, preserves existing notes and never publishes content; `favorites_limit_reached` means the account's favorite entitlement is full, not a generation-credit shortage.
 
 ## Balance and saved characters
 
-`get_credit_balance` returns the purchased balance available to this integration, excluding daily free credits. `list_characters` requires separate `meigen:characters:read` consent. Select an existing character, use its exact `referenceToken` in the prompt, and check the chosen model’s `capabilities.characters` first. Existing grants do not gain this permission automatically. Creating characters is not supported; API keys and local npm cannot read or use private characters.
+`get_credit_balance` returns the purchased balance available to this integration, excluding daily free credits. `list_characters` requires separate `meigen:characters:read` consent. Select an existing character, use its exact `referenceToken` in the prompt, and check the chosen model’s `capabilities.characters` first. Existing grants do not gain this permission automatically. To create a character, use `create_character` with a name, one to four distinct MeiGen image URLs and a saved `requestId`. Creation requires `meigen:characters:write`. The reference library uses `list_reference_images` (`meigen:assets:read`) and `save_reference_image` (`meigen:assets:write`). These tools require account OAuth.
 
 ## First successful check
 
@@ -127,11 +126,17 @@ Reconnect, then ask: **“List MeiGen's available Skills and current prices.”*
 
 ### Gallery search
 
-Remote MCP returns up to 3 results per page and allows anonymous search with rate limits. The ChatGPT plugin returns up to 6 and requires the `meigen:search` permission. A new authorized search uses the account’s daily search allowance. To continue without using another search, keep `query`, `limit` and `snapshotId`, and pass `nextOffset` as `offset`. Stop when `hasMore` is false. If the snapshot expires, start a new search.
+Remote MCP returns up to 6 results per page with up to 3 inline image previews. Anonymous searches are rate-limited. The ChatGPT plugin returns up to 6 and requires the `meigen:search` permission. A new authorized search uses the account’s daily search allowance. To continue without using another search, keep `query`, `limit` and `snapshotId`, and pass `nextOffset` as `offset`. Stop when `hasMore` is false. If the snapshot expires, start a new search.
 
 ## Midjourney controls
 
-Use `modelId: "midjourney-v8.1"` for Midjourney V8.2. Set `referenceType` to `content` or `style`, and place Midjourney quality and style settings in `niji7Options`. For the ChatGPT plugin, upload external reference and style images with `upload_skill_image` and use the returned URL. Standard remote MCP accepts public HTTPS style URLs. Local npm requires 3.3.3 or later for advanced controls and accepts file paths only in `referenceImages`. See [generation parameters](/en/api-reference/endpoint/generate).
+Use the model ID returned by `list_models`. When `capabilities.midjourney.versions` is present, the unified model is `midjourney-v8.1`. Set `niji7Options.version` to a listed value such as `"8.2"` or `"niji 7"` and use that entry’s resolution and quality choices. Omitting the version uses `defaultVersion`, except that a legacy request with explicit `niji7Options.quality` of `"1"` or `"4"` keeps 8.2. If the version list is absent, use the model and settings advertised by that connection.
+
+An inline `--v`, `--version` or `--niji` overrides the selected version. For example, `--niji 7` requires 1K. When quoting with `preview_generation`, pass the same prompt, resolution, reference-image URLs (`referenceImages`) and role (`referenceType`) as the generation request. Its `niji7Options` accepts only `version`, `quality`, `iw`, `sref` and `profile`. Keep their values consistent with the submission. In the ChatGPT plugin, upload external reference or style images with `upload_skill_image` and pass the returned URL. [Generation parameters](/en/api-reference/endpoint/generate)
+
+## Nano Banana 3
+
+For ordinary generation and reference edits, select `nanobanana-3` only when `list_models` returns it. Use a listed resolution and quote the same settings. An 8K request, splitting an image into editable layers, and editing a layer by its ID are outside the current MCP tools. The desktop canvas preview can mix live text, vector groups and embedded photographs. Only native text is retypeable. A PNG alone is a flat delivery. [Layer editing and 8K requirements](/en/features/models#nano-banana-3)
 
 ## GPT Image 2.5 options
 
@@ -154,7 +159,7 @@ Check the current model price before submitting this 2K Standard request. Add pu
 
 ## Reference video and audio
 
-Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `url` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Existing local npm can also prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
+Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `url` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Legacy npm 3.4.0 can prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
 
 Preparing a reference is free and requires a positive purchased-credit balance. Check the model’s file size, format and duration limits. The returned link is public and expires seven days after upload; keep the original file.
 
@@ -191,7 +196,7 @@ With remote OAuth, `documentUrl` must be hosted on `https://images.meigen.ai`, a
 
 ## Image Formats and Editing
 
-Refresh the tool list after connecting. Use `generate_image` for GIF/SVG, not `generate_video`. Select the matching model from `list_models` and read its `imageOutput` and prices. For an existing local integration, update to [npm 3.4.0](/en/mcp/setup); these options apply to the MeiGen provider, not BYOK.
+Refresh the tool list after connecting. Use `generate_image` for GIF/SVG, not `generate_video`. Select the matching model from `list_models` and read its `imageOutput` and prices. These options also work with the MeiGen provider in [legacy npm 3.4.0](/en/mcp/setup).
 
 ```json
 {
@@ -204,7 +209,7 @@ Refresh the tool list after connecting. Use `generate_image` for GIF/SVG, not `g
 }
 ```
 
-Use a fresh UUID only for a new generation. This is a paid two-second GIF; omit `aspectRatio` and `resolution`, since GIF dimensions come from `frameSize`. Optional image guides belong in `referenceImages`; saved characters on remote OAuth share the live guide limit (currently two). Local npm accepts ordinary reference file paths, but saved characters require the remote connection.
+Use a fresh UUID only for a new generation. This is a paid two-second GIF; omit `aspectRatio` and `resolution`, since GIF dimensions come from `frameSize`. Optional image guides belong in `referenceImages`; saved characters on remote OAuth share the live guide limit (currently two). Legacy npm 3.4.0 accepts ordinary reference file paths, but saved characters require the remote connection.
 
 For SVG, select `gpt-image-2.6-svg`, set `outputFormat: "svg"`, omit `gifOptions`, and choose a supported `aspectRatio` or `auto`. The result's `vectorOutput.url` is the SVG original; `imageUrl` / `urls` contain the PNG preview. GIF URLs retain animation. Local downloads save the requested artifact.
 

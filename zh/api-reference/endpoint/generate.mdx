@@ -98,7 +98,7 @@ POST /api/generate/v2
   | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0，以及支持首尾帧的 Veo 3.1 档位 |
-  | 1 | Midjourney V8.2、Agnes Image 2.5 Flash、Agnes Video 2.5 Flash、Grok Video 1.5(**必传** —— 仅支持图生视频) |
+  | 1 | Midjourney、Agnes Image 2.5 Flash、Agnes Video 2.5 Flash、Grok Video 1.5(**必传** —— 仅支持图生视频) |
   | 0 | Flux 3 Image Klein |
 
   `content` 模式下，Seedance 2.5 最多接受 30 张图，Seedance 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
@@ -126,24 +126,25 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="niji7Options" type="object">
-  Midjourney V8.2 高级参数。对其他模型无效。（字段名沿用历史命名，向后兼容。）
+  Midjourney 高级参数，沿用 `niji7Options` 字段名。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
 
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
   | --- | --- | --- | --- | --- |
+  | version | string | 目录中的 `defaultVersion`；显式传旧 `quality` 时为 8.2 | 如 `"7"` 或 `"niji 8"` | 可选版本和分辨率见[模型列表](/zh/api-reference/endpoint/models)的 `capabilities.midjourney` |
   | stylize | number | 100 | 0-1000 | |
   | chaos | number | 5 | 0-100 | |
   | raw | boolean | false | — | |
-  | iw | number | 1 | 0–3 | 内容参考图权重 |
+  | iw | number | 1 | 0–3 | 内容参考图权重。桌面及 MCP 控件可选 0–2。直接调用 API 或 MCP 工具时上限为 3，Niji 7 为 2。 |
   | sref | string | — | 数字风格码、`random` 或图片 URL | 官方 ChatGPT 插件仅接受 MeiGen 托管素材的直接 URL |
   | sw | number | 100 | 0-1000 | |
-  | sv | number | 6 | V8.2 使用 `6` | 兼容接受旧值，但 V8.2 固定使用 6 |
-  | weird | number | — | 0–3000 | 兼容接受此字段，V8.2 忽略 |
+  | sv | number | 按版本 | 1–6 | 兼容字段；用提示词里的 `--sv` 覆盖该版本的默认风格参考版本 |
+  | weird | number | — | 0–3000 | 保留的兼容字段 |
   | profile | string | — | 字母数字档案码 | Midjourney 个性化档案；可与 `sref` 同时使用 |
-  | quality | string | `4` | `1` 或 `4` | 默认 High（4 倍算力，不额外计费）|
+  | quality | string | 按版本 | `1` 或 `4` | 8.1 和 8.2 的兼容画质设置，输出分辨率由 `resolution` 决定 |
 </ParamField>
 
 <ParamField body="referenceType" type="string" default="content">
-  仅用于 Midjourney V8.2。参考图片的解读方式。
+  Midjourney 参考图的解读方式。
 
   - `content` — 用作主题素材参考
   - `style` — 仅提取视觉风格
@@ -456,7 +457,7 @@ GIF 的 `imageUrl` / `imageUrls` 指向动画结果。SVG 的这两个字段为 
   - **`aspectRatio`** 是该次生成最终采用的比例（如果你传了 `auto`，这里是实际落地的值）。
   - **`mediaType`** 取值 `image` 或 `video`。视频生成时 `imageUrl/imageUrls` 为 `null`，反之亦然。
   - HappyWan 设置 `wanOptions.returnLastFrame: true` 后，使用任务所有者的 Bearer Token 查询状态。尾帧可用时，**`lastFrameUrl`** 会提供 JPEG 地址。视频仍通过 `videoUrl` 返回。
-  - Midjourney V8.2 每次返回 4 张候选图片，`imageUrls` 包含全部候选，`imageUrl` 始终指向第一张。其他图片模型返回单张。
+  - Midjourney 每次返回 4 张候选图片，`imageUrls` 包含全部候选，`imageUrl` 始终指向第一张。
 </Note>
 
 ### 响应（失败）
@@ -604,7 +605,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }'
 ```
 
-### Midjourney V8.2 风格参考
+### Midjourney 风格参考
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
@@ -617,6 +618,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
     "referenceImages": ["https://example.com/style-ref.jpg"],
     "referenceType": "style",
     "niji7Options": {
+      "version": "niji 8",
       "stylize": 300,
       "sw": 500
     }

@@ -13,7 +13,7 @@ description: "通过远程 OAuth 与 Streamable HTTP 连接 MeiGen。"
 https://www.meigen.ai/api/mcp
 ```
 
-远程连接无需安装 Node.js 或 npm。如果找不到新工具，请刷新工具清单或重新连接。断线后，可用原请求 ID 查询已提交的付费任务。
+支持 HTTP 的客户端可直接连接。只支持 stdio 命令的客户端请使用 [npm 4.0.0 桥接](/zh/mcp/setup#只支持-stdio-的客户端)。如果找不到新工具，请刷新工具清单或重新连接。断线后，可用原请求 ID 查询已提交的付费任务。
 
 ## 账号登录
 
@@ -34,10 +34,9 @@ Codex 桌面端／IDE 在 MCP 设置中填写同一地址，再完成登录。�
 
 ```bash
 claude mcp add --transport http meigen https://www.meigen.ai/api/mcp
-claude mcp login meigen
 ```
 
-也可通过 `/mcp` 发起认证。详见 [Claude 官方说明](https://code.claude.com/docs/en/mcp)。自动注册不需要预先配置 MeiGen 客户端 ID。
+在 Claude Code 中打开 `/mcp`，选择 MeiGen 并登录。详见 [Claude 官方说明](https://code.claude.com/docs/en/mcp)。自动注册不需要预先配置 MeiGen 客户端 ID。
 
 ### OpenClaw
 
@@ -59,7 +58,7 @@ openclaw mcp login meigen
 运行 `openclaw mcp doctor meigen --probe`，再让 MeiGen 列出可用的图片工作流和价格。
 
 <Note>
-  ClawHub 插件 4.0 的默认连接从本地 npm/stdio 改为远程 OAuth。更新前先备份配置；已保存的本地、代理或 BYOK 条目不会自动迁移，仍覆盖插件默认连接。自行选择保留本地能力或切换有效条目至 OAuth，私密保留旧凭据，并确保仅有一套有效 MeiGen 连接。远程 MCP 不能直接读取本地文件，也不提供本地偏好、提示词增强或 BYOK。[旧版兼容说明](/zh/mcp/setup)。
+  ClawHub 插件 4.0 的默认连接从旧版本地 stdio 改为远程 OAuth。更新前先备份配置；已保存的本地、代理或 BYOK 条目不会自动迁移，仍覆盖插件默认连接。自行选择保留本地能力或切换有效条目至 OAuth，私密保留旧凭据，并确保仅有一套有效 MeiGen 连接。远程 MCP 不能直接读取本地文件，也不提供本地偏好、提示词增强或 BYOK。[旧版兼容说明](/zh/mcp/setup)。
 </Note>
 
 仅需远程连接时可跳过插件安装，直接使用同一组 add/login 命令。独立 [creative-toolkit Skill](https://clawhub.ai/jau123/skills/creative-toolkit) 只提供指引，安装插件后无需再装。远程 OpenClaw 不依赖 mcporter。参阅 [OpenClaw 官方连接文档](https://docs.openclaw.ai/cli/mcp/transports)。
@@ -76,7 +75,7 @@ openclaw mcp login meigen
 }
 ```
 
-具体字段以客户端为准，例如 Claude JSON 还需 `"type": "http"`。新用户需使用支持 OAuth 的客户端；[本地 npm](/zh/mcp/setup)仅保留旧版集成／BYOK 兼容。
+具体字段以客户端为准，例如 Claude JSON 还需 `"type": "http"`。只支持命令的客户端请使用 [stdio 桥接](/zh/mcp/setup#只支持-stdio-的客户端)。
 
 ### ChatGPT 自定义连接
 
@@ -86,7 +85,7 @@ openclaw mcp login meigen
 
 ### 将已有本地连接迁移到 OAuth
 
-要将已有 API Key 连接切换为 OAuth，请移除固定的 Authorization 请求头，并在客户端内登录。需要自带密钥或读取本地文件时，请看[本地配置](/zh/mcp/setup)。
+原生 HTTP 连接切换到 OAuth 时，请移除固定的 Authorization 请求头并在客户端登录。npm 4 桥接请在包名后添加 `--oauth` 并重新连接。需要自带密钥或读取本地文件时，请看[本地配置](/zh/mcp/setup)。
 
 ## 工具
 
@@ -99,7 +98,7 @@ openclaw mcp login meigen
 | `render_video_draft` | 将已完成的[视频草稿](/zh/mcp/drafts)转为单独计费的成片 | 是 |
 | `check_generation` | 按 generationId 或 requestId 查询／恢复 | 按请求 ID 查询需要授权所属账号 |
 | `list_models` | 当前模型与能力 | 否 |
-| `search_gallery` | 搜索公开提示词和图片预览，最多返回 3 条 | 否 —— 但授权后该次搜索计入这个账户的额度 |
+| `search_gallery` | 搜索公开提示词和图片预览，最多返回 6 条 | 否 —— 但授权后该次搜索计入这个账户的额度 |
 | `get_inspiration` | 读取公开画廊条目 | 否 |
 | `list_skills` | 五项工作流、材料、实时价格和输入参数 | 否 |
 | `upload_skill_image` | 准备真实图片 URL 或附件字节 | 是 |
@@ -113,13 +112,13 @@ openclaw mcp login meigen
 
 ## 私人资料库
 
-这些工具需要客户端刷新工具清单及对应 OAuth 权限。
+`search_favorites`、`list_boards`、`search_history` 和 `get_library_item` 需要 `meigen:library:read`，`save_favorite` 需要 `meigen:library:write`。通过原生 HTTP、npm 4 桥接或官方 ChatGPT 插件登录账号，授权后刷新工具清单。
 
 列表返回 `promptExcerpt`（最多 500 个 Unicode 码点）、`promptLength`、`promptTruncated`。`get_library_item` 使用原 `contentType`／`sourceId`，`promptOffset` 默认 0、`promptLimit` 默认 8000 且最多 16000；所有长度和偏移按 Unicode 码点计。`prompt.length` 是完整可读提示词总长度，`nextOffset=null` 表示最后一页，详细数据只返回在 `structuredContent`。收藏只接受明确保存意愿，重复调用不覆盖备注，不发布内容；达到权益上限会返回 `favorites_limit_reached`，不是积分不足。
 
 ## 积分余额与已有角色
 
-`get_credit_balance` 返回 MCP 可用充值余额，不包含每日免费积分。`list_characters` 需要单独授权 `meigen:characters:read`。选择已有角色后，使用返回的完整 `referenceToken`，先确认模型 `capabilities.characters` 支持。旧授权不会自动增加权限。暂不支持创建角色，API Key 与本地 npm 不能读取或使用私人角色。
+`get_credit_balance` 返回 MCP 可用充值余额，不包含每日免费积分。`list_characters` 需要单独授权 `meigen:characters:read`。选择已有角色后，使用返回的完整 `referenceToken`，先确认模型 `capabilities.characters` 支持。旧授权不会自动增加权限。要创建角色，请用 `create_character` 提交名称、1 至 4 张不同的 MeiGen 图片 URL 和已保存的 `requestId`，并授权 `meigen:characters:write`。参考素材库的 `list_reference_images` 需要 `meigen:assets:read`，`save_reference_image` 需要 `meigen:assets:write`。这些工具需要账号 OAuth 授权。
 
 ## 首次验证
 
@@ -127,11 +126,17 @@ openclaw mcp login meigen
 
 ### 画廊搜索
 
-远程 MCP 每页最多返回 3 条，匿名搜索有频率限制。ChatGPT 插件每页最多返回 6 条，需要授权 `meigen:search`。授权后发起新搜索会使用账号的每日搜索额度。继续翻页时保留 `query`、`limit` 和 `snapshotId`，将 `nextOffset` 传为 `offset`，翻页不会重复计数。遇到 `hasMore=false` 时停止，快照失效后需重新搜索。
+远程 MCP 每页最多返回 6 条结果，附最多 3 张内嵌预览图。匿名搜索有频率限制。ChatGPT 插件每页最多返回 6 条，需要授权 `meigen:search`。授权后发起新搜索会使用账号的每日搜索额度。继续翻页时保留 `query`、`limit` 和 `snapshotId`，将 `nextOffset` 传为 `offset`，翻页不会重复计数。遇到 `hasMore=false` 时停止，快照失效后需重新搜索。
 
 ## Midjourney 参数
 
-Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `content` 或 `style`，Midjourney 专用的画质和风格参数填入 `niji7Options`。在 ChatGPT 插件中，先用 `upload_skill_image` 上传外部参考图和风格图，再使用返回的 URL。通用远程 MCP 支持公开 HTTPS 风格图地址。本地 npm 的高级选项需要 3.3.3 或更高版本，文件路径只用于 `referenceImages`。详见[生成参数](/zh/api-reference/endpoint/generate)。
+使用 `list_models` 返回的模型 ID。目录提供 `capabilities.midjourney.versions` 时，统一型号为 `midjourney-v8.1`。把列表中的值（如 `"8.2"` 或 `"niji 7"`）传给 `niji7Options.version`，使用该版本列出的分辨率及画质选项。省略版本时采用 `defaultVersion`。旧请求如果显式传入 `niji7Options.quality`（`"1"` 或 `"4"`），则沿用 8.2。如果连接未返回版本列表，请沿用该连接提供的型号和选项。
+
+提示词中的 `--v`、`--version` 或 `--niji` 优先。例如，写了 `--niji 7` 就应选 1K。用 `preview_generation` 报价时，提示词、分辨率、参考图 URL（`referenceImages`）和用途（`referenceType`）都与生成请求保持一致。其 `niji7Options` 仅接受 `version`、`quality`、`iw`、`sref` 和 `profile`，已选值应与提交时一致。ChatGPT 插件的外部参考图和风格图先通过 `upload_skill_image` 上传，再传返回的 URL。[生成参数](/zh/api-reference/endpoint/generate)
+
+## Nano Banana 3
+
+普通生图和参考图编辑可在 `list_models` 返回 `nanobanana-3` 时使用。请选择目录列出的分辨率，并用相同设置报价。当前 MCP 工具未开放 8K、拆分可编辑图层或按图层 ID 修改。桌面画布的分层结果可混合文字、矢量组和嵌入照片。只有独立文字对象能直接改字，只有 PNG 时交付的是平面图。[图层编辑与 8K 要求](/zh/features/models#nano-banana-3)
 
 ## GPT Image 2.5 选项
 
@@ -154,7 +159,7 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 
 ## 参考视频与音频
 
-使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `url` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。既有本地 npm 仍可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
+使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `url` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。旧版 npm 3.4.0 可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
 
 准备参考素材不扣点，但购买积分余额必须大于零。请查看所选模型的文件大小、格式与时长限制。返回的链接可公开访问，上传七天后失效，请保留原始文件。
 
@@ -191,7 +196,7 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 
 ## 图片格式与编辑
 
-连接后刷新工具列表。GIF/SVG 使用 `generate_image`，不是 `generate_video`；从 `list_models` 选择对应模型并读取 `imageOutput` 和价格。已有本地接入请更新至 [npm 3.4.0](/zh/mcp/setup)，这些选项适用于 MeiGen 供应商，不适用于 BYOK。
+连接后刷新工具列表。GIF/SVG 使用 `generate_image`，不是 `generate_video`；从 `list_models` 选择对应模型并读取 `imageOutput` 和价格。[旧版 npm 3.4.0](/zh/mcp/setup) 选择 MeiGen 供应商时也可使用这些选项。
 
 ```json
 {
@@ -204,7 +209,7 @@ Midjourney V8.2 使用 `modelId: "midjourney-v8.1"`。`referenceType` 可选 `co
 }
 ```
 
-仅新生成使用新的 UUID。本例是付费的两秒 GIF；省略 `aspectRatio` 和 `resolution`，GIF 尺寸由 `frameSize` 决定。可选引导图放在 `referenceImages`，远程 OAuth 已选角色共用当前上限（目前两个名额）。本地 npm 可接受普通参考图文件路径，使用已保存角色则需远程连接。
+仅新生成使用新的 UUID。本例是付费的两秒 GIF；省略 `aspectRatio` 和 `resolution`，GIF 尺寸由 `frameSize` 决定。可选引导图放在 `referenceImages`，远程 OAuth 已选角色共用当前上限（目前两个名额）。旧版 npm 3.4.0 可接受普通参考图文件路径，使用已保存角色则需远程连接。
 
 SVG 选择 `gpt-image-2.6-svg`、设置 `outputFormat: "svg"`、省略 `gifOptions`，再选择受支持的 `aspectRatio` 或 `auto`。结果的 `vectorOutput.url` 是 SVG 原文件，`imageUrl` / `urls` 为 PNG 预览图；GIF URL 保留动画。本地下载保存请求的对应格式文件。
 

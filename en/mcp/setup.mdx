@@ -5,9 +5,25 @@ description: "Sign in through remote OAuth, or maintain an existing legacy local
 
 For a new connection, use [remote OAuth](/en/mcp/remote) or [install the ChatGPT plugin](/en/mcp/overview#chatgpt).
 
-## Existing local integrations and BYOK
+## Remote tools in a stdio host
 
-The following configuration is for maintaining an existing stdio/API-key integration or an explicitly selected OpenAI-compatible image provider. Local npm has no OAuth login and does not expose private account-library tools. Use `enhance_prompt` and `manage_preferences` locally. For image generation, local npm also accepts `model` as an alias for `modelId`. If both are supplied, they must match.
+For clients that launch an MCP command, use Node.js 22.19 or later and add this server entry. The bridge connects to the same hosted tools as remote HTTP.
+
+```json
+{
+  "mcpServers": {
+    "meigen": { "command": "npx", "args": ["-y", "meigen@4.0.0"] }
+  }
+}
+```
+
+On a new connection, complete browser sign-in when prompted. An existing MeiGen API key stays active in the bridge, even if the key fails. To switch to account login deliberately, append `"--oauth"` to `args` and reconnect. Account-library tools require OAuth. Check the signed-in account before using purchased credits.
+
+Keep `meigen@3.4.0` for BYOK, local files, automatic downloads, local preferences, prompt enhancement or the `gen` command. When migrating an existing setup, back it up privately, keep any pending task IDs, and use one MeiGen connection. [Migration and rollback](https://github.com/jau123/MeiGen-AI-Design-MCP/blob/main/MIGRATION.md).
+
+## Legacy local integrations and BYOK (3.4.0)
+
+The following configuration is for maintaining an existing stdio/API-key integration or an explicitly selected OpenAI-compatible image provider. Version 3.4.0 has no OAuth login and does not expose private account-library tools. Use `enhance_prompt` and `manage_preferences` locally. For image generation, local npm also accepts `model` as an alias for `modelId`. If both are supplied, they must match.
 
 The examples pin `meigen@3.4.0`. If upgrading from 2.x, read the [migration guide](/en/mcp/comfyui) first.
 
@@ -49,7 +65,7 @@ The host must inherit the existing variable; a project `.env.local` is not autom
 
 ### Existing Claude and OpenClaw plugins
 
-The Claude marketplace plugin and OpenClaw bundle 3.x use local stdio. The [OpenClaw 4.0 ClawHub plugin](/en/mcp/remote#openclaw) defaults to remote OAuth; saved local/BYOK overrides are not automatically migrated. Back up and inspect the existing connection before choosing to switch. Keep one active MeiGen server and preserve legacy credentials privately. Distribution versions and instructions update separately from npm. The standalone ClawHub Skill is guidance only, and is already included in the plugin.
+The dedicated Claude plugin has been retired. For a cached installation, follow the [native MCP migration steps](https://github.com/jau123/MeiGen-AI-Design-MCP/blob/main/plugin/README.md). OpenClaw bundle 3.x uses local stdio. The [OpenClaw 4.0 ClawHub plugin](/en/mcp/remote#openclaw) defaults to remote OAuth; saved local/BYOK overrides are not automatically migrated. Back up and inspect the existing connection before choosing to switch. Keep one active MeiGen server and preserve legacy credentials privately. Distribution versions and instructions update separately from npm. The standalone ClawHub Skill is guidance only, and is already included in the plugin.
 
 ### Hermes Agent (NousResearch)
 

@@ -101,7 +101,7 @@ Submits a generation request. The output is generated asynchronously — use the
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0, and Veo 3.1 tiers that support endpoint frames |
-  | 1 | Midjourney V8.2, Agnes Image 2.5 Flash, Agnes Video 2.5 Flash, Grok Video 1.5 (**required** — image-to-video only) |
+  | 1 | Midjourney, Agnes Image 2.5 Flash, Agnes Video 2.5 Flash, Grok Video 1.5 (**required** — image-to-video only) |
   | 0 | Flux 3 Image Klein |
 
   In `content` mode, Seedance 2.5 accepts up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
@@ -129,24 +129,25 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="niji7Options" type="object">
-  Advanced parameters for Midjourney V8.2. Ignored for other models. (Field name preserved for backward compatibility.)
+  Advanced Midjourney options use the existing `niji7Options` field. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
 
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
+  | version | string | Catalog `defaultVersion`, or 8.2 with an explicit legacy `quality` | For example `"7"` or `"niji 8"` | Read versions and resolutions in `capabilities.midjourney` from [List Models](/en/api-reference/endpoint/models) |
   | stylize | number | 100 | 0–1000 | |
   | chaos | number | 5 | 0–100 | |
   | raw | boolean | false | — | |
-  | iw | number | 1 | 0–3 | Content image weight |
+  | iw | number | 1 | 0–3 | Content image weight. The desktop and MCP sliders use 0–2. Direct API and MCP tool calls accept up to 3, or 2 for Niji 7. |
   | sref | string | — | Numeric codes, `random`, or image URLs | The official ChatGPT plugin requires direct MeiGen-hosted asset URLs |
   | sw | number | 100 | 0–1000 | |
-  | sv | number | 6 | V8.2 uses `6` | Legacy values are accepted for compatibility, but V8.2 fixes this to 6 |
-  | weird | number | — | 0–3000 | Accepted for compatibility; ignored by V8.2 |
+  | sv | number | By version | 1–6 | Compatibility field. Use inline `--sv` to override the effective version’s style-reference default |
+  | weird | number | — | 0–3000 | Compatibility field |
   | profile | string | — | Alphanumeric code | Midjourney personalization profile; works alongside `sref` |
-  | quality | string | `4` | `1` or `4` | Defaults to High (4× compute, no extra cost) |
+  | quality | string | By version | `1` or `4` | Compatibility preset for 8.1 and 8.2. Use `resolution` for the output size |
 </ParamField>
 
 <ParamField body="referenceType" type="string" default="content">
-  For Midjourney V8.2 only. How to interpret the reference image.
+  How Midjourney interprets the reference image.
 
   - `content` — use as subject matter reference
   - `style` — extract visual style only
@@ -461,7 +462,7 @@ For GIF, `imageUrl` / `imageUrls` point to the animated result. For SVG, those f
   - **`aspectRatio`** is the final ratio applied to this generation (if you passed `auto`, this is the value that was actually used).
   - **`mediaType`** is `image` or `video`. For video generations `imageUrl/imageUrls` are `null`, and vice versa.
   - For HappyWan with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
-  - Midjourney V8.2 returns 4 candidate images per generation. `imageUrls` contains all candidates; `imageUrl` always points to the first one. Other image models return a single image.
+  - Midjourney returns 4 candidate images per generation. `imageUrls` contains all candidates; `imageUrl` always points to the first one.
 </Note>
 
 ### Response (Failed)
@@ -609,7 +610,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }'
 ```
 
-### Midjourney V8.2 with style reference
+### Midjourney with style reference
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
@@ -622,6 +623,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
     "referenceImages": ["https://example.com/style-ref.jpg"],
     "referenceType": "style",
     "niji7Options": {
+      "version": "niji 8",
       "stylize": 300,
       "sw": 500
     }
