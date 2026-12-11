@@ -68,7 +68,7 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="resolution" type="string">
   The output resolution. HeyGen supports `480p` (default), `768p`, `1080p`, `2k` (lowercase k). Availability depends on the model. If omitted, the selected model's default is used.
 
-  Image models use `1K`, `2K`, `3K`, or `4K`. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
+  Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
   For Veo 3.1, check `extra_config.resolutions` in [List Models](/en/api-reference/endpoint/models). If Veo offers Lite, choose `720p` (default) or `1080p`.
 

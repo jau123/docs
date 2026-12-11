@@ -67,7 +67,7 @@ POST /api/generate/v2
 <ParamField body="resolution" type="string">
   输出分辨率。HeyGen 支持 `480p`（默认）、`768p`、`1080p`、`2k`（小写 k）。可用性取决于模型。不传则使用所选模型的默认分辨率。
 
-  图片分辨率用 `1K`、`2K`、`3K` 或 `4K`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
+  图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
 
   Veo 3.1 的可用分辨率见[模型列表](/zh/api-reference/endpoint/models)中的 `extra_config.resolutions`。如果模型提供 Lite，可选 `720p`（默认）或 `1080p`。
 

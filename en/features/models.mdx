@@ -18,7 +18,7 @@ Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skil
 | **GPT Image 2.5** | 4–88 (by resolution × quality) | Depends on quality and variant | 16 | See availability note | Generation and editing, five quality levels, Sunburst / Flare |
 | **GPT Image 2.0** | 2–80 (by resolution × quality) | Fast (~30s) | 16 | ✓ | Instruction following, text rendering, multi-reference scenes |
 | **Nanobanana Pro** | 10 | Fast (~34s) | 14 | ✓ | High quality, complex scenes |
-| [**Nano Banana 3**](#nano-banana-3) | 12 (1K) / 15 (2K) / 28 (4K) for a flat image | Varies by request | Up to 14 for a flat image | Web | Reference edits and editable layers on the desktop canvas |
+| [**Nano Banana 3**](#nano-banana-3) | Flat images from 12 credits, up to 8K when listed | Varies by request | Up to 14 for a flat image | Web | Reference edits and editable layers on the desktop canvas |
 | **Nanobanana 2.1** | 5 (2K) / 8 (4K) | Varies by request | 14 | ✓ | Text rendering, wide ratio support |
 | **Nanobanana 2** | 5 | Fast (~24s) | 14 | ✓ | General use, wide ratio support |
 | **Seedream 5.5** | 10 (1K) / 20 (2K) | Varies by request | 10 | Web | Single-image generation, multi-reference composition and transparent PNG |
@@ -130,11 +130,11 @@ You can explicitly request a transparent background in your prompt. A transparen
 
 ### Nano Banana 3
 
-| What you want to do | 1K | 2K | 4K |
-| --- | ---: | ---: | ---: |
-| Generate or edit a flat image | 12 credits | 15 credits | 28 credits |
-| Generate an editable layered image or split an existing image | 48 credits | 60 credits | — |
-| Apply AI edits to an existing layered image | 32 credits | 40 credits | — |
+| What you want to do | 1K | 2K | 4K | 8K |
+| --- | ---: | ---: | ---: | ---: |
+| Generate or edit a flat image | 12 credits | 15 credits | 28 credits | 70 credits |
+| Generate an editable layered image or split an existing image | 48 credits | 60 credits | — | — |
+| Apply AI edits to an existing layered image | 32 credits | 40 credits | — | — |
 
 Flat images are available on the Web and through API or MCP connections that list `nanobanana-3`. On desktop Web, choose **Editable layers** when generating or **Split into layers** on an existing image. The price covers the whole image regardless of how many layers it contains. Splitting keeps the original and creates a separate layered result on the canvas.
 
@@ -142,7 +142,7 @@ On the canvas, moving, scaling, rotating, adjusting color, changing live text, s
 
 A layered SVG can combine live text, vector shapes and embedded images. Only live text can be retyped. Shadows follow their subject when linked in the file. A PNG-only result is a flat image.
 
-**8K.** Google supports 8K generation and a separate direct upscale to 8K. Direct upscaling requires a source over about 2.1 MP or at least 4,096 px on its longest side. Its output dimensions depend on aspect ratio. MeiGen MCP currently exposes neither 8K operation for this model. [Google’s model guide](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3) · [Upscaling requirements](https://docs.cloud.google.com/gemini/platform/models/capabilities/upscale-images)
+**8K flat images.** Choose 8K when it appears in the resolution menu to generate an image or edit a reference at that size. The aspect ratio determines the output dimensions. For API and MCP, check the model’s `extra_config.resolutions` and `extra_config.pricing["8K"]`. Editable layers support 1K and 2K. MCP does not offer the separate operation for upscaling an existing image to 8K.
 
 ---
 
