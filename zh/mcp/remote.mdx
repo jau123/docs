@@ -130,7 +130,7 @@ openclaw mcp login meigen
 
 ## Midjourney 参数
 
-使用 `list_models` 返回的模型 ID。目录提供 `capabilities.midjourney.versions` 时，统一型号为 `midjourney-v8.1`。把列表中的值（如 `"8.2"` 或 `"niji 7"`）传给 `niji7Options.version`，使用该版本列出的分辨率及画质选项。省略版本时采用 `defaultVersion`。旧请求如果显式传入 `niji7Options.quality`（`"1"` 或 `"4"`），则沿用 8.2。如果连接未返回版本列表，请沿用该连接提供的型号和选项。
+使用 `list_models` 返回的模型 ID。目录提供 `capabilities.midjourney.versions` 时，统一型号为 `midjourney-v8.1`。把列表中的值（如 `"8.2"` 或 `"niji 7"`）传给 `niji7Options.version`，使用该版本列出的分辨率及画质选项。指定版本不可用时，切换前先征得用户同意。省略版本时采用 `defaultVersion`（当前为 8.2）。旧请求若只指定 `niji7Options.quality`（`"1"` 或 `"4"`），则沿用 8.2。如果连接未返回版本列表，请沿用该连接提供的型号和选项。
 
 提示词中的 `--v`、`--version` 或 `--niji` 优先。例如，写了 `--niji 7` 就应选 1K。用 `preview_generation` 报价时，提示词、分辨率、参考图 URL（`referenceImages`）和用途（`referenceType`）都与生成请求保持一致。其 `niji7Options` 仅接受 `version`、`quality`、`iw`、`sref` 和 `profile`，已选值应与提交时一致。ChatGPT 插件的外部参考图和风格图先通过 `upload_skill_image` 上传，再传返回的 URL。[生成参数](/zh/api-reference/endpoint/generate)
 

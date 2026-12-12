@@ -130,7 +130,7 @@ Remote MCP returns up to 6 results per page with up to 3 inline image previews. 
 
 ## Midjourney controls
 
-Use the model ID returned by `list_models`. When `capabilities.midjourney.versions` is present, the unified model is `midjourney-v8.1`. Set `niji7Options.version` to a listed value such as `"8.2"` or `"niji 7"` and use that entry’s resolution and quality choices. Omitting the version uses `defaultVersion`, except that a legacy request with explicit `niji7Options.quality` of `"1"` or `"4"` keeps 8.2. If the version list is absent, use the model and settings advertised by that connection.
+Use the model ID returned by `list_models`. When `capabilities.midjourney.versions` is present, the unified model is `midjourney-v8.1`. Set `niji7Options.version` to a listed value such as `"8.2"` or `"niji 7"` and use that entry’s resolution and quality choices. If the requested version is unavailable, ask the user before switching. Omitting the version uses `defaultVersion` (currently 8.2). Legacy requests with only `niji7Options.quality` set to `"1"` or `"4"` keep 8.2. If the version list is absent, use the model and settings advertised by that connection.
 
 An inline `--v`, `--version` or `--niji` overrides the selected version. For example, `--niji 7` requires 1K. When quoting with `preview_generation`, pass the same prompt, resolution, reference-image URLs (`referenceImages`) and role (`referenceType`) as the generation request. Its `niji7Options` accepts only `version`, `quality`, `iw`, `sref` and `profile`. Keep their values consistent with the submission. In the ChatGPT plugin, upload external reference or style images with `upload_skill_image` and pass the returned URL. [Generation parameters](/en/api-reference/endpoint/generate)
 
