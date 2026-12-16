@@ -84,16 +84,16 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 
 | 端点 | 缓存时长 |
 | --- | --- |
-| `GET /api/models` | 1 小时（另有 stale-while-revalidate）|
+| `GET /api/models` | 5 分钟，刷新期间可额外沿用旧缓存 30 秒 |
 | `GET /api/images/:id` | 1 小时 |
 | `GET /api/skills` | 最多 5 分钟；错误不缓存 |
 | `POST` 端点 | 无缓存 |
 
-因此模型清单的变更——上新、下线、切换默认模型——最长可能 1 小时后才可见，请据此设计自己的刷新节奏。
+报价前请刷新模型列表。若价格发生变化，请展示最新总额，待用户确认后再提交。
 
 ## 积分
 
-每次生成会从账户扣除积分。图片模型按张计费（单价可能随分辨率与画质变化）；视频模型按秒或按次计费，取决于具体模型。各模型完整定价表见[模型](/zh/features/models)页面。
+API 仅使用购买积分。图片通常按张计费，Midjourney 按组计费，每组最多 4 张。视频按秒或按次计费。详见[模型价格](https://www.meigen.ai/pricing)和[计费示例](/zh/features/models)。
 
 ## 错误响应
 
@@ -104,10 +104,11 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 | 400 | 请求无效 — 参数错误 |
 | 401 | 未授权 — token 无效或缺失 |
 | 402 | 需要付费 — 积分不足 |
-| 403 | 禁止访问 — 该模型在当前平台不可用 |
+| 403 | 模型不可用或缺少权限 |
 | 404 | 未找到 |
-| 409 | 冲突 — 幂等键已被占用，换一个重试 |
-| 5xx | 服务器错误 — 稍后重试；生成失败的积分会自动退还 |
+| 409 | 请查看错误码。请求 ID 冲突时，先[查回原请求](/zh/api-reference/endpoint/requests)。 |
+| 422 | 请检查是否需要确认新报价或导出尺寸。 |
+| 5xx | 服务器错误，任务可能已提交。请先用原 ID 查询。 |
 
 `POST /api/generate/v2` 的错误响应会附带便于排查的额外字段，且大多在人类可读的 `error` 之外还带一个可供程序判断的 `code`：
 
@@ -129,23 +130,25 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 | `reference_video_total_seconds_exceeded` | 400 | 各条参考视频单独合规，但时长总和超过 `capabilities.video.referenceVideo.maxTotalSeconds`（Seedance 2.5 为 30 秒，Seedance 2.0 为 15 秒）|
 | `reference_video_audio_conflict` | 400 | 当前模型不能同时使用参考视频与单独的参考音频；移除其中一种，扣点前拒绝。视频自带音轨可保留。 |
 | `reference_audio_not_supported` | 400 | 该模型不接受 `referenceAudios` —— 读 `capabilities.video.referenceAudio.enabled` |
-| `invalid_reference_audio` | 400 | `referenceAudios` 中某一条不是 `https://images.meigen.ai/...` 地址、无法读取、不是 wav / mp3、超过 15MB，或单条时长越界（Seedance 2.5 为 2–30 秒，Seedance 2.0 为 2–15 秒）|
+| `invalid_reference_audio` | 400 | 请使用可读取的 `https://images.meigen.ai/` WAV 或 MP3 文件。每段的大小和时长限制见所选模型 `capabilities.video.referenceAudio` 中的 `maxUploadBytes`、`minSeconds`、`maxSeconds`。 |
 | `too_many_reference_audios` | 400 | `referenceAudios` 条数超过该模型上限 —— 读 `capabilities.video.referenceAudio.maxCount`（Seedance 2.5 为 10，Seedance 2.5 Flash 为 5，Seedance 2.0 为 3）|
 | `reference_audio_total_seconds_exceeded` | 400 | 参考音频时长总和超过 `capabilities.video.referenceAudio.maxTotalSeconds`（Seedance 2.5 为 30 秒，Seedance 2.0 为 15 秒）|
-| `reference_audio_requires_visual` | 400 | 该模型不能只靠音频生成 —— `referenceAudios` 必须搭配至少 1 张参考图或 1 条参考视频（Seedance 2.0；见 `capabilities.video.referenceAudio.requiresVisualReference`）|
+| `reference_audio_requires_visual` | 400 | Seedance 2.0 需要至少一张参考图或一段参考视频。HeyGen 需要内容参考图，单独的音频不能与参考视频一起使用。详见 `capabilities.video.referenceAudio`。 |
 | `reference_probe_timeout` | 503 | 参考视频或音频校验超时。**未扣点**，响应体带 `retryable: true` —— 用同一个 `requestId` / `idempotencyKey` 原样重试这条请求，不要另建新尝试 |
 | `invalid_input` | 400 | JSON 或生成参数不合法，包括 `referenceVideo` 与 `referenceVideos` 第一条不一致；也作为未提供专用错误码的终态 400/422 参数校验错误的兜底，请结合校验说明判断。 |
 | `invalid_reference_url` | 400 | `referenceImages` 中存在不合法的 URL 或 base64 值 |
 | `frame_reference_limit` | 400 | `referenceMode: "frame"` 最多 2 张图，改用 `referenceMode: "content"` 可传更多 |
 | `too_many_references` | 400 | 参考图数量超出该模型上限 |
-| `too_many_characters` | 400 | 每次生成最多引用 3 个 `[character:...]` |
+| `too_many_characters` | 400 | 超过所选模型的 `capabilities.characters.maxCount` |
 | `character_not_found` | 400 | 该角色不存在或不属于当前账号 |
 | `characters_not_supported` | 400 | 该模型不支持角色引用 |
 | `character_tier_required` | 400 | 该角色需要更高档位 |
 | `model_not_available` | 403 | 该模型在当前平台不可用 |
-| `idempotency_conflict` | 409 | 这个 `idempotencyKey` 已经属于一次参数不同的请求。不要自动换 key 绕过：先用 `GET /api/generate/v2/requests/{requestId}` 查回原请求并核对参数；只有调用方明确要再发起一次付费生成时才用新 key |
+| `idempotency_conflict` | 409 | 此 ID 对应的参数不同。请查回原请求并核对参数，不要自动换 ID。 |
+| `image_confirmation_required` | 422 | 用户确认后，沿用原 ID 和参数，仅补充所选 `imageQuoteId`。 |
+| `image_credit_limit_exceeded` | 422 | 展示 `required`。提高 `imageQuotedCredits` 需要用户重新授权并使用新 ID。 |
 
-除上述之外的错误——包括所有 `5xx` 响应——都代表服务端暂时不可用。稍后重试即可，生成失败的积分会自动退还。
+[报价确认](/zh/api-reference/endpoint/generate)请按具体错误码处理。遇到临时错误，请遵循 `retryable` 和 `Retry-After`，保留原 ID 和参数。收到 `retry_exhausted` 后停止重试。退款以 `creditsStatus` 为准。
 
 不带 `code` 的错误（如比例不被支持）请按状态码与 `error` 文案处理。
 

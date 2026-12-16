@@ -47,7 +47,9 @@ This public endpoint lists active generation models by default. Read `is_default
   A nominal fallback value. **Do not use it as the price for every configuration.** For GPT Image still images, read `extra_config.pricing[resolution][quality]`. For videos, read `capabilities.video.billing.mode` and use the matching per-second, per-call, or reference-video pricing rules below. The authoritative charge is `creditsUsed` in the generate response.
 </ResponseField>
 
-For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512` is the pricing key, not a required square frame. SVG uses `pricing["1K"][quality]`. Read `extra_config.defaultComplexity` for ordinary generation; 2.6 annotated still edits default to `medium` when omitted. Complexity currently adds no credits.
+For GPT Image 2.6 GIF and SVG, use the selected model’s `extra_config.pricing[extra_config.defaultResolution][quality]`. The current keys are `512` for GIF and `1K` for SVG. For GIF, choose frame dimensions from `capabilities.imageOutput.gif.frameLimits`. Complexity does not affect the price.
+
+For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resolution]` covers the whole batch of one to four images. If no image is delivered, the charge is refunded.
 
 <ResponseField name="supported_ratios" type="string[]">
   Aspect ratios accepted by `aspectRatio`. Seedance additionally accepts `"adaptive"`.
@@ -77,8 +79,10 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
   HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
 </ResponseField>
 
-<ResponseField name="imageOutput" type="object">
-  Present on supported GPT Image models and Seedream 5.5. `formats` lists output formats, `transparentFormats` lists formats that accept transparency, and `complexities` lists allowed complexity levels. Seedream 5.5 lists PNG for both format fields and an empty complexity list. On compatible GPT Image models, `editing` declares `imageMask` / `imageMarkup` support, original-source requirements and annotation limits.
+<ResponseField name="capabilities.imageOutput" type="object">
+  Check this field for model-specific output settings. `formats` lists output formats, `transparentFormats` lists formats that support transparency, and `complexities` lists available complexity levels. When present, `customSize` describes exact-size options and `editing` gives the input and annotation requirements for `imageMask` and `imageMarkup`.
+
+  See [generation parameters and price confirmation](/en/api-reference/endpoint/generate) for exact sizes.
 
   GIF models additionally expose `gif.frameLimits` keyed by exact `widthxheight`, `gif.defaults`, `minFrameDurationMs`, `maxFrameDurationMs` and `frameDurationStepMs` inside `gif`. Use these limits for GIF dimensions, not `supported_ratios` or the pricing resolution key. See [format examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
 </ResponseField>
@@ -100,8 +104,8 @@ For GIF, current quality prices use `extra_config.pricing["512"][quality]`; `512
   | `durations` | Video models | Model-wide values for `duration` in seconds. Check the resolution-specific limits above when present. |
   | `pricingPerSec` | Models with per-second billing | Direct generation rate, keyed by resolution or by tier then resolution. Multiply by output duration. |
   | `pricingPerCall` | Models with per-call billing | Credits per generation, looked up by tier then `duration`. |
-  | `pricingPerSecWithVideo` | Seedance 2.5 / 2.5 Flash / 2.0, HappyWan, Wan 3.0 | Per-second rate used when **any** reference video is present. An audio-only request bills at `pricingPerSec`. |
-  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Bill `max(sum of reference video durations + output, minimum)`. |
+  | `pricingPerSecWithVideo` | Seedance, HappyWan, Wan 3.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. |
+  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Round each clip to the nearest second, then bill `max(sum of reference video durations + output, minimum)`. |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 
   Grok Video 1.5 uses a nested matrix: `pricingPerSec[tier][resolution]`. Current rates at 480p / 720p / 1080p are Lite 4 / 6 / 28 and Standard 16 / 28 / 50 credits/sec. Defaults are `lite`, `480p`, 4 seconds (16 credits). Fetch current values rather than retaining the old resolution-only pricing shape.
@@ -204,5 +208,5 @@ curl https://www.meigen.ai/api/models
 ```
 
 <Note>
-  Example shows two representative model configurations with a partial `extra_config` for brevity. It does not assert that either model is currently enabled or the default. Timing values are illustrative and may change. The live endpoint returns all active models with their current full configuration. Responses are cached for 1 hour (plus stale-while-revalidate), so newly added or retired models can take up to an hour to appear.
+  Examples show selected fields only. Read the live catalog for current availability, defaults and prices. The CDN caches successful responses for five minutes and can serve the previous version for another 30 seconds while refreshing.
 </Note>

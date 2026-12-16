@@ -5,10 +5,10 @@ description: "Create product detail images, white-background photos, and marketi
 
 **Skills** is a set of guided, e-commerce-focused workflows — a separate entry point from general [image and video generation](/en/features/generate). Instead of writing a prompt from scratch, you fill in a short form for your use case and MeiGen produces the finished asset.
 
-Open **Skills** from the sidebar on web, or from the Create tab in the iOS/Android app, to see the available workflows. Each one has an example project you can preview before running it yourself.
+Open **Skills** in the sidebar to preview examples and choose a workflow.
 
 <Note>
-  This page describes the Web/App interface. For automation, use the [five Skills API guides](/en/api-reference/skills/overview) or [MCP](/en/mcp/overview). API fields and billing differ: only purchased credits apply, no free attempts; image enhancement is supported, video enhancement and AI Expand are not exposed by this API.
+  For automation, see the [Skills API](/en/api-reference/skills/overview) and [MCP tools](/en/mcp/remote). Both use purchased credits only. Free attempts and daily credits apply to eligible actions on the website.
 </Note>
 
 ## Product Detail Images
@@ -57,15 +57,21 @@ On desktop Web, turn on **Editable layered result** at the generation step for a
 
 Use **Edit image** to describe changes, **Make a GIF** to animate a still, or **Erase** to remove a painted object without writing a prompt. These are available through the image editor; see [editing tools](/en/features/generate#image-formats-and-editing). They are not additional dedicated Skills API endpoints.
 
+## Vectorize
+
+In the desktop browser’s image editor, choose **Vectorize** for a PNG, JPEG or WebP image. Select **Layered shapes** or **Non-overlapping shapes**, then **Create SVG**. Photos may lose fine details. For separately movable objects and editable text, choose [Nano Banana 3 layers](/en/features/models#nano-banana-3).
+
+Vectorize follows the [GPT Image 2.6 SVG delivery rules](/en/features/models#gpt-image-26). If the model returns only a usable bitmap, you keep it at the quoted price. If MeiGen cannot save an SVG it received, you keep any available preview and receive a full refund.
+
 ## Image Enhancement (Upscale)
 
 Use an original still JPEG, PNG or WebP. Current image prices are **2 credits for Crisp** and **10 credits for Creative**; confirm the displayed total before running. **Crisp** preserves its structure; **Creative** rebuilds detail and can change the appearance. Review the displayed price and any resizing decision before starting. Oversized images may need to shrink first, so the output can be smaller than the original.
 
-On compatible App versions, choose an original up to **64 MiB and 64 million pixels**. The app asks before reducing image dimensions or flattening a transparent PNG. Local uploads remove location and other photo metadata while preserving orientation and color. If you don’t see these choices, use the web app. For automation, see the [Upscale API guide](/en/api-reference/skills/upscale).
+To enhance a still image with MCP, use `upscale_image`. For HTTP parameters and billing, see the [Upscale API guide](/en/api-reference/skills/upscale).
 
 ## Video Enhancement (Upscale)
 
-Choose video in **Skills → Upscale** on Web/App, or open the enhancement menu on a generated video. Video enhancement consumes purchased credits only; daily free credits do not apply. Automatic retries do not increase the price you accepted.
+On the website, choose a video under **Skills → Upscale 4K → Video** or open the enhancement menu on a generated video. Video enhancement uses purchased credits only. Automatic retries do not increase the price you accepted.
 
 | Output | Credits per second | Maximum source duration |
 | --- | --- | --- |
@@ -74,7 +80,7 @@ Choose video in **Skills → Upscale** on Web/App, or open the enhancement menu 
 
 The maximum file size is **500 MB**. The server verifies the source duration and rounds it up to whole seconds, capped at the selected duration limit. Confirm the displayed total before submitting. For example, a **5.2-second** source is billed as **6 seconds**: **42 credits** at 1080P or **120 credits** at 4K. Processing time varies with clip length and queue conditions; check generation history for progress and results.
 
-Video enhancement is available through the Web/App interface and is not exposed by the public Skills API or MCP. `upscale_image` still handles only still images.
+MCP and the Skills API support image enhancement only.
 
 ## Where Results Go
 
@@ -93,4 +99,4 @@ These workflows have **their own Skill prices**, separate from the general image
 
 For a set of images, multiply the price per image by the number requested. Check the displayed total for your workflow and mode before submitting.
 
-For general generation, see the [model comparison page](https://www.meigen.ai/model-comparison).
+See [model pricing](https://www.meigen.ai/pricing) for image and video generation.

@@ -84,16 +84,16 @@ Some GET endpoints return cached responses:
 
 | Endpoint | Cache Duration |
 | --- | --- |
-| `GET /api/models` | 1 hour (plus stale-while-revalidate) |
+| `GET /api/models` | 5 minutes, plus a 30-second revalidation window |
 | `GET /api/images/:id` | 1 hour |
 | `GET /api/skills` | Up to 5 minutes; errors are not cached |
 | `POST` endpoints | No caching |
 
-Model list changes — a new model, a retired one, a changed default — can therefore take up to an hour to become visible. Plan your own refresh cadence accordingly.
+Refresh the catalog before quoting. If a price changes, show the new total and get approval before submitting again.
 
 ## Credits
 
-Each generation deducts credits from your account. Image models charge per image (the amount can vary with resolution and quality); video models are billed per second or per generation, depending on the model. See the [Models](/en/features/models) page for the full per-model pricing table.
+API requests use purchased credits only. Most images are billed per image. Midjourney charges once for a batch of up to four candidates. Videos are billed per second or per request. See [model pricing](https://www.meigen.ai/pricing) and [billing examples](/en/features/models).
 
 ## Error Responses
 
@@ -104,10 +104,11 @@ The table below covers general generation. For Skills, use the [code-specific re
 | 400 | Bad request — invalid parameters |
 | 401 | Unauthorized — invalid or missing token |
 | 402 | Payment required — insufficient credits |
-| 403 | Forbidden — model not available on this platform |
+| 403 | The model is unavailable or the request lacks permission |
 | 404 | Not found |
-| 409 | Conflict — idempotency key already used, retry with a new one |
-| 5xx | Server error — retry later; credits for a failed generation are automatically refunded |
+| 409 | Check the error code. For a request ID conflict, [recover the original request](/en/api-reference/endpoint/requests) before taking further action. |
+| 422 | Check whether a new price or export size needs approval. |
+| 5xx | A server error can leave the outcome unknown. Check the original request ID first. |
 
 For `POST /api/generate/v2`, error bodies include extra fields useful for debugging, and most carry a machine-readable `code` alongside the human-readable `error`:
 
@@ -129,23 +130,25 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |
 | `reference_video_audio_conflict` | 400 | This model cannot combine reference video with separate reference audio; remove one type. Rejected before charging. Embedded video audio is allowed. |
 | `reference_audio_not_supported` | 400 | This model doesn't accept `referenceAudios` — read `capabilities.video.referenceAudio.enabled` |
-| `invalid_reference_audio` | 400 | A `referenceAudios` entry isn't an `https://images.meigen.ai/...` URL, couldn't be read, isn't a wav or mp3 file, exceeds 15MB, or falls outside the per-clip duration range (Seedance 2.5: 2–30s; Seedance 2.0: 2–15s) |
+| `invalid_reference_audio` | 400 | Use a readable WAV or MP3 from `https://images.meigen.ai/`. Check the model’s `capabilities.video.referenceAudio` for `maxUploadBytes`, `minSeconds` and `maxSeconds` per clip. |
 | `too_many_reference_audios` | 400 | More `referenceAudios` entries than this model allows — read `capabilities.video.referenceAudio.maxCount` (Seedance 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
 | `reference_audio_total_seconds_exceeded` | 400 | The reference audio clips add up past `capabilities.video.referenceAudio.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |
-| `reference_audio_requires_visual` | 400 | This model can't run on audio alone — send at least 1 reference image or 1 reference video alongside `referenceAudios` (Seedance 2.0; `capabilities.video.referenceAudio.requiresVisualReference`) |
+| `reference_audio_requires_visual` | 400 | Seedance 2.0 needs a reference image or video. HeyGen needs a content image and cannot combine separate audio with video. See `capabilities.video.referenceAudio`. |
 | `reference_probe_timeout` | 503 | Reference video or audio validation timed out. **Nothing was charged**, and the body carries `retryable: true` — resubmit the identical request with the same `requestId` / `idempotencyKey` rather than creating a new attempt |
 | `invalid_input` | 400 | Malformed JSON or invalid generation parameters, including inconsistent `referenceVideo`/`referenceVideos`. Also the fallback for terminal 400/422 validation errors without a more specific code; inspect the validation message. |
 | `invalid_reference_url` | 400 | A `referenceImages` entry is not an accepted URL or base64 value |
 | `frame_reference_limit` | 400 | `referenceMode: "frame"` allows at most 2 images — use `referenceMode: "content"` for more |
 | `too_many_references` | 400 | Reference image count exceeds this model's limit |
-| `too_many_characters` | 400 | At most 3 `[character:...]` references per generation |
+| `too_many_characters` | 400 | The selected model’s `capabilities.characters.maxCount` was exceeded |
 | `character_not_found` | 400 | The referenced character doesn't exist or isn't owned by your account |
 | `characters_not_supported` | 400 | This model doesn't support character references |
 | `character_tier_required` | 400 | This character requires a higher tier |
 | `model_not_available` | 403 | This model isn't available on the current platform |
-| `idempotency_conflict` | 409 | This `idempotencyKey` already belongs to a request with different inputs. Never rotate the key automatically to get past this: look up the original request with `GET /api/generate/v2/requests/{requestId}` and reconcile your inputs. Use a new key only when the caller explicitly wants another paid generation |
+| `idempotency_conflict` | 409 | The ID belongs to different inputs. Recover the original request and compare parameters. Never automatically switch IDs. |
+| `image_confirmation_required` | 422 | After approval, keep the original ID and inputs and add the selected `imageQuoteId`. |
+| `image_credit_limit_exceeded` | 422 | Show `required`. Raising `imageQuotedCredits` requires approval and a new request ID. |
 
-Any other error — including all `5xx` responses — means the service is temporarily unavailable. Retry later; the credits for a failed generation are automatically refunded.
+For [price confirmation](/en/api-reference/endpoint/generate), follow the specific error code. For transient errors, respect `retryable` and `Retry-After`, keep the same ID and inputs, and stop on `retry_exhausted`. Check `creditsStatus` before reporting a refund.
 
 Errors without a `code` (such as an unsupported aspect ratio) should be handled by status code and `error` text.
 

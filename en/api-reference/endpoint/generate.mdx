@@ -7,7 +7,7 @@ description: "Submit an image or video job with model options, reference media, 
 POST /api/generate/v2
 ```
 
-Submits a generation request. The output is generated asynchronously — use the [status endpoint](#check-generation-status) to poll for completion. The same endpoint serves both image models (GPT Image 2.5, GPT Image 2, Nanobanana, Seedream, Midjourney, etc.) and video models (Seedance 2.5, Seedance 2.0, Veo 3.1, Grok Video, etc.) — select via `modelId`.
+Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit an image or video request, then [check its status](#check-generation-status) until it finishes.
 
 ## Request
 
@@ -23,9 +23,11 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="prompt" type="string">
   Long prompts for GPT Image 2 and 2.5 are automatically shortened to fit model limits. Keep essential instructions and preservation constraints explicit.
 
-  The text description of the image or video to generate. To reference a saved character, include `[character:<uuid>]` inline — e.g. `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`. Up to 3 character references per generation, further limited by the selected model; GIF/SVG guides share a maximum of two slots.
+  Describe the image or video. With an API key, pass reference images using `referenceImages` or `contentReferenceImages` as supported by the model.
 
-  Supported on image models that accept reference images (all except Flux 3 Image Klein) and on **Seedance 2.5 / 2.0 and HeyGen** for video. Character images consume the same content-reference image budget as user-uploaded images. An unsupported model, a nonexistent or inaccessible character, or too many references returns `400` (`characters_not_supported`, `character_not_found`, `too_many_characters`); some characters require a higher `tier` (`character_tier_required`).
+  Saved characters require [remote MCP](/en/mcp/remote#balance-and-saved-characters) with OAuth generation access and `meigen:characters:read`. Insert the exact `referenceToken` from `list_characters` in the prompt. An API key alone returns `403 oauth_required` for character tokens. Missing character consent returns `403 characters_permission_required`.
+
+  Check `capabilities.characters.enabled` and `capabilities.characters.maxCount` on the selected model. Resolved character images count toward the content image limit. Unsupported, inaccessible or excess characters return `400` with `characters_not_supported`, `character_not_found` or `too_many_characters`. Some characters need a higher tier (`character_tier_required`).
 
   **Reference mentions:** Use `[image1]`, `[video1]` and `[audio1]` in your prompt, for example “Continue the motion of [video1] to the rhythm of [audio1].” Number each type separately from 1, in the order you attach that type. Only refer to items you send.
 
@@ -39,7 +41,9 @@ Submits a generation request. The output is generated asynchronously — use the
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
-  Frequently used image models include `gpt-image-2.6`, `seedream-5.5`, `gpt-image-2.5`, `gpt-image-2`, `nanobanana-2.1`, `nanobanana-2`, and `midjourney-v8.1`. Video models include `heygen-video-1`, `seedance-2-5`, `seedance-2-5-flash`, `seedance-2-0`, and `veo-3.1`.
+  For GPT Image 2.6, use `gpt-image-2.6` for stills, `gpt-image-2.6-gif` for GIF or `gpt-image-2.6-svg` for SVG. Other examples include `midjourney-v8.1` for images and `heygen-video-1`, `magi-2` or `seedance-2-5` for video.
+
+  [Nano Banana 3](/en/features/models#nano-banana-3) uses `nanobanana-3` for 1K, 2K, 4K or 8K flat images with up to 14 references. Editable layers are available on the desktop canvas.
 
   Nanobanana 2.1 uses `modelId: "nanobanana-2.1"` and `resolution: "2K"` (5 credits) or `"4K"` (8 credits). It is separate from `nanobanana-2`, which remains available at 5 credits for either resolution.
 
@@ -66,7 +70,7 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  The output resolution. HeyGen supports `480p` (default), `768p`, `1080p`, `2k` (lowercase k). Availability depends on the model. If omitted, the selected model's default is used.
+  Choose a resolution offered by the selected model. Omitting it uses the model default. HeyGen offers `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`.
 
   Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
@@ -75,6 +79,20 @@ Submits a generation request. The output is generated asynchronously — use the
   Grok Video 1.5 accepts `480p`, `720p`, or `1080p` on both Lite and Standard, defaulting to `480p`. With `tier` and `duration` also omitted, it uses Lite × 4 seconds (16 credits at 480p). Keep `modelId: "grok-video"` for either tier.
 
   Seedream 5.5 accepts `1K` (default) and `2K`. Seedance 2.5 Flash accepts `480p` (default) and `720p`.
+</ParamField>
+
+<ParamField body="outputSize" type="string">
+  For models with `capabilities.imageOutput.customSize`, request an exact PNG size such as `1200x942`. Use an API token and a stable UUID `idempotencyKey`. Respect the listed edge, aspect ratio and pixel limits. Omit `imageMask` and `imageMarkup`. For Nano Banana 3, choose `resolution` and `aspectRatio` instead.
+</ParamField>
+
+<ParamField body="imageQuotedCredits" type="integer">
+  Maximum credits the user has approved per standard still image, including preset resolutions. Requires a stable `idempotencyKey`. A request within this limit can start generation immediately.
+
+  On `422 image_credit_limit_exceeded`, generation has not started. Show `required` to the user. Only after approval, raise `imageQuotedCredits` and submit with a **new** `idempotencyKey`.
+</ParamField>
+
+<ParamField body="imageQuoteId" type="string">
+  On `422 image_confirmation_required`, show the dimensions, resolution and credits from `imageQuote`. Include the smaller export if `keep` is present. After the user chooses, repeat the original inputs and `idempotencyKey`, adding only the selected `imageQuote.id` or `imageQuote.keep.id` as `imageQuoteId`. Get approval again if the quote changes.
 </ParamField>
 
 <ParamField body="quality" type="string">
@@ -92,23 +110,26 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="referenceImages" type="string[]">
   Array of reference images. Each entry must be either a publicly accessible HTTP(S) URL, or inline base64 data in the form `data:image/png;base64,...`. Local file paths (e.g. `C:/Users/...`) and `file://` URIs are rejected with `400` / `invalid_reference_url`.
 
+  **MAGI-2** requires direct public HTTPS URLs for both frames and content images. Inline base64 and HTTP URLs are unsupported.
+
   Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
 
   | Limit | Models |
   | --- | --- |
-  | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
-  | 14 | Nanobanana 2 / 2.1, Nanobanana Pro |
+  | 16 | GPT Image 2.6 stills, GPT Image 2.5, GPT Image 2.0 |
+  | 14 | Nano Banana 3, Nanobanana 2.1, Nanobanana 2, Nanobanana Pro |
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0, and Veo 3.1 tiers that support endpoint frames |
-  | 1 | Midjourney, Agnes Image 2.5 Flash, Agnes Video 2.5 Flash, Grok Video 1.5 (**required** — image-to-video only) |
-  | 0 | Flux 3 Image Klein |
+  | 2 | GPT Image 2.6 GIF / SVG |
+  | 2 | First and last frames for Seedance 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
+  | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen (first frame), Grok Video 1.5 (**required**) |
+  | 0 | Flux 3 Image Klein, Recraft V4.1 Flash V2 |
 
   In `content` mode, Seedance 2.5 accepts up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
-  Optional Seedance frame inputs in first, last order. Maximum 2. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
+  For HeyGen, send one first frame without other references or characters. For Seedance, send up to two frames in first, last order. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
 
   Veo accepts optional endpoint frames in order. Send one image for the first frame or two images for the first and last frames. If Veo lists Lite, only Fast (`fast`) and Standard (`pro`) accept frames. Use publicly accessible HTTPS URLs for JPEG or PNG files, or inline JPEG/PNG data. Omit content images, saved characters, reference video, and reference audio.
 </ParamField>
@@ -116,7 +137,7 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget, and MeiGen can group ordinary images to make room for a character reference.
 
-  HappyWan accepts up to 50 and Wan 3.0 up to 10 content images, which can be combined with reference videos and audio. Use `frameReferenceImages` for up to two endpoint frames in a separate request mode.
+  HappyWan accepts up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -161,6 +182,8 @@ Submits a generation request. The output is generated asynchronously — use the
   | Model | Accepted values | Default |
   | --- | --- | --- |
   | HappyWan | 2–45 | 5 |
+  | MAGI-2 | 4–30 | 5 |
+  | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 2–30 without reference video | 5 |
   | Seedance 2.5 | 4–30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
@@ -210,18 +233,19 @@ Submits a generation request. The output is generated asynchronously — use the
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, Seedance, and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | up to 10 | 2–45s | ≤45s | ≤200MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
-  | HeyGen Video 1 (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
+  | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
+  | MiniMax H3 HeyGen (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50MB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
 
-  Billing uses the actual duration of each reference video. If media validation returns `503 reference_probe_timeout` with `retryable: true`, nothing was charged. Retry with the same `idempotencyKey` and unchanged inputs. For Seedance, add all reference video durations:
+  Check `capabilities.video.billing.referenceSeconds`. MAGI-2 uses `output_only`, so input clips do not add billable seconds. If media validation returns `503 reference_probe_timeout` with `retryable: true`, nothing was charged. Retry with the same `idempotencyKey` and unchanged inputs. For Seedance, round each clip to the nearest second before adding the durations.
 
   `billable seconds = max(sum of reference video durations + output duration, minimum-billable floor)`
 
@@ -239,13 +263,14 @@ Submits a generation request. The output is generated asynchronously — use the
 For Seedance, a reliably measured reference-video frame rate outside 23.8–60 FPS is rejected before charging with `400` / `unsupported_reference_video_frame_rate`; re-export at 24–60 FPS.
 
 <ParamField body="referenceAudios" type="string[]">
-  Array of reference audio clips for models with `capabilities.video.referenceAudio.enabled`, including HappyWan, Wan 3.0, Seedance, and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL from the [reference-media upload endpoint](#upload-reference-videos-and-audio), in **wav** or **mp3**, at most **15MB** per clip for HappyWan, Wan 3.0, and Seedance or **16MB** for HeyGen. Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_audio` before any credits are deducted.
+  Array of reference audio clips for models with `capabilities.video.referenceAudio.enabled`, including HappyWan, Wan 3.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL from the [reference-media upload endpoint](#upload-reference-videos-and-audio), in **wav** or **mp3**, at most **15MB** per clip for HappyWan, Wan 3.0, MAGI-2 and Seedance or **16MB** for HeyGen. Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_audio` before any credits are deducted.
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
   | HappyWan | up to 10 | 2–45s | ≤45s | Allowed |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | Allowed |
-  | HeyGen Video 1 | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
+  | MAGI-2 | up to 5 | 2–30s | ≤30s | Allowed |
+  | MiniMax H3 HeyGen | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | Allowed |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | Not allowed — needs at least 1 reference image or 1 reference video |
@@ -256,24 +281,24 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
 </ParamField>
 
 <ParamField body="referenceVideoDuration" type="number">
-  Deprecated; omit this field in new integrations. If supplied, it must be a finite non-negative number. It does not set the clip length or price: billing uses the actual reference video durations. Reference audio is free.
+  Deprecated. Omit this field. The service reads clip duration from the media and applies the selected model’s billing rules. Reference audio adds no billable time.
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
-  Optional UUID; strongly recommended for composed workflows. Persist it with the exact inputs before submission. MCP calls expose this ordinary-generation handle as `requestId`.
+  A UUID is required with `outputSize` or `imageQuotedCredits` and recommended for all requests. Save it with the exact inputs before submission. MCP uses `requestId` for this purpose.
 
   For new API-token requests, the key identifies one logical attempt in the owning account. Reusing it with identical caller inputs recovers that attempt; an existing generation returns `deduped: true` without another charge. Changed inputs return `409 idempotency_conflict`; a different billing context can return `request_id_collision`. Do not automatically allocate a new key to bypass either conflict. See [request-ID recovery](/en/api-reference/endpoint/requests).
 </ParamField>
 
 ## Image Formats and Annotated Edits
 
-Check `imageOutput` on the selected [model](/en/api-reference/endpoint/models). These options are model-specific; do not assume every image model accepts them.
+Check `capabilities.imageOutput` on the selected [model](/en/api-reference/endpoint/models). These options are model-specific; do not assume every image model accepts them.
 
 | Field | Values and behavior |
 | --- | --- |
-| `outputFormat` | `png`, `jpeg`, `webp`, `gif`, `svg`, as listed in `imageOutput.formats`. GIF and SVG require their matching model ID. |
+| `outputFormat` | `png`, `jpeg`, `webp`, `gif`, `svg`, as listed in `capabilities.imageOutput.formats`. GIF and SVG require their matching model ID. |
 | `imageBackground` | `auto`, `opaque`, `transparent`. Transparency is available only for listed `transparentFormats` (PNG/WebP); GIF/SVG accept only `auto`. |
-| `imageComplexity` | `low`, `medium`, `high`, when listed in `imageOutput.complexities`. Omit to use `extra_config.defaultComplexity` for ordinary generation; 2.6 annotated still edits default to `medium` when omitted. Currently no additional credit charge. |
+| `imageComplexity` | `low`, `medium`, `high`, when listed in `capabilities.imageOutput.complexities`. Omit to use `extra_config.defaultComplexity` for ordinary generation; 2.6 annotated still edits default to `medium` when omitted. Currently no additional credit charge. |
 | `gifOptions` | GIF only: supply `frameSize`, `frameCount` and `frameDurationMs` together, or omit the object for defaults. |
 | `imageMask` | `{ url, width, height }` for a PNG mask. Transparent pixels mark the edit area; opaque areas guide preservation, without guaranteeing identical pixels. |
 | `imageMarkup` | `{ url, width, height }` for visible colored annotations on a transparent PNG. Describe the intended change; the annotations are guidance, not part of the result. |
@@ -296,10 +321,11 @@ This example makes a two-second loop. Current frame ranges:
 | Frame size | Frames |
 | --- | --- |
 | `288x288`, `384x384`, `512x288`, `288x512`, `512x512` | 2–16 |
+| `384x512` | 2–13 |
 | `768x768` | 2–12 |
 | `1024x512`, `1024x576`, `576x1024` | 2–9 |
 
-Frame delay is 20–2000 ms in 10 ms steps. Defaults are 512×512, 9 frames, 200 ms. Read `imageOutput.gif.frameLimits`, `defaults` and the delay limits for current values. Optional `referenceImages` can guide a new GIF/SVG, within the live model limit (currently two). Saved characters share those slots. These are image guides, not a way to continue an existing GIF/SVG conversation; use the MeiGen editor for that.
+For other sizes, check `capabilities.imageOutput.gif.customFrames` for the pixel grid, aspect ratio and frame limits. Frame delay is 20–2000 ms in 10 ms steps. Defaults are 512×512, 9 frames, 200 ms. Read `capabilities.imageOutput.gif.frameLimits`, `defaults` and the delay limits for current values. Optional `referenceImages` can guide a new GIF/SVG, within the live model limit (currently two). Saved characters share those slots. These are image guides, not a way to continue an existing GIF/SVG conversation; use the MeiGen editor for that.
 
 ### SVG and transparent stills
 
@@ -318,9 +344,9 @@ Seedream 5.5 also creates transparent PNGs in ordinary generation. Use `modelId:
 
 ### Annotated still-image editing
 
-Check `imageOutput.editing.imageMask` / `imageMarkup` before using them. Use an explicit compatible still-image model (`gpt-image-2.5` or `gpt-image-2.6`); GIF/SVG do not support these fields. Put the exact original source first in `referenceImages` and supply **one** annotation type, never both. Do not combine with saved characters.
+Check `capabilities.imageOutput.editing.imageMask` / `imageMarkup` before using them. Use an explicit compatible still-image model (`gpt-image-2.5` or `gpt-image-2.6`); GIF/SVG do not support these fields. Put the exact original source first in `referenceImages` and supply **one** annotation type, never both. Do not combine with saved characters.
 
-The annotation must be a public HTTPS PNG, at most 10 MiB, with exactly the original source width and height. Masks allow up to 36 million pixels; markup up to 16,777,216 pixels. Source and annotation URLs must be direct public HTTPS URLs without credentials, fragments or custom ports. Local annotated source paths are not supported by MCP; ordinary upload may resize them. Keep the original source and overlay separate, and retain the same URLs, dimensions and request ID when recovering a request.
+The annotation must be a public HTTPS PNG, within `capabilities.imageOutput.editing.maxAnnotationBytes` (currently 64 MiB), with exactly the original source width and height. Masks allow up to 36 million pixels; markup up to 16,777,216 pixels. Source and annotation URLs must be direct public HTTPS URLs without credentials, fragments or custom ports. Local annotated source paths are not supported by MCP; ordinary upload may resize them. Keep the original source and overlay separate, and retain the same URLs, dimensions and request ID when recovering a request.
 
 ```json
 {
@@ -336,7 +362,7 @@ Replace example URLs with your own matching source and overlay. For REST recover
 ## Response
 
 <ResponseField name="success" type="boolean">
-  Whether the request was accepted.
+  A value of `true` means the request was accepted or an existing task was found. Check `status` for the generation outcome.
 </ResponseField>
 
 <ResponseField name="generationId" type="string">
@@ -344,11 +370,11 @@ Replace example URLs with your own matching source and overlay. For REST recover
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Initial status, always `"processing"`.
+  Newly accepted tasks return `processing`. A replay with the same `idempotencyKey` may already return `completed` or `failed` with HTTP 200. Check `creditsStatus` on the receipt.
 </ResponseField>
 
 <ResponseField name="creditsUsed" type="number">
-  The number of credits deducted for this generation.
+  Credits reserved at submission. A failed task may still show this amount after a refund. Use `creditsStatus` to check settlement.
 </ResponseField>
 
 <ResponseField name="modelId" type="string">
@@ -356,15 +382,7 @@ Replace example URLs with your own matching source and overlay. For REST recover
 </ResponseField>
 
 <ResponseField name="aspectRatio" type="string">
-  The aspect ratio applied to this generation. Default `auto` picks a suitable ratio, returned here immediately — no need to wait for the first status poll. Useful for reserving a correctly-shaped placeholder in your UI.
-
-  <Note>
-    This is the ratio **requested** for the generation. It matches the delivered media in
-    every case except one: **Agnes Video 2.5 Flash image-to-video with a first frame we
-    can't pre-crop** (an external URL or `data:` base64) — there the output follows your
-    first frame's own ratio instead. If exact framing matters for that case, read the
-    dimensions from the returned video rather than trusting this field.
-  </Note>
+  Requested aspect ratio. Use it for a placeholder. Confirm final dimensions from `imageDelivery.delivered` when available or from the completed media.
 </ResponseField>
 
 <ResponseField name="deduped" type="boolean">
@@ -372,7 +390,7 @@ Replace example URLs with your own matching source and overlay. For REST recover
 </ResponseField>
 
 <ResponseField name="credits" type="object">
-  Updated credit balances after deduction.
+  Updated balances when provided. A recovered task may omit this field.
 
   | Field | Type | Description |
   | --- | --- | --- |
@@ -443,7 +461,12 @@ Poll this endpoint until your image or video is ready.
 }
 ```
 
-For GIF, `imageUrl` / `imageUrls` point to the animated result. For SVG, those fields contain the PNG preview; download **`vectorOutput.url`** for the SVG original. `vectorOutput` also includes `width` and `height`. Keep the original and preview distinct when saving or displaying results.
+For a completed image, check `deliveredImageFormat` when present. It describes the file delivered (`gif`, `svg` or `raster`). A GIF or SVG request can return a still image.
+
+If `imageDelivery` is present, compare `requested` with `delivered`. When `fallback` is `true`, report the actual dimensions. A new paid attempt requires approval.
+
+- Use `imageUrl` or `imageUrls` for the image or animation. For SVG, these fields contain the PNG preview. Check the authenticated result for **`vectorOutput.url`** to download the SVG original. `vectorOutput` includes `width` and `height`.
+- If the model supplies only a usable bitmap, the quoted charge applies. If MeiGen receives an SVG but cannot save the original, it keeps any available preview and refunds the full charge. Check `creditsStatus` even for a completed result. Only `refunded` confirms the refund.
 
 ### Response (Video Completed)
 

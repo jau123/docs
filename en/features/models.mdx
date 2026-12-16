@@ -4,60 +4,64 @@ description: "Compare image and video models, quality settings, reference limits
 ---
 
 <Note>
-  Web-only models can differ from the public API list; see each model's availability note.
-  Availability and the current default come from [List Models](/en/api-reference/endpoint/models). Use a model only when it appears in the active list, and read `is_default` instead of assuming a permanent default. Prices below describe the listed configuration; confirm the displayed total before submitting.
+  Check [model pricing](https://www.meigen.ai/pricing) before generating. The Generate button shows the total for your settings. For MCP and API requests, check [`list_models`](/en/mcp/remote) or [List Models](/en/api-reference/endpoint/models) for current models, defaults and rates. Both use purchased credits only.
 </Note>
 
-Enhancing an existing video with [Video Enhancement (Upscale)](/en/features/skills#video-enhancement-upscale) uses separate Skill pricing: **7 credits/sec at 1080P and 20 credits/sec at 4K**. It is available on Web/App, rather than as a general video generation model in the public API/MCP model list.
+To enhance an existing video, use [Video Enhancement](/en/features/skills#video-enhancement-upscale). Each second of source video costs **7 credits at 1080p** or **20 credits at 4K**.
 
 ## Quick Comparison
 
-| Model | Credits | Speed | Ref Images | App | Best For |
-| --- | --- | --- | --- | --- | --- |
-| **GPT Image 2.6** | 4–88; GIF/SVG 4–28 | Varies by settings | 16; GIF/SVG 2 | Compatible versions | Still images, GIF and SVG |
-| **GPT Image 2.5** | 4–88 (by resolution × quality) | Depends on quality and variant | 16 | See availability note | Generation and editing, five quality levels, Sunburst / Flare |
-| **GPT Image 2.0** | 2–80 (by resolution × quality) | Fast (~30s) | 16 | ✓ | Instruction following, text rendering, multi-reference scenes |
-| **Nanobanana Pro** | 10 | Fast (~34s) | 14 | ✓ | High quality, complex scenes |
-| [**Nano Banana 3**](#nano-banana-3) | Flat images from 12 credits, up to 8K when listed | Varies by request | Up to 14 for a flat image | Web | Reference edits and editable layers on the desktop canvas |
-| **Nanobanana 2.1** | 5 (2K) / 8 (4K) | Varies by request | 14 | ✓ | Text rendering, wide ratio support |
-| **Nanobanana 2** | 5 | Fast (~24s) | 14 | ✓ | General use, wide ratio support |
-| **Seedream 5.5** | 10 (1K) / 20 (2K) | Varies by request | 10 | Web | Single-image generation, multi-reference composition and transparent PNG |
-| **Seedream 5.0 Pro** | 10 (1K) / 20 (2K) | Slow (~1min 45s) | 10 | Web only | Multi-reference composition (up to 10 refs), character consistency |
-| **Seedream 4.5** | 5 | Fast (~32s) | 10 | Web only | Product photos, marketing |
-| **Grok Imagine Image 2.0** | 10–14 (Standard) / 14–18 (Medium) | Fast (~25s) | 3 | ✓ | Precise editing, high-quality generation, text-to-image + image-to-image |
-| **Midjourney** | 10 (1K) / 18 (2K) | Moderate (~1min) | 1 | ✓ | Photorealistic, universal aesthetics |
-| **Flux 3 Image Klein** | 2 | Fast (provisional: ~10–35s) | None | Web only | General-purpose base model, text rendering |
-| **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | ✓ | Cheapest model, high-volume drafts, covered by daily free credits |
-| **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 50 content images, with video and audio reference support | Web | 1080p, generated audio, prompt-directed camera movement |
-| **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | Web | 1080p, generated audio, flexible multimodal references |
-| **HeyGen Video 1** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images; audio | Compatible versions | 5–15s with generated audio, first frame or content references |
-| **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | ✓ | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
-| **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | ✓ | 4–30s, 480p/720p, generated audio and multimodal references |
-| **Seedance 2.0** | Per-second (Mini 9–16/sec, Fast 13–20/sec, Pro 14–100/sec) | Video, ~2-6min | First/last frame or content reference, plus reference video & audio | ✓ | Three tiers (Mini / Fast / Pro), up to 4K on Pro, 4–15s, audio, reference video & audio |
-| **Grok Video 1.5** | Per-second (Lite 4–28/sec, Standard 16–50/sec) | Varies by tier and resolution | First frame (required) | ✓ | Lite (default) / Standard, 480p/720p/1080p, 4–15s, ratio follows input, audio |
-| **Veo 3.1** | [Current rates](https://www.meigen.ai/model-comparison#veo-3-1) | Varies by tier and resolution | Up to 2 endpoint frames on eligible tiers | Web only | 4–8s clips with native audio |
-
-> ✓ = available on the iOS/Android app and web. Web only = browser only for now.
+| Model | Credits | Speed | Ref Images | Best For |
+| --- | --- | --- | --- | --- |
+| [**GPT Image 2.6**](#gpt-image-26) | 4–88 still, 4–28 GIF / SVG | Varies by settings | 16 still, 2 GIF / SVG | Still images, animations and vector illustrations |
+| **GPT Image 2.5** | 4–88 | Depends on quality and mode | 16 | Generation and editing with five quality levels |
+| **GPT Image 2.0** | 2–80 (by resolution × quality) | Fast (~30s) | 16 | Instruction following, text rendering, multi-reference scenes |
+| [**Nano Banana 3**](#nano-banana-3) | 12–70 flat, 48–60 layered | Varies by settings | 14 flat, 1 layered | Up to 8K flat images and editable layers on the canvas |
+| **Nanobanana 2.1** | 5 (2K) / 8 (4K) | Varies by request | 14 | Text rendering, wide ratio support |
+| **Nanobanana 2** | 5 | Fast (~24s) | 14 | General use, wide ratio support |
+| **Nanobanana Pro** | 10 | Fast (~34s) | 14 | High quality, complex scenes |
+| **Seedream 5.5** | 10 (1K) / 20 (2K) | Varies by request | 10 | Single-image generation, multi-reference composition and transparent PNG |
+| **Seedream 5.0 Pro** | 10 (1K) / 20 (2K) | Slow (~1min 45s) | 10 | Multi-reference composition (up to 10 refs), character consistency |
+| **Seedream 4.5** | 5 | Fast (~32s) | 10 | Product photos, marketing |
+| **Grok Imagine Image 2.0** | 10–14 (Standard) / 14–18 (Medium) | Fast (~25s) | 3 | Precise editing, high-quality generation, text-to-image + image-to-image |
+| [**Midjourney**](#midjourney) | 10 (1K) or 18 (2K) per batch | About 1 min | 1 | Photography and style exploration |
+| **Flux 3 Image Klein** | 2 | About 10–35s | None | Text-to-image drafts |
+| **Recraft V4.1 Flash V2** | 2 | Varies by request | None | 1K text-to-image generation |
+| **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | Cheapest model, high-volume drafts, covered by daily free credits |
+| **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 50 content images, with video and audio reference support | 1080p, generated audio, prompt-directed camera movement |
+| **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | 1080p, generated audio, flexible multimodal references |
+| **MiniMax H3 HeyGen** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images | Multiple references and native audio |
+| **MAGI-2** | 20 credits/sec | 4–30s video | Up to 2 endpoint frames or 10 content images | 1080p video billed by output duration |
+| **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
+| **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | 4–30s, 480p/720p, generated audio and multimodal references |
+| **Seedance 2.0** | Per-second (Mini 9–16/sec, Fast 13–20/sec, Pro 14–100/sec) | Video, ~2-6min | First/last frame or content reference, plus reference video & audio | Three tiers (Mini / Fast / Pro), up to 4K on Pro, 4–15s, audio, reference video & audio |
+| **Grok Video 1.5** | Per-second (Lite 4–28/sec, Standard 16–50/sec) | Varies by tier and resolution | First frame (required) | Lite (default) / Standard, 480p/720p/1080p, 4–15s, ratio follows input, audio |
+| **Veo 3.1** | [Current rates](https://www.meigen.ai/pricing#veo-3-1) | Varies by tier and resolution | Up to 2 endpoint frames on eligible tiers | 4–8s clips with native audio |
 
 ## Image Models
 
 ### GPT Image 2.6
 
-Create still images, looping GIFs and SVG illustrations on Web and compatible iOS/Android versions. For API/MCP, select the model for the format:
+In a desktop browser, choose PNG, GIF or SVG under **Format**. For transparency, select PNG and then **Background → Transparent**. To move and edit individual elements on the canvas, use [Nano Banana 3 with editable layers](#nano-banana-3). For MCP and API requests, choose the model ID for your format.
 
 | Format | Model ID | References | Size controls |
 | --- | --- | --- | --- |
-| PNG / JPEG / WebP | `gpt-image-2.6` | Up to 16 | 1K / 2K / 4K and supported aspect ratios |
+| Still image (PNG, plus JPEG and WebP via API) | `gpt-image-2.6` | Up to 16 | 1K / 2K / 4K |
 | GIF | `gpt-image-2.6-gif` | Up to 2 guides | Frame size, count and duration |
-| SVG | `gpt-image-2.6-svg` | Up to 2 guides | Supported aspect ratios; 1K preview |
+| SVG | `gpt-image-2.6-svg` | Up to 2 guides | Supported aspect ratios, 1K preview |
 
-Still images use the same [resolution × quality prices as GPT Image 2.5](#gpt-image-25): **4 credits** for 1K Standard. GIF and SVG currently cost **4 / 6 / 12 / 18 / 28 credits** for Standard / Medium / High / Extra High / Max. GIF size, frame count and timing do not add credits within the supported limits. Confirm current prices before submitting.
+Still images use the same rates as [GPT Image 2.5](#gpt-image-25) for each resolution and quality. GIF and SVG cost **4, 6, 12, 18 or 28 credits** for Standard, Medium, High, Extra High or Max. GIF frame size, count and timing do not affect the price.
 
-**Preference** groups quality-first / speed-first with **Complexity** (Low / Medium / High). Complexity does not add credits; ordinary 2.6 generation defaults to High, GIF/SVG to Low. Canvas edits can use their own defaults. Higher settings can take longer; they do not guarantee a particular result.
+Under **Preference**, choose Quality first or Speed first. **Complexity** defaults to High for new stills, Medium for annotated still edits and Low for GIF and SVG. Changing it does not affect the price.
 
-Still images and SVG support Auto and the ratios returned by the catalog, including 27:16, 16:27, 9:8 and 8:9. GIF uses its own frame sizes and is not restricted to a square. For a new GIF or SVG, each selected saved character occupies one guide slot; uploaded references share the limit. Existing GIF/SVG editing is available in the MeiGen editor.
+Still images and SVG support Auto and ratios such as 27:16, 16:27, 9:8 and 8:9. GIF uses frame sizes. For GIF or SVG, saved characters and uploaded references share two slots. Each character takes one slot.
 
-Use PNG or WebP for a transparent still image. SVG results include a preview and a downloadable SVG original. See [format parameters and examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
+**Downloads and charges**
+
+- Check the format of the delivered file before downloading. If the model returns only a usable still image, you keep it and pay the quoted price.
+- When an SVG original is available, download it for scalable artwork. If MeiGen receives the original but cannot save it, you keep any available preview and receive a full refund. You also receive a full refund if nothing usable is delivered.
+
+See [format parameters and examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
 
 ---
 
@@ -71,8 +75,8 @@ For precise generation and editing. Select one public model ID and choose how to
 | **Provider** | OpenAI |
 | **Reference images** | Up to 16 |
 | **Resolutions** | 1K, 2K, 4K |
-| **Quality** | Standard / Medium / High / Extra High / Max |
-| **Variant** | Sunburst: quality priority (default); Flare: speed priority |
+| **Quality levels** | Standard / Medium / High / Extra High / Max |
+| **Preference** | Sunburst for Quality first (default) / Flare for Speed first |
 | **Aspect ratios** | 1:1, 3:2, 2:3, 16:9, 9:16, 4:3, 3:4, 5:4, 4:5, 21:9, 9:21, 3:1, 1:3, 27:16, 16:27, 9:8, 8:9 |
 
 **Credits per image:**
@@ -89,7 +93,7 @@ Read the current default resolution from the catalog and review the form before 
 
 Both variants accept text-only prompts and reference images. For an edit, specify what to change and what to preserve. For a person, product, or style reference, explain the role of each image. Attaching a reference does not automatically switch variants.
 
-You can explicitly request a transparent background in your prompt. A transparent result is not guaranteed; use **Cutout** to remove the background from an existing image.
+For a transparent background, choose the transparent option. In MCP or API calls, set `imageBackground: "transparent"` and select `png` or `webp`. To remove the background from an existing image, use **Cutout**.
 
 GPT Image 2.5 uses welcome or purchased credits; daily free credits do not apply. 4K is paid-only. See [API parameters](/en/api-reference/endpoint/generate) for `quality` and `modelVariant`.
 
@@ -136,13 +140,13 @@ You can explicitly request a transparent background in your prompt. A transparen
 | Generate an editable layered image or split an existing image | 48 credits | 60 credits | — | — |
 | Apply AI edits to an existing layered image | 32 credits | 40 credits | — | — |
 
-Flat images are available on the Web and through API or MCP connections that list `nanobanana-3`. On desktop Web, choose **Editable layers** when generating or **Split into layers** on an existing image. The price covers the whole image regardless of how many layers it contains. Splitting keeps the original and creates a separate layered result on the canvas.
+For flat images, use `nanobanana-3` with up to 14 references. In a desktop browser, choose **Editable layers** when generating or **Split into layers** on an existing image. Layered generation accepts one reference and costs the same regardless of layer count. Splitting keeps the original and creates a separate result on the canvas.
 
 On the canvas, moving, scaling, rotating, adjusting color, changing live text, saving and downloading layers are free. Select a text layer or a group containing editable text to edit and save the text directly. For AI edits, add instructions to non-text layers, such as the product and background, then choose **Apply edits**. Applying both changes together costs 32 credits at 1K. The model uses the current composition as a reference.
 
-A layered SVG can combine live text, vector shapes and embedded images. Only live text can be retyped. Shadows follow their subject when linked in the file. A PNG-only result is a flat image.
+A layered file can contain editable text, vector shapes and embedded images. You can retype live text. Shadows follow the subject when linked. **If editable layers are missing, you keep any usable flat image and receive a full refund for that request.**
 
-**8K flat images.** Choose 8K when it appears in the resolution menu to generate an image or edit a reference at that size. The aspect ratio determines the output dimensions. For API and MCP, check the model’s `extra_config.resolutions` and `extra_config.pricing["8K"]`. Editable layers support 1K and 2K. MCP does not offer the separate operation for upscaling an existing image to 8K.
+**8K is for flat images.** Select 8K to generate a new image or edit a reference. The aspect ratio determines the dimensions. For MCP or API requests, check `extra_config.resolutions` and `extra_config.pricing["8K"]` in the catalog. Canvas layers support 1K and 2K.
 
 ---
 
@@ -159,7 +163,7 @@ A layered SVG can combine live text, vector shapes and embedded images. Only liv
 
 A separate model alongside Nanobanana 2, with a focus on sharper text rendering. Both remain available; use `nanobanana-2.1` to select this version explicitly. Unlike Nanobanana 2's flat 5-credit price, 2.1 costs 8 credits at 4K.
 
-Available on Web, iOS and Android. This is a premium model: daily free credits do not apply, and 4K is paid-only. API and MCP generation use purchased credits only. Call `list_models` for current availability and pricing.
+Daily free credits do not apply. 4K requires a paid account.
 
 ---
 
@@ -272,14 +276,16 @@ xAI's Grok Imagine 2.0 image model. Supports both text-to-image and image-to-ima
 | | |
 | --- | --- |
 | **Model ID** | `midjourney-v8.1` (stable API identifier) |
-| **General models** | 9 when listed, 8.2, 7, 6.1. The catalog sets the default. |
+| **General models** | 9, 8.2, 7 and 6.1. The current default is 9. |
 | **Anime styles** | Niji 8, Niji 7, Niji 6 |
-| **Credits** | 10 (1K) / 18 (2K) per generation |
+| **Credits** | 10 per batch at 1K or 18 at 2K |
 | **Reference images** | 1 (content or style reference) |
 | **Resolutions** | 1K by default. 9, 8.2 and Niji 8 also offer 2K |
 | **Aspect ratios** | 1:1, 4:3, 3:2, 16:9, 3:4, 2:3, 9:16, 4:5, 5:4, 21:9, 27:16, 16:27, 9:8, 8:9 |
 
-One request normally returns four candidates. You pay once for the set, including when only some images can be saved. On the web, choose **Version** in the generation panel. An inline `--v`, `--version`, or `--niji` takes precedence. If a saved prompt requests an unavailable version, change or remove that flag before generating. For API and MCP calls, use `niji7Options.version` and see [List Models](/en/api-reference/endpoint/models) for version-specific resolutions.
+Each batch delivers up to four candidates. You pay once for one to four usable images. If none are delivered, you receive a full refund.
+
+Choose **Version** in the generation panel. An inline `--v`, `--version` or `--niji` takes precedence. For MCP and API requests, set `niji7Options.version` and check [List Models](/en/api-reference/endpoint/models) for each version’s resolutions.
 
 ---
 
@@ -297,6 +303,10 @@ One request normally returns four candidates. You pay once for the set, includin
 This text-to-image model generates 1K images (about 1 MP) for 2 credits each. Daily free credits apply. It does not accept reference images or characters.
 
 ---
+
+### Recraft V4.1 Flash V2
+
+Use `recraft-v4.1-flash-v2` to generate a 1K image from text for **2 credits**. On the website, you can use daily free credits. This model does not take reference images. To convert an existing image to SVG, use [Vectorize](/en/features/skills#vectorize).
 
 ### Agnes Image 2.5 Flash
 
@@ -317,7 +327,7 @@ The cheapest model on MeiGen at 1 credit per image, and the only basic-tier **im
 
 ### HappyWan and Wan 3.0
 
-Both models are available on MeiGen Web. The [live model catalog](/en/api-reference/endpoint/models) shows current availability.
+Check [the model catalog](/en/api-reference/endpoint/models) or `list_models` for the current options.
 
 Both models support text-to-video, first/last-frame generation, and generation with image, video, or audio references. Use either endpoint frames or content references in one request. For HappyWan camera direction, write the desired motion in the prompt, such as “slow push-in, then tilt up”. Both models generate a soundtrack.
 
@@ -338,13 +348,11 @@ On the website, choose whether to extend before or after the source clip. Use th
 
 **Wan 3.0 limit.** Reference video plus output may total up to 30s. For example, 4.3s of reference video leaves at most 25s of output. Check the current quote on the Generate button or the [generation API](/en/api-reference/endpoint/generate).
 
-### HeyGen Video 1
+<a id="heygen-video-1" />
+
+### MiniMax H3 HeyGen
 
 Video optimized from MiniMax H3, with native audio and multimodal references.
-
-<Note>
-  Available on Web, API, MCP and compatible versions of the mobile app. Check the model list in your app for availability.
-</Note>
 
 | Setting | MeiGen configuration |
 | --- | --- |
@@ -364,7 +372,7 @@ Use `@character` to select a saved character as a content reference. Reference u
 
 #### Pricing
 
-The 50% promotion has ended. The rates below are regular prices. With the default 480p resolution and 5-second duration, a video without reference video costs 20 credits.
+The default 5-second 480p video costs 20 credits without a reference video.
 
 | Resolution | Single rate |
 | --- | --- |
@@ -377,9 +385,15 @@ Credits = (output seconds + the sum of each reference video’s duration rounded
 
 #### Images and prompts
 
-Use JPEG, PNG, WebP, GIF or AVIF images with neither edge longer than 8,000 pixels. The upload size limit is 10 MB. For a library or gallery image, choose a directly accessible HTTPS image of 16 MB or less.
+For an image URL, use a direct HTTPS link to a JPEG, PNG, WebP or GIF up to 16 MiB. For browser uploads, keep each side at or below 8,000 pixels.
 
 Keep prompts within 32,000 characters. Type `@` in the editor to refer to an attached image, video or audio clip.
+
+### MAGI-2
+
+Use `magi-2` for 4–30 seconds of 1080p video. You pay **20 credits per second** of output. The default 5 seconds cost **100 credits**.
+
+Start with text, endpoint frames or content references. Content references allow up to 10 images, 5 videos and 5 audio clips. Video and audio each have a 30-second total limit.
 
 ### Seedance 2.5
 
@@ -411,7 +425,7 @@ Seedance 2.5 is the long-duration Seedance model on MeiGen. It supports text-to-
 | 1080p | 90 credits/sec | 54 credits/sec |
 | 4K | 135 credits/sec | 85 credits/sec |
 
-Direct generation bills only the selected output duration. With one or more reference videos, billing uses the **sum** of their durations:
+Direct generation bills only the selected output duration. For reference videos, round each clip to the nearest second before adding the durations.
 
 `billable seconds = max(sum of reference video durations + selected output duration, ceil(selected output duration × 5 / 3))`
 
@@ -453,7 +467,7 @@ The minimum-billable floor is 7 seconds for a 4-second output, 9 for 5 seconds, 
 | 480p | 14 credits/sec | 9 credits/sec |
 | 720p | 30 credits/sec | 19 credits/sec |
 
-Flash uses the Seedance 2.5 minimum billable seconds table above. A 5-second 720p generation with a 2-second reference video costs **19 × max(5 + 2, 9) = 171 credits**. Reference audio adds no billable time. Use `adaptive` for first/last-frame requests and requests with reference video. Saved characters use the content reference mode and share its image budget; MeiGen combines ordinary references as needed to fit.
+Flash rounds each reference clip to the nearest second and uses the Seedance 2.5 minimum billable seconds table above. A 5-second 720p generation with a 2-second reference video costs **19 × max(5 + 2, 9) = 171 credits**. Reference audio adds no billable time. Use `adaptive` for first/last-frame requests and requests with reference video. Saved characters use the content reference mode and share its image budget; MeiGen combines ordinary references as needed to fit.
 
 ### Seedance 2.0
 
@@ -497,6 +511,8 @@ Mini and Fast only support 480p / 720p. Pro adds native 1080p and 4K for direct 
 **With-reference-video billing rule (all tiers):**
 
 `billable seconds = max(sum of reference video durations + your selected duration, min billable)`
+
+Round each reference clip to the nearest second before adding durations.
 
 Output length is always your selected duration (4–15), independent of the reference videos' lengths. **Reference audio is free** and never enters the sum; attaching audio without any reference video keeps the direct rate.
 
@@ -578,7 +594,6 @@ API and MCP keep the model ID `grok-video`. Set `tier` to `lite` or `standard`; 
 | --- | --- |
 | **Model ID** | `veo-3.1` |
 | **Provider** | Google |
-| **Availability** | Web. iOS and Android apps do not offer Veo. Check [List Models](/en/api-reference/endpoint/models) for API/MCP availability and options. |
 | **Aspect ratios** | 16:9, 9:16, or Auto. MeiGen infers a supported ratio from your prompt or first frame in Auto. |
 | **Audio** | Always generates native audio. |
 | **Inputs** | Text and optional endpoint frames on eligible tiers. Content reference images, saved characters, reference video and reference audio are unavailable. |
@@ -595,7 +610,7 @@ API and MCP keep the model ID `grok-video`. Set `tier` to `lite` or `standard`; 
 
 With Lite available, 720p supports 4, 6, and 8 seconds, and 1080p supports 8 seconds. Pricing is per second by tier and resolution. The default configuration is Lite at 720p for 4 seconds. At 13 credits per second, that configuration costs **52 credits**.
 
-Check the total shown on **Generate** before submitting. See [current pricing](https://www.meigen.ai/model-comparison#veo-3-1) for the available tiers and rates.
+Check the total shown on **Generate** before submitting. See [current pricing](https://www.meigen.ai/pricing#veo-3-1) for the available tiers and rates.
 
 <Note>
   If generation fails, MeiGen automatically refunds the credits used.

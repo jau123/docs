@@ -7,7 +7,7 @@ description: "提交图片或视频任务，设置模型参数、参考素材和
 POST /api/generate/v2
 ```
 
-提交图片或视频生成请求。生成异步进行 — 使用[状态查询端点](#查询生成状态)轮询完成情况。同一端点同时支持图片模型（GPT Image 2.5、GPT Image 2、Nanobanana、Seedream、Midjourney 等）和视频模型（Seedance 2.5、Seedance 2.0、Veo 3.1、Grok Video 等），通过 `modelId` 选择。
+从[模型列表](/zh/api-reference/endpoint/models)选择 `modelId`，提交图片或视频生成请求后，通过[状态查询](#查询生成状态)轮询到任务结束。
 
 ## 请求
 
@@ -23,9 +23,11 @@ POST /api/generate/v2
 <ParamField body="prompt" type="string">
   GPT Image 2 与 2.5 的长提示词会自动压缩以适配模型限制，请明确写出关键要求和需要保留的内容。
 
-  要生成的图片或视频的文本描述。要引用已创建的角色，在文本中内嵌 `[character:<uuid>]` ——例如 `"[character:550e8400-e29b-41d4-a716-446655440000] standing in a neon-lit alley, cinematic lighting"`。每次生成最多引用 3 个角色，且受所选模型进一步限制；GIF/SVG 引导图共用最多两个名额。
+  描述要生成的图片或视频。使用 API Key 时，按模型支持的参数通过 `referenceImages` 或 `contentReferenceImages` 传入参考图。
 
-  支持范围：所有接受参考图的图片模型（Flux 3 Image Klein 除外）+ 视频侧 **Seedance 2.5 / 2.0 和 HeyGen**。角色图片与用户上传图片共用内容参考图预算。模型不支持、角色不存在或无权访问、引用数超限均返回 `400`（`characters_not_supported`、`character_not_found`、`too_many_characters`）；部分角色需要更高的 `tier`（`character_tier_required`）。
+  使用已保存的角色，请通过 [远程 MCP](/zh/mcp/remote) 授权 OAuth 生成权限和 `meigen:characters:read`，将 `list_characters` 返回的 `referenceToken` 原样放进提示词。普通 API Key 使用角色标记会返回 `403 oauth_required`，OAuth 缺少角色读取授权时返回 `403 characters_permission_required`。
+
+  请先检查所选模型的 `capabilities.characters.enabled` 和 `capabilities.characters.maxCount`。角色图片占用内容参考图名额。模型不支持、角色不存在或无权访问、数量超限时，分别返回 `400` 和 `characters_not_supported`、`character_not_found` 或 `too_many_characters`。部分角色需要更高档位（`character_tier_required`）。
 
   **素材引用：** 在提示词中用 `[image1]`、`[video1]`、`[audio1]` 指定素材，例如「接续 [video1] 的动作，配合 [audio1] 的节奏」。图片、视频和音频分别按提交顺序从 1 编号，只引用本次已添加的素材。
 
@@ -39,7 +41,9 @@ POST /api/generate/v2
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
-  常用图片模型有 `gpt-image-2.6`、`seedream-5.5`、`gpt-image-2.5`、`gpt-image-2`、`nanobanana-2.1`、`nanobanana-2`、`midjourney-v8.1`。常用视频模型有 `seedance-2-5`、`seedance-2-5-flash`、`seedance-2-0`、`veo-3.1`。
+  GPT Image 2.6 静态图使用 `gpt-image-2.6`，GIF 使用 `gpt-image-2.6-gif`，SVG 使用 `gpt-image-2.6-svg`。其他图片模型如 `midjourney-v8.1`，视频模型如 `heygen-video-1`、`magi-2` 和 `seedance-2-5`。
+
+  [Nano Banana 3](/zh/features/models#nano-banana-3) 使用 `nanobanana-3` 生成 1K、2K、4K 或 8K 普通图，最多 14 张参考图。需要可编辑分层时，请使用电脑浏览器中的画布。
 
   Nanobanana 2.1 使用 `modelId: "nanobanana-2.1"`，`resolution: "2K"` 为 5 积分，`"4K"` 为 8 积分。它与 `nanobanana-2` 是独立模型，后者仍可使用，两种分辨率均为 5 积分。
 
@@ -65,13 +69,27 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  输出分辨率。HeyGen 支持 `480p`（默认）、`768p`、`1080p`、`2k`（小写 k）。可用性取决于模型。不传则使用所选模型的默认分辨率。
+  请选择模型支持的分辨率。省略时使用模型默认值。HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。
 
   图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
 
   Veo 3.1 的可用分辨率见[模型列表](/zh/api-reference/endpoint/models)中的 `extra_config.resolutions`。如果模型提供 Lite，可选 `720p`（默认）或 `1080p`。
 
   Grok Video 1.5 的 Lite / Standard 两档均支持 `480p`、`720p`、`1080p`，默认 `480p`。同时省略 `tier` 和 `duration` 时使用 Lite × 4 秒（480p 共 16 积分）。两档的 `modelId` 都是 `grok-video`。
+</ParamField>
+
+<ParamField body="outputSize" type="string">
+  仅当模型返回 `capabilities.imageOutput.customSize` 时，才能按像素指定 PNG 尺寸，例如 `1200x942`。请使用 API Token 和固定的 UUID `idempotencyKey`，遵守目录中的边长、宽高比与像素限制，并省略 `imageMask` 和 `imageMarkup`。Nano Banana 3 请选择 `resolution` 和 `aspectRatio`。
+</ParamField>
+
+<ParamField body="imageQuotedCredits" type="integer">
+  用户已同意为每张普通静态图支付的最高积分，可与预设分辨率一起使用。需要固定的 `idempotencyKey`。报价未超出授权时，请求可以直接开始生成。
+
+  收到 `422 image_credit_limit_exceeded` 时，任务尚未开始。先展示 `required`，用户同意后才能提高 `imageQuotedCredits` 并用**新的** `idempotencyKey` 提交。
+</ParamField>
+
+<ParamField body="imageQuoteId" type="string">
+  收到 `422 image_confirmation_required` 时，先展示 `imageQuote` 中的尺寸、分辨率和积分。若有 `keep`，一并展示小尺寸方案。用户选择后，保留原参数和 `idempotencyKey`，只补充所选方案的 `imageQuote.id` 或 `imageQuote.keep.id` 作为 `imageQuoteId`。收到新报价时需重新确认。
 </ParamField>
 
 <ParamField body="quality" type="string">
@@ -89,17 +107,20 @@ POST /api/generate/v2
 <ParamField body="referenceImages" type="string[]">
   参考图数组。每一项必须是可公开访问的 HTTP(S) URL，或形如 `data:image/png;base64,...` 的内联 base64 数据。本地文件路径（如 `C:/Users/...`）与 `file://` URI 会被拒绝，返回 `400` / `invalid_reference_url`。
 
+  **MAGI-2** 的首尾帧和内容参考图均须使用公开可访问的 HTTPS 直链，不支持内联 base64 或 HTTP 地址。
+
   最大数量按模型不同。图片模型和视频首尾帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理。Seedance 的 `content` 模式读取 `extra_config.maxContentReferenceImages`。撰写时的实况：
 
   | 上限 | 模型 |
   | --- | --- |
-  | 16 | GPT Image 2.6, GPT Image 2.5, GPT Image 2.0 |
-  | 14 | Nanobanana 2 / 2.1、Nanobanana Pro |
+  | 16 | GPT Image 2.6 静态图、GPT Image 2.5、GPT Image 2.0 |
+  | 14 | Nano Banana 3、Nanobanana 2.1、Nanobanana 2、Nanobanana Pro |
   | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
-  | 2 | Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0，以及支持首尾帧的 Veo 3.1 档位 |
-  | 1 | Midjourney、Agnes Image 2.5 Flash、Agnes Video 2.5 Flash、Grok Video 1.5(**必传** —— 仅支持图生视频) |
-  | 0 | Flux 3 Image Klein |
+  | 2 | GPT Image 2.6 GIF / SVG |
+  | 2 | Seedance 2.5、2.5 Flash、2.0、HappyWan、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
+  | 1 | Midjourney、Agnes Image 2.5 Flash、MiniMax H3 HeyGen（首帧）、Grok Video 1.5（**必传**） |
+  | 0 | Flux 3 Image Klein、Recraft V4.1 Flash V2 |
 
   `content` 模式下，Seedance 2.5 最多接受 30 张图，Seedance 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
 </ParamField>
@@ -113,7 +134,7 @@ POST /api/generate/v2
 <ParamField body="contentReferenceImages" type="string[]">
   HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度，系统可合并普通图给角色图腾出位置。
 
-  HappyWan 最多接受 50 张内容图，Wan 3.0 最多接受 10 张。两者均可搭配参考视频和音频。首尾帧模式请另外使用 `frameReferenceImages`，最多两张。
+  HappyWan 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -158,6 +179,8 @@ POST /api/generate/v2
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
   | HappyWan | 2–45 | 5 |
+  | MAGI-2 | 4–30 | 5 |
+  | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 无参考视频时 2–30 | 5 |
   | Seedance 2.5 | 4-30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
@@ -207,18 +230,19 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 HappyWan、Wan 3.0、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
+  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 HappyWan、Wan 3.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | ≤100MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
-  | HeyGen Video 1（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
+  | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 1080p，按成片每秒 20 积分 |
+  | MiniMax H3 HeyGen（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 积分/秒 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 9 / 720p 19 积分/秒 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | ≤50MB | Mini 480p 7 / 720p 13、Fast 480p 8 / 720p 14、Pro 720p 16 / 1080p 28 积分/秒(带参考视频时 Pro 仅限 720p / 1080p) |
 
-  按每段参考视频的实际时长计费。如果素材校验返回 `503 reference_probe_timeout` 且 `retryable: true`，本次未扣点，请使用同一 `idempotencyKey` 和相同参数重试。Seedance 的参考视频时长按以下方式合计：
+  请查看 `capabilities.video.billing.referenceSeconds`。MAGI-2 使用 `output_only`，仅按输出时长计费。如果素材校验返回 `503 reference_probe_timeout` 且 `retryable: true`，本次未扣点，请使用同一 `idempotencyKey` 和相同参数重试。Seedance 先将每段参考视频四舍五入到整秒，再计算时长总和。
 
   `计费秒数 = max(参考视频时长总和 + 输出时长, 最低计费秒数)`
 
@@ -236,13 +260,14 @@ POST /api/generate/v2
 Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会在扣费前以 `400` / `unsupported_reference_video_frame_rate` 拒绝；请重新导出为 24–60 FPS。
 
 <ParamField body="referenceAudios" type="string[]">
-  用于 `capabilities.video.referenceAudio.enabled` 模型的参考音频数组，包括 HappyWan、Wan 3.0、Seedance 和 HeyGen。每一项都必须是通过[参考素材上传端点](#上传参考视频与音频)得到的 `https://images.meigen.ai/...` 地址，格式为 **wav** 或 **mp3**，HappyWan、Wan 3.0 和 Seedance 单条不超过 **15MB**，HeyGen 不超过 **16MB**。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_audio`。
+  用于 `capabilities.video.referenceAudio.enabled` 模型的参考音频数组，包括 HappyWan、Wan 3.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是通过[参考素材上传端点](#上传参考视频与音频)得到的 `https://images.meigen.ai/...` 地址，格式为 **wav** 或 **mp3**，HappyWan、Wan 3.0、MAGI-2 和 Seedance 单条不超过 **15MB**，HeyGen 不超过 **16MB**。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_audio`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
   | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | 允许 |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | 允许 |
-  | HeyGen Video 1 | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
+  | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
+  | MiniMax H3 HeyGen | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | 不允许 —— 至少还要 1 张参考图或 1 条参考视频 |
@@ -253,24 +278,24 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
 </ParamField>
 
 <ParamField body="referenceVideoDuration" type="number">
-  已弃用，新集成请省略。如需传入，应为有限的非负数。它不决定裁剪时长或价格：计费使用参考视频的实际时长，参考音频免费。
+  已弃用，请省略。服务端读取素材的实际时长，按所选模型的规则计费。参考音频不增加计费时长。
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
-  可选 UUID。用于防止重复提交——例如弱网超时后的重试。
+  传入 `outputSize` 或 `imageQuotedCredits` 时必填 UUID。其他请求也建议提供，以便恢复任务。
 
   对于新的 API Token 请求，此 UUID 标识所属账号的一次逻辑尝试；提交前应保存 ID 和精确输入。沿用原 ID 与相同参数可恢复该尝试；已经建单时返回 `deduped: true`，不再扣费。修改参数返回 `409 idempotency_conflict`，不同账务上下文可能返回 `request_id_collision`，不能自动换 ID 绕过。详见[按请求 ID 恢复](/zh/api-reference/endpoint/requests)。MCP 普通生成把此句柄称为 `requestId`。
 </ParamField>
 
 ## 图片格式与标注编辑
 
-先检查所选[模型](/zh/api-reference/endpoint/models)的 `imageOutput`。以下能力因模型而异，并非所有图片模型都支持。
+先检查所选[模型](/zh/api-reference/endpoint/models)的 `capabilities.imageOutput`。以下能力因模型而异，并非所有图片模型都支持。
 
 | 字段 | 取值和行为 |
 | --- | --- |
-| `outputFormat` | `png`、`jpeg`、`webp`、`gif`、`svg`，以 `imageOutput.formats` 为准。GIF 和 SVG 必须使用匹配的模型 ID。 |
+| `outputFormat` | `png`、`jpeg`、`webp`、`gif`、`svg`，以 `capabilities.imageOutput.formats` 为准。GIF 和 SVG 必须使用匹配的模型 ID。 |
 | `imageBackground` | `auto`、`opaque`、`transparent`。透明仅支持 `transparentFormats` 列出的格式（PNG/WebP）；GIF/SVG 仅接受 `auto`。 |
-| `imageComplexity` | `low`、`medium`、`high`，须在 `imageOutput.complexities` 中。普通生成省略时使用 `extra_config.defaultComplexity`；2.6 标注静态图片编辑省略时默认为 `medium`，目前不额外加价。 |
+| `imageComplexity` | `low`、`medium`、`high`，须在 `capabilities.imageOutput.complexities` 中。普通生成省略时使用 `extra_config.defaultComplexity`；2.6 标注静态图片编辑省略时默认为 `medium`，目前不额外加价。 |
 | `gifOptions` | 仅 GIF：同时提供 `frameSize`、`frameCount`、`frameDurationMs`，或省略整个对象使用默认值。 |
 | `imageMask` | PNG 蒙版的 `{ url, width, height }`。透明像素标记修改区域，不透明区域用于引导保留，但不保证像素完全一致。 |
 | `imageMarkup` | 透明 PNG 上可见彩色标注的 `{ url, width, height }`。用文字描述修改目标；标注仅用于引导，不属于最终结果。 |
@@ -293,10 +318,11 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
 | 帧尺寸 | 帧数 |
 | --- | --- |
 | `288x288`、`384x384`、`512x288`、`288x512`、`512x512` | 2–16 |
+| `384x512` | 2–13 |
 | `768x768` | 2–12 |
 | `1024x512`、`1024x576`、`576x1024` | 2–9 |
 
-每帧时长为 20–2000 毫秒，按 10 毫秒递增。默认 512×512、9 帧、每帧 200 毫秒。最新取值请读 `imageOutput.gif.frameLimits`、`defaults` 及每帧时长限制。新建 GIF/SVG 可用 `referenceImages` 引导，遵守当前模型上限（目前两张），已选角色共用名额。这些是引导图，不是接续已有 GIF/SVG 编辑会话的方式；继续修改已有结果请使用 MeiGen 编辑器。
+其他尺寸的像素步长、比例及帧数限制见 `capabilities.imageOutput.gif.customFrames`。每帧时长为 20–2000 毫秒，按 10 毫秒递增。默认 512×512、9 帧、每帧 200 毫秒。最新取值请读 `capabilities.imageOutput.gif.frameLimits`、`defaults` 及每帧时长限制。新建 GIF/SVG 可用 `referenceImages` 引导，遵守当前模型上限（目前两张），已选角色共用名额。这些是引导图，不是接续已有 GIF/SVG 编辑会话的方式；继续修改已有结果请使用 MeiGen 编辑器。
 
 ### SVG 与透明静态图片
 
@@ -315,9 +341,9 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 
 ### 标注静态图片编辑
 
-先检查 `imageOutput.editing.imageMask` / `imageMarkup`。显式选择兼容的静态图片模型（`gpt-image-2.5` 或 `gpt-image-2.6`）；GIF/SVG 不支持这两个字段。将完整原图放在 `referenceImages` 第一项，只提供**一种**标注类型，不能混用，也不能与已保存角色一起使用。
+先检查 `capabilities.imageOutput.editing.imageMask` / `imageMarkup`。显式选择兼容的静态图片模型（`gpt-image-2.5` 或 `gpt-image-2.6`）；GIF/SVG 不支持这两个字段。将完整原图放在 `referenceImages` 第一项，只提供**一种**标注类型，不能混用，也不能与已保存角色一起使用。
 
-标注必须为可公开访问的 HTTPS PNG，最大 10 MiB，宽高与原图完全一致。蒙版最大 3600 万像素，彩色标注最大 16,777,216 像素。原图与标注 URL 均须直接公开访问，不能含凭证、片段或自定义端口。MCP 不支持标注编辑的本地原图路径，普通上传可能改变尺寸。保持原图与标注分离；恢复任务时保留相同 URL、尺寸和请求 ID。
+标注必须为可公开访问的 HTTPS PNG，大小不得超过 `capabilities.imageOutput.editing.maxAnnotationBytes`（当前为 64 MiB），宽高与原图完全一致。蒙版最大 3600 万像素，彩色标注最大 16,777,216 像素。原图与标注 URL 均须直接公开访问，不能含凭证、片段或自定义端口。MCP 不支持标注编辑的本地原图路径，普通上传可能改变尺寸。保持原图与标注分离；恢复任务时保留相同 URL、尺寸和请求 ID。
 
 ```json
 {
@@ -333,7 +359,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 ## 响应
 
 <ResponseField name="success" type="boolean">
-  请求是否被接受。
+  `true` 表示请求已受理或已找到原任务。生成结果请查看 `status`。
 </ResponseField>
 
 <ResponseField name="generationId" type="string">
@@ -341,11 +367,11 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  初始状态，始终为 `"processing"`。
+  新受理的任务返回 `processing`。用原 `idempotencyKey` 恢复请求时，HTTP 200 也可能返回 `completed` 或 `failed`，请查看回执中的 `creditsStatus`。
 </ResponseField>
 
 <ResponseField name="creditsUsed" type="number">
-  本次生成扣除的积分数。
+  提交时预扣的积分。失败任务退款后仍可能显示预扣金额，实际结算请查看 `creditsStatus`。
 </ResponseField>
 
 <ResponseField name="modelId" type="string">
@@ -353,13 +379,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 </ResponseField>
 
 <ResponseField name="aspectRatio" type="string">
-  本次生成**所请求**的宽高比。默认 `auto` 会选择合适的比例，提交时即在此返回 —— 无需等第一次轮询，可用于在界面上按正确比例预留占位。
-
-  <Note>
-    除一种情况外，此值都与实际产物一致：**Agnes Video 2.5 Flash 的图生视频，且首帧图是
-    我们无法预裁的来源**（外部 URL 或 `data:` base64）—— 此时输出比例跟随你的首帧图。
-    若该场景下构图很关键，请直接读取返回视频的实际尺寸，不要依赖此字段。
-  </Note>
+  请求的宽高比，可用于预留占位。最终尺寸请读取 `imageDelivery.delivered`（如有）或已完成的媒体文件。
 </ResponseField>
 
 <ResponseField name="deduped" type="boolean">
@@ -367,7 +387,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 </ResponseField>
 
 <ResponseField name="credits" type="object">
-  扣除后更新的积分余额。
+  如有此字段，表示扣款后的余额。恢复已有任务时可能不返回此字段。
 
   | 字段 | 类型 | 描述 |
   | --- | --- | --- |
@@ -438,7 +458,12 @@ GET /api/generate/v2/status/:generationId
 }
 ```
 
-GIF 的 `imageUrl` / `imageUrls` 指向动画结果。SVG 的这两个字段为 PNG 预览图；下载 SVG 原文件请使用 **`vectorOutput.url`**。`vectorOutput` 另含 `width`、`height`，保存或展示时应区分原文件和预览图。
+图片任务完成后，如有 `deliveredImageFormat`，请用它确认实际交付格式（`gif`、`svg` 或 `raster`）。请求 GIF 或 SVG 也可能收到静态图。
+
+如有 `imageDelivery`，请对照 `requested` 与 `delivered`。若 `fallback` 为 `true`，请说明实际交付尺寸。再次付费生成需另行征得用户同意。
+
+- `imageUrl` 和 `imageUrls` 指向实际图片或动图。交付 SVG 时，这两个字段指向 PNG 预览图。请使用任务所属账户查询结果，通过 **`vectorOutput.url`** 下载 SVG 原件。`vectorOutput` 还包含 `width` 和 `height`。
+- 模型只返回可用位图时，按原报价计费。若 MeiGen 收到 SVG 却未能保存原件，会保留可用预览并全额退款。即使任务已完成，也请查看 `creditsStatus`，只有 `refunded` 表示积分已退回。
 
 ### 响应（视频已完成）
 

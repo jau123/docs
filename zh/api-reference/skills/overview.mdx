@@ -9,7 +9,7 @@ description: "五项图片工作流的认证、素材上传、实时价格和安
 
 用桌面浏览器在 [API Keys](https://www.meigen.ai/profile/api-keys) 创建 Key。在**同一个账号**打开[个人主页](https://www.meigen.ai/profile)，点击**充值**；移动端购买使用[会员与积分页](https://www.meigen.ai/m/premium)。移动界面不提供 Key 创建入口。
 
-所有 Skill 生成都只消耗**购买积分**，第一张抠图也收费。API 不提供免费次数或每日免费积分。[模型对比页](https://www.meigen.ai/model-comparison)用于查价，不是充值入口。
+所有 Skill 调用只使用**购买积分**，首次抠图也收费。工作流价格请查 `GET /api/skills`，通用生成请查看[模型价格](https://www.meigen.ai/pricing)。
 
 Key 应保存在本地私密配置或密钥管理服务中。示例从本地环境变量 `MEIGEN_API_TOKEN` 读取 Key，不要把真实密钥发到聊天、放进 URL 或提交到仓库。
 
@@ -56,7 +56,7 @@ curl -sS 'https://www.meigen.ai/api/skills/upload' \
 | `imageBase64` | 真实图片字节的原始 base64，不含 `data:` 前缀；解码后最多 3 MiB |
 | 输入选择 | `sourceUrl` 与 `imageBase64` 必须且只能提供一个 |
 | `purpose` | 默认 `reference`；`upscale` 保留像素尺寸 |
-| 参考图来源 | 最多 8 MiB、6400 万像素；PNG、JPEG、WebP 或 GIF |
+| 外部参考图 URL | 最多 64 MiB、6400 万像素；PNG、JPEG、WebP 或 GIF |
 | 处理后的参考图 | 最长边不超过 4096px、最多 8 MiB；保留透明通道；动画只取第一帧 |
 | Upscale 原图 URL | 静态 JPEG/PNG/WebP，最多 64 MiB、6400 万像素；不接受动画 |
 | 本地 npm 参考图文件 | 处理前最多 32 MiB、6400 万像素 |

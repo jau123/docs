@@ -9,7 +9,7 @@ Use dedicated workflows for [transparent cutouts](/en/api-reference/skills/remov
 
 Create a key in a desktop browser at [API Keys](https://www.meigen.ai/profile/api-keys). In the **same account**, open [Profile](https://www.meigen.ai/profile) and choose **Top Up**; mobile purchases use the [premium page](https://www.meigen.ai/m/premium). Key creation is not available in the mobile interface.
 
-All Skill generation spends **purchased credits only**, including the first cutout. There are no API free attempts or daily free credits. The [model comparison](https://www.meigen.ai/model-comparison) lists prices; it is not the checkout page.
+All Skill runs use **purchased credits only**, including the first cutout. Check `GET /api/skills` for workflow prices and [model pricing](https://www.meigen.ai/pricing) for general generation.
 
 Keep your key in private local configuration or a secret store. The examples read `MEIGEN_API_TOKEN` from your local environment; do not paste the secret into a conversation, URL or committed file.
 
@@ -56,7 +56,7 @@ Replace the example URL with an actual directly downloadable image. The response
 | `imageBase64` | Actual raw base64 image bytes, no `data:` prefix; at most 3 MiB decoded |
 | Input choice | Exactly one of `sourceUrl` or `imageBase64` |
 | `purpose` | `reference` by default; `upscale` preserves pixel dimensions |
-| Reference source | At most 8 MiB / 64 million pixels; PNG, JPEG, WebP or GIF |
+| External reference URL | At most 64 MiB / 64 million pixels; PNG, JPEG, WebP or GIF |
 | Prepared reference | Longest edge at most 4096px, at most 8 MiB; transparent pixels preserved; animated input uses its first frame |
 | Upscale source URL | Still JPEG/PNG/WebP, at most 64 MiB / 64 million pixels; no animation |
 | Local npm reference file | At most 32 MiB / 64 million pixels before preparation |

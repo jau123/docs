@@ -184,7 +184,9 @@ openclaw mcp login meigen
 
 引用格式以模型的 `capabilities.videoInputs.referenceMentionSyntax` 为准，各类素材从 1 编号。按 `pricingMode` 和 `capabilities.video.billing` 报价：只有明确声明计入输入的模式才加输入视频秒数，`output_only` 只计输出。音频秒数不计费，但音频或内容图可能触发参考档费率。HeyGen 已开放，参考视频是否可用以实时目录为准。遵守 `capabilities.video.referenceAudio.canCombineWithVideo`：为 false 时，不可同时提交视频与单独音频，视频自带音轨可保留。HeyGen 在同一分辨率下的文本和内容参考单价相同；参考视频按输出秒数＋每段视频向上取整后的秒数计费。恢复请求时保留原 requestId 和完全相同的素材。
 
-使用两款模型时，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
+MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分，参考视频时长不计费。
+
+使用 HappyWan 或 Wan 3.0 时，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
 
 普通 `generate_video` 请求可省略 `wanOptions`。两款都默认生成声音、不加水印。HappyWan 默认输出 MP4，Wan 3.0 默认改写提示词并使用随机种子。用首尾帧或内容参考生成新视频时，可以省略 `prompt`。
 
@@ -194,9 +196,19 @@ openclaw mcp login meigen
 
 远程 OAuth 下，`documentUrl` 必须托管在 `https://images.meigen.ai`，且不支持 `webpageUrl`。完整字段和素材约束见[生成 API 参考](/zh/api-reference/endpoint/generate)。
 
+## 自定义尺寸与报价
+
+模型提供 `capabilities.imageOutput.customSize` 时，`generate_image` 可传 `outputSize: "1200x942"` 等精确尺寸。仅支持无蒙版、无标注的 PNG。请先保存 UUID `requestId`。可用 `imageQuotedCredits` 限制每张静态图的最高积分。
+
+收到 `image_confirmation_required` 时，先展示 `imageQuote` 与可选的 `keep` 方案。用户选择后，保留 `requestId` 和原参数，仅将所选方案的 `id` 作为 `imageQuoteId` 传回。
+
+收到 `image_credit_limit_exceeded` 时，请展示 `error.required`。只有用户重新授权后，才能提高 `imageQuotedCredits` 并用**新的** `requestId` 提交。
+
+如有 `imageDelivery`，请对照 `requested` 与 `delivered`。若 `fallback` 为 `true`，请说明实际交付尺寸。再次付费生成需另行征得用户同意。
+
 ## 图片格式与编辑
 
-连接后刷新工具列表。GIF/SVG 使用 `generate_image`，不是 `generate_video`；从 `list_models` 选择对应模型并读取 `imageOutput` 和价格。[旧版 npm 3.4.0](/zh/mcp/setup) 选择 MeiGen 供应商时也可使用这些选项。
+连接后刷新工具列表。GIF/SVG 使用 `generate_image`，不是 `generate_video`；从 `list_models` 选择对应模型并读取 `capabilities.imageOutput` 和价格。[旧版 npm 3.4.0](/zh/mcp/setup) 选择 MeiGen 供应商时也可使用这些选项。
 
 ```json
 {
@@ -211,8 +223,10 @@ openclaw mcp login meigen
 
 仅新生成使用新的 UUID。本例是付费的两秒 GIF；省略 `aspectRatio` 和 `resolution`，GIF 尺寸由 `frameSize` 决定。可选引导图放在 `referenceImages`，远程 OAuth 已选角色共用当前上限（目前两个名额）。旧版 npm 3.4.0 可接受普通参考图文件路径，使用已保存角色则需远程连接。
 
-SVG 选择 `gpt-image-2.6-svg`、设置 `outputFormat: "svg"`、省略 `gifOptions`，再选择受支持的 `aspectRatio` 或 `auto`。结果的 `vectorOutput.url` 是 SVG 原文件，`imageUrl` / `urls` 为 PNG 预览图；GIF URL 保留动画。本地下载保存请求的对应格式文件。
+生成 SVG 时使用 `gpt-image-2.6-svg`，设置 `outputFormat: "svg"`，省略 `gifOptions`，选择支持的 `aspectRatio` 或 `auto`。
+
+SVG 任务完成后，如有 **`vectorOutput.url`**，请用它下载原件。`imageUrl` 和 `urls` 指向预览图或实际交付的位图。请求 GIF 也可能收到静态图。请按实际格式展示结果，并核实 `creditsStatus` 后再告知用户是否退款。详见[交付与计费](/zh/features/models#gpt-image-26)。
 
 透明静态图片选择 `gpt-image-2.6`、`outputFormat: "png"` 或 `"webp"`、`imageBackground: "transparent"`。模型声明支持时可用 `imageComplexity`，目前不额外加价。标注静态图片编辑只使用 `imageMask` 或 `imageMarkup` 中的一种，`referenceImages[0]` 为完整原图；原图和标注均用公开 HTTPS URL，不用本地标注原图文件或已保存角色。参见[限制与示例](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。
 
-继续修改已有 GIF/SVG 请使用 MeiGen 编辑器。查询或恢复任务时保留原请求 ID；失败后的 `creditsStatus` 表示结算状态，不要自动新建付费任务替代。
+结果卡会自动更新时，无需重复查询。断线恢复或后续步骤需要结果时，用原 `requestId` 或 `generationId` 调用 `check_generation`。处理中按 `pollAfterSeconds` 指示等待。如遇 `request_not_found`，请停止轮询并核对账户和原始 ID。恢复任务时不要自动发起新的付费生成。

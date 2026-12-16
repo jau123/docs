@@ -65,7 +65,8 @@ Give the AI a one-line instruction to make a precise change to your current prom
 
 | Shortcut | Action |
 | --- | --- |
-| `Cmd+Enter` / `Ctrl+Enter` | Trigger generation |
+| `Cmd+Enter` / `Ctrl+Enter` | Generate |
+| `Esc` | On desktop, leave the expanded prompt editor and keep the generation sidebar open. |
 
 ---
 
@@ -103,9 +104,11 @@ For model-specific settings such as GPT Image quality or Midjourney style weight
 
 ## Image Formats and Editing
 
-Choose **GPT Image 2.6**, then choose PNG, GIF or SVG. Format availability follows your model list. Use PNG when you need a transparent background; JPEG and WebP output are also available through the API. In **Preference**, choose quality-first or speed-first and a Complexity level. See [model options and prices](/en/features/models#gpt-image-26).
+In **GPT Image 2.6**, open **Format** to choose PNG or GIF. Desktop browsers also offer SVG. For transparency, select PNG and then **Background → Transparent**. Under **Preference**, choose Quality first or Speed first and adjust **Complexity**. See [options and prices](/en/features/models#gpt-image-26).
 
-For GIF, adjust frame size, frame count and timing in its settings. Larger sizes allow fewer frames. SVG supports Auto and the model's other aspect ratios; download the SVG original when you need a scalable file, rather than its PNG preview.
+GIF settings control frame size, count and duration. Larger frames allow fewer frames per animation. For SVG, choose Auto or a supported aspect ratio. When available, download the SVG original for scalable artwork. The PNG preview is a flat image.
+
+To edit individual objects, choose [Nano Banana 3 → Editable layers](/en/features/models#nano-banana-3) in a desktop browser. Your result opens on the canvas.
 
 ### Make a GIF
 
@@ -160,4 +163,4 @@ Open **History** to check progress or download the completed result. Select **Us
 
 ## Credits and Billing
 
-Daily free credits reset at 00:00 UTC and apply to models marked **Basic**. Premium models require credits from your account balance. API-token calls use purchased credits only. Check the total on **Generate** before submitting.
+Daily free credits reset at 00:00 UTC and apply to models marked **Basic**. Premium models require credits from your account balance. MCP and API calls use purchased credits only. Check the total on **Generate** before submitting.
