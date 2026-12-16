@@ -131,6 +131,8 @@ Submits a generation request. The output is generated asynchronously — use the
 <ParamField body="niji7Options" type="object">
   Advanced Midjourney options use the existing `niji7Options` field. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
 
+  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. Use public HTTPS links for reference images. The server handles long prompts and preserves style and profile codes.
+
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
   | version | string | Catalog `defaultVersion`, or 8.2 with an explicit legacy `quality` | For example `"7"` or `"niji 8"` | Read versions and resolutions in `capabilities.midjourney` from [List Models](/en/api-reference/endpoint/models) |
@@ -462,7 +464,7 @@ For GIF, `imageUrl` / `imageUrls` point to the animated result. For SVG, those f
   - **`aspectRatio`** is the final ratio applied to this generation (if you passed `auto`, this is the value that was actually used).
   - **`mediaType`** is `image` or `video`. For video generations `imageUrl/imageUrls` are `null`, and vice versa.
   - For HappyWan with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
-  - Midjourney returns 4 candidate images per generation. `imageUrls` contains all candidates; `imageUrl` always points to the first one.
+  - Midjourney usually returns four candidates. `imageUrls` contains the one to four usable images, and `imageUrl` points to the first. Each group costs one generation, even when only some candidates are usable. If none can be delivered, the credits are refunded.
 </Note>
 
 ### Response (Failed)

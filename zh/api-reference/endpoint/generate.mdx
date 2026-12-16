@@ -128,6 +128,8 @@ POST /api/generate/v2
 <ParamField body="niji7Options" type="object">
   Midjourney 高级参数，沿用 `niji7Options` 字段名。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
 
+  当模型列表提供 `"9"` 时，将 `niji7Options.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。参考图请使用公开可访问的 HTTPS 链接。服务端自动处理长提示词并保留风格码和个性化档案码。
+
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
   | --- | --- | --- | --- | --- |
   | version | string | 目录中的 `defaultVersion`；显式传旧 `quality` 时为 8.2 | 如 `"7"` 或 `"niji 8"` | 可选版本和分辨率见[模型列表](/zh/api-reference/endpoint/models)的 `capabilities.midjourney` |
@@ -457,7 +459,7 @@ GIF 的 `imageUrl` / `imageUrls` 指向动画结果。SVG 的这两个字段为 
   - **`aspectRatio`** 是该次生成最终采用的比例（如果你传了 `auto`，这里是实际落地的值）。
   - **`mediaType`** 取值 `image` 或 `video`。视频生成时 `imageUrl/imageUrls` 为 `null`，反之亦然。
   - HappyWan 设置 `wanOptions.returnLastFrame: true` 后，使用任务所有者的 Bearer Token 查询状态。尾帧可用时，**`lastFrameUrl`** 会提供 JPEG 地址。视频仍通过 `videoUrl` 返回。
-  - Midjourney 每次返回 4 张候选图片，`imageUrls` 包含全部候选，`imageUrl` 始终指向第一张。
+  - Midjourney 通常生成 4 张候选图。`imageUrls` 包含实际可交付的 1 至 4 张图片，`imageUrl` 指向第一张。每组按一次生成计费，部分图片可用时仍收取一次费用。整组都无法交付时退还点数。
 </Note>
 
 ### 响应（失败）
