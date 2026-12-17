@@ -21,7 +21,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 ### Body Parameters
 
 <ParamField body="prompt" type="string">
-  Long prompts for GPT Image 2 and 2.5 are automatically shortened to fit model limits. Keep essential instructions and preservation constraints explicit.
+  Long prompts for GPT Image 2 and 2.5 may be shortened. Put key instructions and details to preserve first.
 
   Describe the image or video. With an API key, pass reference images using `referenceImages` or `contentReferenceImages` as supported by the model.
 
@@ -60,7 +60,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   HeyGen uses `auto` or a supported explicit ratio for text/content/video references. Only its first-frame mode uses `adaptive`; at 1080p/2K content mode supports 16:9 or 9:16.
 
-  Veo 3.1 accepts `16:9`, `9:16`, or `auto`. In Auto, MeiGen uses the prompt or first frame to infer a supported output ratio.
+  Veo 3.1 accepts `16:9`, `9:16` or `auto`.
 
   The final ratio used is returned both in this endpoint's response and in the status endpoint's `aspectRatio` field.
 </ParamField>
@@ -110,6 +110,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="referenceImages" type="string[]">
   Array of reference images. Each entry must be either a publicly accessible HTTP(S) URL, or inline base64 data in the form `data:image/png;base64,...`. Local file paths (e.g. `C:/Users/...`) and `file://` URIs are rejected with `400` / `invalid_reference_url`.
 
+  **Nano Banana 3** accepts still JPEG, PNG and WebP images. Use a direct public HTTPS URL without redirects or send inline base64 data.
+
   **MAGI-2** requires direct public HTTPS URLs for both frames and content images. Inline base64 and HTTP URLs are unsupported.
 
   Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
@@ -135,7 +137,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
-  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget, and MeiGen can group ordinary images to make room for a character reference.
+  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
 
   HappyWan accepts up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
 </ParamField>
@@ -152,7 +154,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="niji7Options" type="object">
   Advanced Midjourney options use the existing `niji7Options` field. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
 
-  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. Use public HTTPS links for reference images. The server handles long prompts and preserves style and profile codes.
+  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. Use public HTTPS links for reference images.
 
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
@@ -192,7 +194,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | Grok Video 1.5 | 4–15 | 4 |
   | Agnes Video 2.5 Flash (temporarily unavailable) | 5 only (fixed) | 5 |
 
-  The amount actually deducted is always returned as `creditsUsed` — treat that field as authoritative rather than computing the cost yourself.
+  Read `creditsUsed` for the amount and `creditsStatus` for the charge or refund status.
 </ParamField>
 
 <ParamField body="tier" type="string">
@@ -281,7 +283,7 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
 </ParamField>
 
 <ParamField body="referenceVideoDuration" type="number">
-  Deprecated. Omit this field. The service reads clip duration from the media and applies the selected model’s billing rules. Reference audio adds no billable time.
+  Deprecated. Omit this field. Video charges depend on the model and actual clip lengths. Reference audio adds no billable seconds.
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
@@ -421,7 +423,7 @@ Replace example URLs with your own matching source and overlay. For REST recover
 GET /api/generate/v2/status/:generationId
 ```
 
-Poll this endpoint until your image or video is ready.
+Use the `generationId` returned by the submission. Stop polling on `completed` or `failed`.
 
 ### Response (Processing)
 
@@ -441,9 +443,9 @@ Poll this endpoint until your image or video is ready.
 ```
 
 <Note>
-  - **`expectedWaitSeconds`** — estimated total wait for this model and resolution, from submission.
-  - **`pollHintSeconds`** — how much longer to keep polling; counts down toward `0`, at which point you can stop. Use it to drive your polling loop instead of a fixed timeout — reference-video continuation and higher tiers can take longer than a plain text-to-video request.
-  - Both fields are only present while `status` is `"processing"`.
+  - `expectedWaitSeconds` estimates the **total wait from submission**. It can be `null` when an estimate is unavailable.
+  - `pollHintSeconds` is the remaining polling window in seconds. If it reaches `0` while `status` is `processing`, pause automatic checks. Keep the original `generationId` and check again later.
+  - Both fields can be `null` after the job ends. Use `status` to determine the outcome.
 </Note>
 
 ### Response (Image Completed)
@@ -466,7 +468,7 @@ For a completed image, check `deliveredImageFormat` when present. It describes t
 If `imageDelivery` is present, compare `requested` with `delivered`. When `fallback` is `true`, report the actual dimensions. A new paid attempt requires approval.
 
 - Use `imageUrl` or `imageUrls` for the image or animation. For SVG, these fields contain the PNG preview. Check the authenticated result for **`vectorOutput.url`** to download the SVG original. `vectorOutput` includes `width` and `height`.
-- If the model supplies only a usable bitmap, the quoted charge applies. If MeiGen receives an SVG but cannot save the original, it keeps any available preview and refunds the full charge. Check `creditsStatus` even for a completed result. Only `refunded` confirms the refund.
+- A usable bitmap generated on its own is billed at the quoted price. If a generated SVG cannot be delivered, you keep any available preview and receive a full refund. Check `creditsStatus` even for completed jobs.
 
 ### Response (Video Completed)
 
@@ -501,12 +503,54 @@ If `imageDelivery` is present, compare `requested` with `delivered`. When `fallb
   "imageUrls": null,
   "videoUrl": null,
   "mediaType": "image",
-  "error": "Content policy violation",
+  "failureCode": "reference_policy",
+  "failureDetail": "midjourney_reference_blocked",
+  "error": "Midjourney rejected a reference image. Replace the image and try again.",
   "aspectRatio": "16:9"
 }
 ```
 
-When a generation fails, credits are automatically refunded. Poll `creditsStatus` to confirm the outcome: `pending` (deducted, not yet settled), `confirmed` (charged), `refunded` (returned to your balance).
+Here the reference image failed moderation. If `failureDetail` is missing or unfamiliar, use `failureCode` and `error`.
+
+Check `creditsStatus`. `pending` means credits are reserved, `confirmed` means charged and `refunded` means returned. A new generation may incur another charge. Confirm approval and use a fresh `idempotencyKey`.
+
+<Accordion title="Midjourney failure details">
+  `midjourney_prompt_blocked`<br />
+  Revise the prompt.
+
+  `midjourney_reference_blocked`<br />
+  Replace the rejected reference image.
+
+  `midjourney_result_blocked`<br />
+  The generated image failed moderation. Revise the prompt.
+
+  `midjourney_request_blocked`<br />
+  Review the prompt and references. The exact cause is unknown.
+
+  `midjourney_input_rejected`<br />
+  Check the prompt, references and model settings.
+
+  `midjourney_sref_invalid`<br />
+  Change or remove the style reference (`sref`).
+
+  `midjourney_profile_not_found`<br />
+  Change or remove `profile`. If you did not set one, contact support.
+
+  `midjourney_processing_timeout`<br />
+  The job timed out. Check the refund before trying again.
+
+  `midjourney_processing_failed`<br />
+  Processing failed. Try again later.
+
+  `midjourney_unavailable`<br />
+  The model is temporarily unavailable. Try again later.
+
+  `midjourney_transfer_failed`<br />
+  The image could not be delivered. Check the refund before trying again.
+
+  `midjourney_cancelled`<br />
+  The job was cancelled. Stop automatic retries.
+</Accordion>
 
 ## Upload Reference Videos and Audio
 
@@ -529,11 +573,11 @@ Uploading is free but requires a positive purchased-credit balance. If you recei
 </ParamField>
 
 <ParamField body="size" type="number" required>
-  The file's exact byte length. It is checked against the selected model's cap before a URL is issued: reference video is ≤200MB on Seedance 2.5 and ≤50MB on Seedance 2.0; reference audio is ≤15MB on both.
+  Exact file size in bytes. See `maxUploadBytes` for the media type in [List Models](/en/api-reference/endpoint/models).
 </ParamField>
 
 <ParamField body="modelId" type="string">
-  The model you intend to generate with. It selects which size cap applies. If omitted, a legacy fallback of 15MB is used for audio.
+  The model for this generation. If omitted, the limits are 50 MiB for video and 15 MiB for audio.
 </ParamField>
 
 <ParamField body="kind" type="string" default="video">
@@ -585,18 +629,23 @@ For N scripts → frames → videos, persistent IDs, in-flight budget reservatio
 
 ## Examples
 
+[Set your API key and request ID](/en/api-reference/introduction#request-format). Use a new `REQUEST_ID` for each new generation. If a response is lost, [check the original request](/en/api-reference/endpoint/requests) first.
+
 ### Basic generation
 
 Omit `modelId` to use the current image default. Read `is_default` from [List Models](/en/api-reference/endpoint/models); the default can change:
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A minimalist logo of a mountain, vector style, blue gradient",
-    "aspectRatio": "1:1"
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A minimalist logo of a mountain, vector style, blue gradient",
+  "aspectRatio": "1:1"
+}
+JSON
 ```
 
 ### GPT Image 2.5 with explicit settings
@@ -605,69 +654,79 @@ Use this example when `gpt-image-2.5` appears in the active [model list](/en/api
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A studio product photo of a ceramic coffee mug, soft window light",
-    "modelId": "gpt-image-2.5",
-    "aspectRatio": "4:5",
-    "resolution": "2K",
-    "quality": "low",
-    "modelVariant": "sunburst"
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A studio product photo of a ceramic coffee mug, soft window light",
+  "modelId": "gpt-image-2.5",
+  "aspectRatio": "4:5",
+  "resolution": "2K",
+  "quality": "low",
+  "modelVariant": "sunburst"
+}
+JSON
 ```
 
-This 2K Standard request costs **6 credits**. For 4K Max with speed priority, set `resolution: "4K"`, `quality: "max"`, and `modelVariant: "flare"` (**88 credits**). Add `referenceImages` to edit or use visual references without an extra reference-image charge. The authoritative charge is `creditsUsed`.
-
-Reuse the same `idempotencyKey` only when retrying the same request. A changed quality or variant is a new request and needs a new key.
+This 2K Standard request costs **6 credits**. For 4K Max with speed priority, set `resolution: "4K"`, `quality: "max"`, and `modelVariant: "flare"` (**88 credits**). Add `referenceImages` to edit or use visual references without an extra reference-image charge.
 
 ### With reference image
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Similar style landscape but with autumn colors",
-    "modelId": "seedream-4.5",
-    "aspectRatio": "16:9",
-    "referenceImages": ["https://example.com/reference.jpg"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Similar style landscape but with autumn colors",
+  "modelId": "seedream-4.5",
+  "aspectRatio": "16:9",
+  "referenceImages": ["https://example.com/reference.jpg"]
+}
+JSON
 ```
 
 ### Midjourney with style reference
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "a warrior princess in an enchanted forest",
-    "modelId": "midjourney-v8.1",
-    "aspectRatio": "3:4",
-    "referenceImages": ["https://example.com/style-ref.jpg"],
-    "referenceType": "style",
-    "niji7Options": {
-      "version": "niji 8",
-      "stylize": 300,
-      "sw": 500
-    }
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "a warrior princess in an enchanted forest",
+  "modelId": "midjourney-v8.1",
+  "aspectRatio": "3:4",
+  "referenceImages": ["https://example.com/style-ref.jpg"],
+  "referenceType": "style",
+  "niji7Options": {
+    "version": "niji 8",
+    "stylize": 300,
+    "sw": 500
+  }
+}
+JSON
 ```
 
 ### Seedance 2.5 video (text-to-video)
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A majestic eagle soaring over a misty mountain valley at sunrise, cinematic camera movement",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "16:9",
-    "resolution": "720p",
-    "duration": 5
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A majestic eagle soaring over a misty mountain valley at sunrise, cinematic camera movement",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "16:9",
+  "resolution": "720p",
+  "duration": 5
+}
+JSON
 ```
 
 Pricing: Seedance 2.5 has no tier. 720p costs 39 credits/sec × 5 sec = **195 credits**.
@@ -676,41 +735,47 @@ Pricing: Seedance 2.5 has no tier. 720p costs 39 credits/sec × 5 sec = **195 cr
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Continue the scene as the eagle dives toward a river below",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "adaptive",
-    "resolution": "480p",
-    "duration": 5,
-    "referenceVideos": ["https://images.meigen.ai/.../eagle-clip.mp4"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Continue the scene as the eagle dives toward a river below",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "adaptive",
+  "resolution": "480p",
+  "duration": 5,
+  "referenceVideos": ["https://images.meigen.ai/.../eagle-clip.mp4"]
+}
+JSON
 ```
 
-Pricing: 480p with-reference-video rate is 11 credits/sec. Assuming the uploaded reference is 2 seconds long (detected automatically), billable seconds = max(2 + 5, 9) = 9 sec, total **99 credits**. Output length remains `duration` = 5 seconds.
+Pricing: 480p with-reference-video rate is 11 credits/sec. Assuming the uploaded reference is 2 seconds long, billable seconds = max(2 + 5, 9) = 9 sec, total **99 credits**. Output length remains `duration` = 5 seconds.
 
 ### Seedance 2.5 with two reference videos and one reference audio
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Continue the dive from [video1], then cut to the river camera move of [video2], scored to the rhythm of [audio1]",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "adaptive",
-    "resolution": "480p",
-    "duration": 5,
-    "referenceVideos": [
-      "https://images.meigen.ai/.../eagle-dive.mp4",
-      "https://images.meigen.ai/.../river-pan.mp4"
-    ],
-    "referenceAudios": ["https://images.meigen.ai/.../theme.mp3"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Continue the dive from [video1], then cut to the river camera move of [video2], scored to the rhythm of [audio1]",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "adaptive",
+  "resolution": "480p",
+  "duration": 5,
+  "referenceVideos": [
+    "https://images.meigen.ai/.../eagle-dive.mp4",
+    "https://images.meigen.ai/.../river-pan.mp4"
+  ],
+  "referenceAudios": ["https://images.meigen.ai/.../theme.mp3"]
+}
+JSON
 ```
 
-Pricing: the two clips are probed at 3s and 4s, so the reference sum is **7 seconds**. Billable seconds = max(7 + 5, 9) = 12 sec at the 480p with-video rate of 11 credits/sec, total **132 credits**. The reference audio adds **0** — it is never billed, and its length does not enter the sum.
+Pricing: the two clips last 3s and 4s, so the reference sum is **7 seconds**. Billable seconds = max(7 + 5, 9) = 12 sec at the 480p with-video rate of 11 credits/sec, total **132 credits**. The reference audio adds **0** — it is never billed, and its length does not enter the sum.
 
 ## Render a completed draft
 

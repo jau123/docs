@@ -44,7 +44,7 @@ This public endpoint lists active generation models by default. Read `is_default
 </ResponseField>
 
 <ResponseField name="credits_per_generation" type="number">
-  A nominal fallback value. **Do not use it as the price for every configuration.** For GPT Image still images, read `extra_config.pricing[resolution][quality]`. For videos, read `capabilities.video.billing.mode` and use the matching per-second, per-call, or reference-video pricing rules below. The authoritative charge is `creditsUsed` in the generate response.
+  Base estimate. For GPT Image stills, use `extra_config.pricing[resolution][quality]`. For video, follow `capabilities.video.billing.mode`. Read `creditsUsed` for the amount and `creditsStatus` for the charge or refund status.
 </ResponseField>
 
 For GPT Image 2.6 GIF and SVG, use the selected model’s `extra_config.pricing[extra_config.defaultResolution][quality]`. The current keys are `512` for GIF and `1K` for SVG. For GIF, choose frame dimensions from `capabilities.imageOutput.gif.frameLimits`. Complexity does not affect the price.
@@ -74,7 +74,9 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
 
   If `capabilities.video.durationsByResolution[resolution]` is present, use that list of allowed durations for the chosen resolution. Use `capabilities.video.outputDuration` when the response has no resolution-specific list.
 
-  `capabilities.video.referenceVideo` carries `enabled`, `minSeconds` and `maxSeconds` (per clip), plus `maxCount` and `maxTotalSeconds` for the whole array — Seedance 2.5 allows 10 clips totalling 30s, Seedance 2.0 allows 3 clips totalling 15s. `capabilities.video.referenceAudio` has the same shape plus `formats` (`["wav", "mp3"]`) and `requiresVisualReference`: when it is `true` (Seedance 2.0) the request must also carry at least one reference image or reference video, so audio-only generation is rejected. Current responses always include both objects. A response body cached before 2026-09 may still lack them, so treat a missing `referenceVideo` or `referenceAudio` as `{ "enabled": false }` rather than as "unlimited". The additive `referenceAudio.canCombineWithVideo` field defaults to `true` when absent. When `false` (HeyGen), separate reference audio and reference video cannot coexist; audio embedded in video is allowed. Audio seconds are never added to billing. HeyGen retains the content-reference tier for existing clients, but its text and content-reference rates are equal for each resolution.
+  Under `capabilities.video`, use `referenceVideo` or `referenceAudio` only if its `enabled` flag is `true`. Check `minSeconds` and `maxSeconds` per clip, `maxCount` and `maxTotalSeconds` per request, and `maxUploadBytes` per file.
+
+  For audio, check `formats`. If `requiresVisualReference` is `true`, include an image or video. `canCombineWithVideo` defaults to `true`. When `false`, omit separate audio if you supply a video. Embedded audio is allowed. Audio adds no billable seconds.
 
   HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
 </ResponseField>
@@ -208,5 +210,5 @@ curl https://www.meigen.ai/api/models
 ```
 
 <Note>
-  Examples show selected fields only. Read the live catalog for current availability, defaults and prices. The CDN caches successful responses for five minutes and can serve the previous version for another 30 seconds while refreshing.
+  Examples show selected fields. Check the catalog for availability, defaults and prices. Updates may take about 5 minutes to appear.
 </Note>

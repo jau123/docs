@@ -13,7 +13,7 @@ Connect a host that supports **Streamable HTTP** to:
 https://www.meigen.ai/api/mcp
 ```
 
-Native HTTP connects directly. For a host that launches MCP over stdio, use the [npm 4.0.0 bridge](/en/mcp/setup#remote-tools-in-a-stdio-host). If new tools are missing, refresh the tool list or reconnect. After a disconnect, check a paid job with its original request ID.
+Native HTTP connects directly. For a host that launches MCP over stdio, use the [npm 4.0.1 bridge](/en/mcp/setup#remote-tools-in-a-stdio-host). If new tools are missing, refresh the tool list or reconnect. After a disconnect, check a paid job with its original request ID.
 
 ## Account login
 
@@ -154,7 +154,7 @@ When `list_models` includes `gpt-image-2.5`, `generate_image` accepts all five q
 }
 ```
 
-Check the current model price before submitting this 2K Standard request. Add public reference-image URLs with `referenceImages` for editing or visual guidance. The UUID shown is illustrative: allocate and persist your own `requestId` once per logical attempt, then reuse it only with the exact inputs for recovery. `wait: false` returns after submission. Use `check_generation` with requestId or generationId after an interruption. Legacy `attemptId` remains accepted; new integrations should use requestId. See [model pricing](/en/features/models) for the full matrix.
+Check [pricing](/en/features/models) for this 2K Standard example. For edits, add public image URLs in `referenceImages`. OAuth requires a UUID `requestId`. Replace the sample UUID with your own and save it. Only legacy API key connections accept `attemptId` as a substitute. After a disconnect, call `check_generation` with the original `requestId` or `generationId`.
 
 
 ## Reference video and audio
@@ -225,8 +225,10 @@ Use a fresh UUID only for a new generation. This is a paid two-second GIF; omit 
 
 For SVG, select `gpt-image-2.6-svg`, set `outputFormat: "svg"`, omit `gifOptions` and choose a supported `aspectRatio` or `auto`.
 
-For a completed SVG request, download the original from **`vectorOutput.url`** when present. `imageUrl` and `urls` provide the preview or the actual bitmap. A GIF request can also yield a still image. Report the delivered format and check `creditsStatus` before reporting a refund. See [delivery and billing](/en/features/models#gpt-image-26).
+For a completed SVG request, download the original from **`vectorOutput.url`** when present. `imageUrl` and `urls` provide the preview or the actual bitmap. A GIF request can also yield a still image. Report the delivered format and check `creditsStatus` before reporting a refund. See [delivery and billing](/en/features/models#gpt-image-2-6).
 
 For transparent stills, select `gpt-image-2.6`, `outputFormat: "png"` or `"webp"`, and `imageBackground: "transparent"`. `imageComplexity` is available when advertised and currently adds no credits. Annotated still edits use either `imageMask` or `imageMarkup`, with the exact original as `referenceImages[0]`; use public HTTPS source/annotation URLs, not local annotated source files or saved characters. See [limits and examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
 
-Let an active result card update. Use `check_generation` with the original `requestId` or `generationId` to recover a task or get the result for a later step. Follow `pollAfterSeconds` while processing. On `request_not_found`, stop polling and verify the account and original ID. Do not start a new paid task to recover an existing one.
+Let an active result card update. To recover a job after a disconnect or fetch a result for a later step, call `check_generation` with the original `requestId` or `generationId`. While processing, wait `pollAfterSeconds` between checks. For `request_not_found`, stop polling and verify the account and ID.
+
+For `review_failure`, show `error.message` and check the refund status before [handling the failed step](/en/mcp/composable-workflows#resume-without-creating-duplicate-jobs).

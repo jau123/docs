@@ -1,19 +1,19 @@
 ---
 title: "Recover a Generation Request"
-description: "Look up an ordinary image/video attempt by its persisted UUID without creating another job."
+description: "Find an image or video job using its original request ID without starting a second job."
 ---
 
 ```text
 GET /api/generate/v2/requests/{requestId}
 ```
 
-`requestId` is the UUID sent as `idempotencyKey` in [POST /api/generate/v2](/en/api-reference/endpoint/generate). It is different from the returned `generationId`. This authenticated read-only endpoint never dispatches generation. Any active API key belonging to the same owning account can recover an API-token attempt, including after a host restart or key replacement. It cannot adopt a Web-session free-credit task into API-token billing.
+Lost the submission response? Look up the original `requestId` without starting another job. Use the UUID sent as `idempotencyKey` [when submitting](/en/api-reference/endpoint/generate), distinct from the returned `generationId`.
 
-Keep the UUID and exact input in durable workflow state before submitting. If the submission response is lost, look up that UUID; do not allocate a fresh one. MCP wraps this endpoint with `check_generation(requestId=...)` and adds its common structured envelope. The native HTTP body below is a receipt, not the MCP envelope.
+Use any active API key on the same account for API jobs. Web jobs using daily credits are excluded. In MCP, call `check_generation` with the original `requestId`.
 
 ## Request
 
-Set `REQUEST_ID` from the saved workflow step and keep the token in private environment/credential settings:
+Set `REQUEST_ID` to the UUID saved before submission. Keep your API key private.
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -23,29 +23,33 @@ curl --fail-with-body --silent --show-error \
 
 ## Receipt and recovery states
 
-HTTP 200 can include `success`, `requestId`, `generationId`, `deduped`, `status` (`processing`, `completed`, `failed`), `modelId`, `creditsUsed`, `creditsStatus`, `aspectRatio`, `mediaType`, `imageUrl`, `imageUrls`, `imageDelivery`, `deliveredImageFormat`, `vectorOutput`, `videoUrl`, `error` and `failureCode`. Availability depends on the job state. Only completed media URLs are usable artifacts. For SVG originals, use `vectorOutput.url` when present. Check `creditsStatus` to confirm any refund.
+HTTP 200 and `success: true` confirm the lookup succeeded. Check `status` for the job outcome and `creditsStatus` for the charge or refund.
 
-If `imageDelivery` is present, compare `requested` with `delivered`. When `fallback` is `true`, report the actual dimensions. A new paid attempt requires approval.
+On completion, read `imageUrl`, `imageUrls` or `videoUrl`. Check `deliveredImageFormat` when present. Download SVG originals from `vectorOutput.url`. If `imageDelivery.fallback` is `true`, report the dimensions in `imageDelivery.delivered`.
 
-Failed receipts and `/api/generate/v2/status/{id}` may also include optional `failureDetail`: `video_edit_duration` means the source and requested edit duration must match; `reference_video_frame_rate` means re-export the reference at 24–60 FPS. Both use `failureCode: "invalid_request"`. Unknown future detail values should be ignored. This is guidance, not permission to replace or retry a paid job; confirm `creditsStatus` separately.
+If the job failed, use `failureCode` and the optional `failureDetail` to [find the next step](/en/api-reference/endpoint/generate#response-failed).
 
-| HTTP / code | Meaning and next step |
+For video requests with `invalid_request`, `video_edit_duration` means the edit must match the source duration. For `reference_video_frame_rate`, re-export the reference at 24–60 FPS.
+
+| HTTP / status or code | Meaning and next step |
 | --- | --- |
-| 200 / processing | Existing job is running. Preserve its handle and continue status observation. |
-| 503 / `in_progress` | Submission reservation still exists. Follow `retryAfterSeconds`. A value of 0 permits retrying the original ID and identical inputs; this GET has not submitted anything. |
-| 404 / `request_not_found` | Verify the account and saved ID. An interrupted first submission can be retried with that same ID and exact inputs. |
-| 503 / `request_interrupted` | Read/recovery state is temporarily uncertain. Query again after waiting; never create a replacement ID. |
-| 402 / insufficient credits | No generation was charged. Top up the owning account, then resubmit the same ID and identical inputs within the approved scope. Polling alone will not restart it. |
-| 400 / invalid input | Correct inputs intentionally. Changed parameters require a new authorized attempt and ID. |
-| 409 / `idempotency_conflict` or `request_id_collision` | Do not bypass the conflict with a new ID automatically. Inspect the original attempt and intended inputs/billing context. |
+| 200 / completed | Read the result and stop polling. |
+| 200 / processing | Save the `generationId` and check progress later. |
+| 200 / failed | Stop polling. Only `creditsStatus: "refunded"` confirms a refund. |
+| 503 / `in_progress` | Wait `retryAfterSeconds`. At 0, you can resubmit with the same ID and inputs. |
+| 404 / `request_not_found` | Verify the account and request ID. If submission was interrupted, retry with the same ID and inputs. |
+| 503 / `request_interrupted` | The status is uncertain. Check again later with the original ID. |
+| 402 / insufficient credits | No charge. Top up, then resubmit with the same ID and inputs within the approved budget. |
+| 400 / invalid input | Correct the inputs. Confirm approval and submit with a new ID. |
+| 409 / `idempotency_conflict` or `request_id_collision` | Check the original inputs and billing account. Avoid automatic retries with a new ID. |
 | 410 / `generation_unavailable` | The original generation is unavailable or deleted. This ID cannot be reused to create another job. |
 
-Other saved pre-charge rejections can retain their original HTTP status. Follow the specific error rather than polling a rejected request indefinitely. Real `Retry-After`/retry timing remains authoritative.
+Follow `Retry-After` when present. For rejected requests, stop polling and follow the error message.
 
-This behavior is for ordinary image/video generation. The five [Skills APIs](/en/api-reference/skills/overview) retain their own original-key receipts and `check_skill` recovery rules, including their different handling of a rejected payment attempt.
+See the [Skills API](/en/api-reference/skills/overview) for Skill-specific recovery and payment rules.
 
 ## Input consistency and legacy requests
 
 Reuse the same inputs when retrying a request. A changed model, prompt, image URL, duration or quality is not a retry of the same inputs. Persist resolved reference URLs so an unchanged source is not re-uploaded under a different URL during recovery.
 
-Use a persistent UUID for each new logical attempt. See [N scripts → frames → videos](/en/mcp/composable-workflows) for budget and scheduling boundaries.
+A new generation may incur a new charge. Confirm approval and use a fresh UUID. For batches, see [composable workflows](/en/mcp/composable-workflows).

@@ -13,7 +13,7 @@ description: "通过远程 OAuth 与 Streamable HTTP 连接 MeiGen。"
 https://www.meigen.ai/api/mcp
 ```
 
-支持 HTTP 的客户端可直接连接。只支持 stdio 命令的客户端请使用 [npm 4.0.0 桥接](/zh/mcp/setup#只支持-stdio-的客户端)。如果找不到新工具，请刷新工具清单或重新连接。断线后，可用原请求 ID 查询已提交的付费任务。
+支持 HTTP 的客户端可直接连接。只支持 stdio 命令的客户端请使用 [npm 4.0.1 桥接](/zh/mcp/setup#只支持-stdio-的客户端)。如果找不到新工具，请刷新工具清单或重新连接。断线后，可用原请求 ID 查询已提交的付费任务。
 
 ## 账号登录
 
@@ -154,7 +154,7 @@ openclaw mcp login meigen
 }
 ```
 
-示例使用 2K Standard，提交前请查询当前模型价格。通过 `referenceImages` 添加公开参考图 URL，即可编辑或提供视觉参考。示例 UUID 仅用于说明：每次逻辑尝试应分配并持久化自己的 `requestId`，恢复时沿用该 ID 和相同输入。`wait: false` 提交后即返回；中断后用 requestId 或 generationId 调用 `check_generation`。旧版 `attemptId` 仍兼容，新集成应使用 requestId。完整矩阵见[模型价格](/zh/features/models)。
+提交这个 2K Standard 示例前，请先[核对价格](/zh/features/models)。编辑图片时可用 `referenceImages` 添加公开参考图链接。OAuth 连接须将示例 `requestId` 换成自己的 UUID 并保存。仅旧版 API 密钥连接兼容 `attemptId`。中断后，用原 `requestId` 或 `generationId` 调用 `check_generation`。
 
 
 ## 参考视频与音频
@@ -225,8 +225,10 @@ MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分�
 
 生成 SVG 时使用 `gpt-image-2.6-svg`，设置 `outputFormat: "svg"`，省略 `gifOptions`，选择支持的 `aspectRatio` 或 `auto`。
 
-SVG 任务完成后，如有 **`vectorOutput.url`**，请用它下载原件。`imageUrl` 和 `urls` 指向预览图或实际交付的位图。请求 GIF 也可能收到静态图。请按实际格式展示结果，并核实 `creditsStatus` 后再告知用户是否退款。详见[交付与计费](/zh/features/models#gpt-image-26)。
+SVG 任务完成后，如有 **`vectorOutput.url`**，请用它下载原件。`imageUrl` 和 `urls` 指向预览图或实际交付的位图。请求 GIF 也可能收到静态图。请按实际格式展示结果，并核实 `creditsStatus` 后再告知用户是否退款。详见[交付与计费](/zh/features/models#gpt-image-2-6)。
 
 透明静态图片选择 `gpt-image-2.6`、`outputFormat: "png"` 或 `"webp"`、`imageBackground: "transparent"`。模型声明支持时可用 `imageComplexity`，目前不额外加价。标注静态图片编辑只使用 `imageMask` 或 `imageMarkup` 中的一种，`referenceImages[0]` 为完整原图；原图和标注均用公开 HTTPS URL，不用本地标注原图文件或已保存角色。参见[限制与示例](/zh/api-reference/endpoint/generate#图片格式与标注编辑)。
 
-结果卡会自动更新时，无需重复查询。断线恢复或后续步骤需要结果时，用原 `requestId` 或 `generationId` 调用 `check_generation`。处理中按 `pollAfterSeconds` 指示等待。如遇 `request_not_found`，请停止轮询并核对账户和原始 ID。恢复任务时不要自动发起新的付费生成。
+结果卡自动更新时无需重复查询。断线恢复或后续步骤需要结果时，用原 `requestId` 或 `generationId` 调用 `check_generation`。处理中按 `pollAfterSeconds` 指示等待。遇到 `request_not_found` 时，停止轮询并核对账号和原始 ID。
+
+收到 `review_failure` 时，展示 `error.message`，核对退款状态后再[处理失败步骤](/zh/mcp/composable-workflows#恢复时避免重复生成)。

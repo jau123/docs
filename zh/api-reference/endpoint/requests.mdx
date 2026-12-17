@@ -1,19 +1,19 @@
 ---
 title: "恢复生成请求"
-description: "用持久化 UUID 查询普通图片／视频尝试，不创建重复任务。"
+description: "用原请求 ID 查找图片或视频任务，避免重复生成。"
 ---
 
 ```text
 GET /api/generate/v2/requests/{requestId}
 ```
 
-`requestId` 是 [POST /api/generate/v2](/zh/api-reference/endpoint/generate) 中传入的 UUID `idempotencyKey`，不同于返回的 `generationId`。此接口需要鉴权，只读且不会派发生成。所属账号的任一有效 API Key 都可恢复其 API Token 尝试，包括宿主重启或更换 Key 后；不能将 Web session 免费积分任务转入 API Token 账务。
+未收到提交响应时，用原 `requestId` 查询，不会创建新任务。它是[提交生成请求](/zh/api-reference/endpoint/generate)时传入的 `idempotencyKey`，与返回的 `generationId` 不同。
 
-提交前先将 UUID 与精确输入保存在持久化工作流状态中。提交响应丢失时查询原 UUID，不能新建。MCP 通过 `check_generation(requestId=...)` 包装此接口并添加统一结构化结果；下文原生 HTTP body 是回执，不是 MCP envelope。
+使用原账号的任一有效 API 密钥查询 API 任务。网页免费积分任务不适用。MCP 用户请用 `check_generation` 并传入原 `requestId`。
 
 ## 请求
 
-从保存的步骤读取 `REQUEST_ID`，Token 只放在私有环境或凭据设置中：
+`REQUEST_ID` 使用提交前保存的 UUID。请妥善保管 API 密钥。
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -23,29 +23,33 @@ curl --fail-with-body --silent --show-error \
 
 ## 回执与恢复状态
 
-HTTP 200 可包含 `success`、`requestId`、`generationId`、`deduped`、`status`（`processing`、`completed`、`failed`）、`modelId`、`creditsUsed`、`creditsStatus`、`aspectRatio`、`mediaType`、`imageUrl`、`imageUrls`、`imageDelivery`、`deliveredImageFormat`、`vectorOutput`、`videoUrl`、`error` 和 `failureCode`，实际字段取决于任务状态。只有任务完成后的媒体 URL 可用于交付。返回 `vectorOutput.url` 时，可通过它下载 SVG 原件。请通过 `creditsStatus` 确认是否已退款。
+HTTP 200 和 `success: true` 表示查询成功。请查看 `status` 确认生成结果，查看 `creditsStatus` 确认积分状态。
 
-如有 `imageDelivery`，请对照 `requested` 与 `delivered`。若 `fallback` 为 `true`，请说明实际交付尺寸。再次付费生成需另行征得用户同意。
+任务完成后，从 `imageUrl`、`imageUrls` 或 `videoUrl` 获取结果。有 `deliveredImageFormat` 时请核对实际格式。SVG 原件见 `vectorOutput.url`。若 `imageDelivery.fallback` 为 `true`，请展示 `imageDelivery.delivered` 中的实际尺寸。
 
-失败回执以及 `/api/generate/v2/status/{id}` 可额外返回可选字段 `failureDetail`：`video_edit_duration` 表示原视频与所选编辑时长必须一致；`reference_video_frame_rate` 表示需将参考视频重新导出为 24–60 FPS。这两项对应 `failureCode: "invalid_request"`。请忽略未知的未来子类值；这些提示不代表可以自动重做或重试付费任务，退款仍须单独核实 `creditsStatus`。
+任务失败时，按 `failureCode` 和可选的 `failureDetail` [查看处理建议](/zh/api-reference/endpoint/generate#响应（失败）)。
 
-| HTTP／code | 含义与下一步 |
+视频任务返回 `invalid_request` 时，`video_edit_duration` 表示编辑时长须与原片一致，`reference_video_frame_rate` 表示需将参考视频重新导出为 24–60 FPS。
+
+| HTTP／状态或错误码 | 含义与下一步 |
 | --- | --- |
-| 200／processing | 原任务正在运行。保存句柄，继续查询状态。 |
-| 503／`in_progress` | 存在提交占位。遵循 `retryAfterSeconds`；为 0 时可以用原 ID 和相同参数重交，此 GET 本身没有提交任何生成。 |
-| 404／`request_not_found` | 核实账号和保存的 ID。首次提交中断可沿用该 ID 和精确参数重交。 |
-| 503／`request_interrupted` | 查询／恢复状态暂时不明确。等待后重查，不能创建替代 ID。 |
-| 402／积分不足 | 未产生生成扣费。给所属账号充值后，在已批准范围内用原 ID 和相同参数重新提交；只轮询不会重启任务。 |
-| 400／输入无效 | 有意修正输入；改变参数需要新的已授权尝试和 ID。 |
-| 409／`idempotency_conflict` 或 `request_id_collision` | 不能自动换 ID 绕过冲突。核对原尝试、预期参数和账务上下文。 |
+| 200／completed | 读取结果，停止轮询。 |
+| 200／processing | 保留 `generationId`，稍后查询进度。 |
+| 200／failed | 停止轮询。只有 `creditsStatus` 为 `refunded` 才表示积分已退回。 |
+| 503／`in_progress` | 按 `retryAfterSeconds` 等待。值为 0 时可用原 ID 和相同参数重提。 |
+| 404／`request_not_found` | 核对账号和请求 ID。若首次提交中断，可用原 ID 和相同参数重提。 |
+| 503／`request_interrupted` | 暂时无法确认状态，稍后用原 ID 再查。 |
+| 402／积分不足 | 未扣费。充值后可在授权范围内用原 ID 和相同参数重提。 |
+| 400／输入无效 | 修改参数后，请确认授权并用新 ID 提交。 |
+| 409／`idempotency_conflict` 或 `request_id_collision` | 核对原请求参数和付款账号，避免自动换 ID 重试。 |
 | 410／`generation_unavailable` | 原生成已删除或不可用；不能复用此 ID 创建其它任务。 |
 
-其它已保存的扣费前拒绝可能保留原 HTTP 状态。遵循具体错误，不要无限查询已拒绝请求。实际 `Retry-After`／重试时间是权威依据。
+如有 `Retry-After`，按提示等待。对已被拒绝的请求，请按错误提示处理并停止轮询。
 
-此行为用于普通图片／视频生成。五项 [Skills API](/zh/api-reference/skills/overview) 仍有各自的原 Key 回执和 `check_skill` 恢复规则，包括被拒绝付款尝试的不同处理方式。
+[Skills API](/zh/api-reference/skills/overview) 的任务恢复和付款规则另有说明。
 
 ## 参数一致性与旧任务
 
 重试时请保留原来的输入。模型、提示词、图片地址、时长和画质均须相同；保留上传时返回的地址。
 
-新的逻辑尝试应持久化独立 UUID。预算和调度边界参见 [N 个脚本 → 首帧 → 视频](/zh/mcp/composable-workflows)。
+重新生成可能再次扣费，请先确认授权，再使用新的 UUID。批量任务见[组合工作流](/zh/mcp/composable-workflows)。

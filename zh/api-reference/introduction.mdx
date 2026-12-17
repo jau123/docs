@@ -36,21 +36,32 @@ https://www.meigen.ai/api
 
 所有请求体必须以 JSON 格式发送，并设置 `Content-Type: application/json` 请求头。
 
+将 API 密钥设为 `MEIGEN_API_TOKEN`。为本次生成创建 UUID，设为 `REQUEST_ID`，并与请求参数一起保存，方便[找回任务](/zh/api-reference/endpoint/requests)。
+
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "a minimalist logo", "modelId": "gpt-image-2.5", "resolution": "2K", "quality": "low", "modelVariant": "sunburst"}'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "a minimalist logo",
+  "modelId": "gpt-image-2.5",
+  "resolution": "2K",
+  "quality": "low",
+  "modelVariant": "sunburst"
+}
+JSON
 ```
 
 ## 响应格式
 
-所有响应返回 JSON。成功响应包含 `success: true` 字段：
+提交成功，任务仍在处理中。
 
 ```json
 {
   "success": true,
-  "generationId": "abc-123",
+  "generationId": "c8686b15-78e6-4f57-94f1-dfe1c6eb1f03",
   "status": "processing"
 }
 ```
@@ -65,18 +76,17 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 
 ## 异步生成
 
-图片生成是**异步**的。流程如下：
+图片和视频均为**异步**生成。
 
-1. **提交**生成请求 → `POST /api/generate/v2`
-2. **轮询**状态端点 → `GET /api/generate/v2/status/:id`
-3. 当 `status === "completed"` 时，直接从状态响应读取 `imageUrl` / `imageUrls` / `videoUrl`。
+1. 向 `POST /api/generate/v2` 提交任务，保存返回的 `generationId`。
+2. 当 `status` 为 `processing` 时，建议每 3 秒查询一次 `GET /api/generate/v2/status/:generationId`。
+3. 收到 `completed` 后读取 `imageUrl`、`imageUrls` 或 `videoUrl`。收到 `failed` 后[查看失败原因和退款状态](/zh/api-reference/endpoint/generate#响应（失败）)。
 
 ### 轮询最佳实践
 
-- **推荐间隔**：每 3 秒检查一次状态
-- **停止条件**：当 `status` 为 `completed` 或 `failed` 时
-- 当 `status` 为 `processing` 时，响应会带上 `expectedWaitSeconds`（该模型 + 分辨率的预估剩余等待秒数）与 `pollHintSeconds`（建议继续轮询的剩余秒数，归零表示可以停止）。用这两个字段替代写死的超时时间——实际耗时会随模型、分辨率、时长变化。各模型典型耗时见[模型](/zh/features/models)页面。
-- 客户端过早停止轮询不影响结果：任务仍会跑完并照常计费，请务必轮询到 `status` 进入终态。
+- `expectedWaitSeconds` 是该模型和分辨率**从提交起算的预估总耗时**，单位为秒，可能为 `null`。
+- `pollHintSeconds` 表示建议继续轮询的剩余秒数。若该值为 `0` 且任务仍在处理中，暂停自动轮询并保留任务 ID。
+- 暂停查询不会取消任务。未收到提交响应时，用原 `idempotencyKey` [找回任务](/zh/api-reference/endpoint/requests)。
 
 ## 缓存
 
@@ -150,25 +160,22 @@ API 仅使用购买积分。图片通常按张计费，Midjourney 按组计费�
 
 [报价确认](/zh/api-reference/endpoint/generate)请按具体错误码处理。遇到临时错误，请遵循 `retryable` 和 `Retry-After`，保留原 ID 和参数。收到 `retry_exhausted` 后停止重试。退款以 `creditsStatus` 为准。
 
-不带 `code` 的错误（如比例不被支持）请按状态码与 `error` 文案处理。
+若没有 `code`，请查看 HTTP 状态码与 `error`。
+
+**400 — 参考图不可用**
 
 ```json
-// 400 — 比例不被该模型支持
-{
-  "success": false,
-  "error": "Aspect ratio 32:9 is not supported by GPT Image 2.0",
-  "supportedRatios": ["1:1", "1:3", "16:9", "2:3", "21:9", "3:1", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "9:21"]
-}
-
-// 400 — 参考图不可用
 {
   "success": false,
   "code": "invalid_reference_url",
   "error": "Reference images must be public HTTP(S) URLs or data:image/*;base64 inline data. Local file paths (e.g. C:/Users/...) and file:// URIs are not supported — upload the file to a public URL or pass base64 inline.",
   "received": "C:/Users/me/ref.png"
 }
+```
 
-// 402 — 高级模型，且无购买积分
+**402 — 购买积分不足**
+
+```json
 {
   "success": false,
   "code": "premium_model_paywall",

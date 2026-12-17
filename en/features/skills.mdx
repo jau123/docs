@@ -61,7 +61,7 @@ Use **Edit image** to describe changes, **Make a GIF** to animate a still, or **
 
 In the desktop browser’s image editor, choose **Vectorize** for a PNG, JPEG or WebP image. Select **Layered shapes** or **Non-overlapping shapes**, then **Create SVG**. Photos may lose fine details. For separately movable objects and editable text, choose [Nano Banana 3 layers](/en/features/models#nano-banana-3).
 
-Vectorize follows the [GPT Image 2.6 SVG delivery rules](/en/features/models#gpt-image-26). If the model returns only a usable bitmap, you keep it at the quoted price. If MeiGen cannot save an SVG it received, you keep any available preview and receive a full refund.
+Vectorize follows the [GPT Image 2.6 SVG delivery rules](/en/features/models#gpt-image-2-6). If the model produces only a usable bitmap, the quoted price applies. If a generated SVG cannot be delivered, you keep any available preview and receive a full refund.
 
 ## Image Enhancement (Upscale)
 
@@ -71,14 +71,14 @@ To enhance a still image with MCP, use `upscale_image`. For HTTP parameters and 
 
 ## Video Enhancement (Upscale)
 
-On the website, choose a video under **Skills → Upscale 4K → Video** or open the enhancement menu on a generated video. Video enhancement uses purchased credits only. Automatic retries do not increase the price you accepted.
+On the website, choose a video under **Skills → Upscale 4K → Video** or open the enhancement menu on a generated video. Video enhancement uses purchased credits only. Confirm the total before submitting.
 
 | Output | Credits per second | Maximum source duration |
 | --- | --- | --- |
 | 1080P | **7** | 90 seconds |
 | 4K | **20** | 30 seconds |
 
-The maximum file size is **500 MB**. The server verifies the source duration and rounds it up to whole seconds, capped at the selected duration limit. Confirm the displayed total before submitting. For example, a **5.2-second** source is billed as **6 seconds**: **42 credits** at 1080P or **120 credits** at 4K. Processing time varies with clip length and queue conditions; check generation history for progress and results.
+Files can be up to **500 MB**. Billing rounds the source duration up to the next second, capped at the selected limit. A **5.2-second** video counts as **6 seconds** and costs **42 credits** at 1080P or **120 credits** at 4K. Check generation history for progress and results.
 
 MCP and the Skills API support image enhancement only.
 

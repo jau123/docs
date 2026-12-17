@@ -36,21 +36,32 @@ Before choosing a model, call [List Models](/en/api-reference/endpoint/models). 
 
 All request bodies must be sent as JSON with the `Content-Type: application/json` header.
 
+Set `MEIGEN_API_TOKEN` to your API key and `REQUEST_ID` to a fresh UUID. Save the UUID with the inputs so you can [recover the job](/en/api-reference/endpoint/requests).
+
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "a minimalist logo", "modelId": "gpt-image-2.5", "resolution": "2K", "quality": "low", "modelVariant": "sunburst"}'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "a minimalist logo",
+  "modelId": "gpt-image-2.5",
+  "resolution": "2K",
+  "quality": "low",
+  "modelVariant": "sunburst"
+}
+JSON
 ```
 
 ## Response Format
 
-All responses return JSON. Successful responses include a `success: true` field:
+The request was accepted. Generation is still in progress.
 
 ```json
 {
   "success": true,
-  "generationId": "abc-123",
+  "generationId": "c8686b15-78e6-4f57-94f1-dfe1c6eb1f03",
   "status": "processing"
 }
 ```
@@ -65,18 +76,17 @@ Error responses include an `error` field:
 
 ## Asynchronous Generation
 
-Image generation is **asynchronous**. The flow is:
+Image and video generation are **asynchronous**.
 
-1. **Submit** a generation request → `POST /api/generate/v2`
-2. **Poll** the status endpoint → `GET /api/generate/v2/status/:id`
-3. **Read** the resulting `imageUrl` / `imageUrls` / `videoUrl` directly from the status response once `status === "completed"`.
+1. Submit the job to `POST /api/generate/v2` and save the returned `generationId`.
+2. While `status` is `processing`, we recommend checking `GET /api/generate/v2/status/:generationId` every 3 seconds.
+3. On `completed`, read `imageUrl`, `imageUrls` or `videoUrl`. On `failed`, [check the reason and refund status](/en/api-reference/endpoint/generate#response-failed).
 
 ### Polling Best Practices
 
-- **Recommended interval**: 3 seconds between status checks
-- **Stop when**: `status` is `completed` or `failed`
-- While `status` is `processing`, the response includes `expectedWaitSeconds` (estimated remaining wait for this model and resolution) and `pollHintSeconds` (how many more seconds to keep polling — `0` means you can stop). Use these instead of a fixed timeout: actual time varies by model, resolution, and duration. Per-model typical times are listed on the [Models](/en/features/models) page.
-- If your client stops polling early, the job still completes and is still charged — always poll until `status` reaches a terminal state.
+- `expectedWaitSeconds` estimates the **total time from submission** for this model and resolution. It can be `null`.
+- `pollHintSeconds` is the time left in the suggested polling window. If it reaches `0` while the job is still processing, pause automatic checks and keep the ID.
+- Pausing checks leaves the job running. If the submission response is lost, [recover the job](/en/api-reference/endpoint/requests) with the original `idempotencyKey`.
 
 ## Caching
 
@@ -150,25 +160,22 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 
 For [price confirmation](/en/api-reference/endpoint/generate), follow the specific error code. For transient errors, respect `retryable` and `Retry-After`, keep the same ID and inputs, and stop on `retry_exhausted`. Check `creditsStatus` before reporting a refund.
 
-Errors without a `code` (such as an unsupported aspect ratio) should be handled by status code and `error` text.
+If `code` is missing, use the HTTP status and `error` message.
+
+**400 — unusable reference image**
 
 ```json
-// 400 — unsupported aspect ratio
-{
-  "success": false,
-  "error": "Aspect ratio 32:9 is not supported by GPT Image 2.0",
-  "supportedRatios": ["1:1", "1:3", "16:9", "2:3", "21:9", "3:1", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "9:21"]
-}
-
-// 400 — unusable reference image
 {
   "success": false,
   "code": "invalid_reference_url",
   "error": "Reference images must be public HTTP(S) URLs or data:image/*;base64 inline data. Local file paths (e.g. C:/Users/...) and file:// URIs are not supported — upload the file to a public URL or pass base64 inline.",
   "received": "C:/Users/me/ref.png"
 }
+```
 
-// 402 — premium model, no purchased credits
+**402 — Insufficient purchased credits**
+
+```json
 {
   "success": false,
   "code": "premium_model_paywall",

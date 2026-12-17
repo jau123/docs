@@ -13,7 +13,7 @@ To enhance an existing video, use [Video Enhancement](/en/features/skills#video-
 
 | Model | Credits | Speed | Ref Images | Best For |
 | --- | --- | --- | --- | --- |
-| [**GPT Image 2.6**](#gpt-image-26) | 4–88 still, 4–28 GIF / SVG | Varies by settings | 16 still, 2 GIF / SVG | Still images, animations and vector illustrations |
+| [**GPT Image 2.6**](#gpt-image-2-6) | 4–88 still, 4–28 GIF / SVG | Varies by settings | 16 still, 2 GIF / SVG | Still images, animations and vector illustrations |
 | **GPT Image 2.5** | 4–88 | Depends on quality and mode | 16 | Generation and editing with five quality levels |
 | **GPT Image 2.0** | 2–80 (by resolution × quality) | Fast (~30s) | 16 | Instruction following, text rendering, multi-reference scenes |
 | [**Nano Banana 3**](#nano-banana-3) | 12–70 flat, 48–60 layered | Varies by settings | 14 flat, 1 layered | Up to 8K flat images and editable layers on the canvas |
@@ -50,7 +50,7 @@ In a desktop browser, choose PNG, GIF or SVG under **Format**. For transparency,
 | GIF | `gpt-image-2.6-gif` | Up to 2 guides | Frame size, count and duration |
 | SVG | `gpt-image-2.6-svg` | Up to 2 guides | Supported aspect ratios, 1K preview |
 
-Still images use the same rates as [GPT Image 2.5](#gpt-image-25) for each resolution and quality. GIF and SVG cost **4, 6, 12, 18 or 28 credits** for Standard, Medium, High, Extra High or Max. GIF frame size, count and timing do not affect the price.
+Still images use the same rates as [GPT Image 2.5](#gpt-image-2-5) for each resolution and quality. GIF and SVG cost **4, 6, 12, 18 or 28 credits** for Standard, Medium, High, Extra High or Max. GIF frame size, count and timing do not affect the price.
 
 Under **Preference**, choose Quality first or Speed first. **Complexity** defaults to High for new stills, Medium for annotated still edits and Low for GIF and SVG. Changing it does not affect the price.
 
@@ -58,8 +58,8 @@ Still images and SVG support Auto and ratios such as 27:16, 16:27, 9:8 and 8:9. 
 
 **Downloads and charges**
 
-- Check the format of the delivered file before downloading. If the model returns only a usable still image, you keep it and pay the quoted price.
-- When an SVG original is available, download it for scalable artwork. If MeiGen receives the original but cannot save it, you keep any available preview and receive a full refund. You also receive a full refund if nothing usable is delivered.
+- Check the delivered format. If the model produces only a usable still image, the quoted price applies.
+- Download the SVG original for scalable artwork. If a generated SVG cannot be delivered, you keep any available preview and receive a full refund. You also receive a full refund if no usable result is available.
 
 See [format parameters and examples](/en/api-reference/endpoint/generate#image-formats-and-annotated-edits).
 
@@ -214,7 +214,7 @@ The premium Gemini model with higher image quality. Better at complex scenes, fi
 | **Background** | Auto (default), Opaque or Transparent |
 | **Output** | One PNG image |
 
-Select Seedream 5.5 under Featured Models in Web image generation. Add reference images to guide a new output, or leave the reference area empty for text-to-image. Saved characters can be used alongside reference images. When needed, MeiGen combines ordinary references into a grid to leave room for the character's reference sheet. The public generation API and MCP can use the model when it appears in the active model list. For API calls, set `imageBackground: "transparent"` for a transparent PNG. [Generation API](/en/api-reference/endpoint/generate)
+Select Seedream 5.5 under Featured Models in Web image generation. Add reference images to guide a new output, or leave the reference area empty for text-to-image. Saved characters can be used alongside reference images. The public generation API and MCP can use the model when it appears in the active model list. For API calls, set `imageBackground: "transparent"` for a transparent PNG. [Generation API](/en/api-reference/endpoint/generate)
 
 ---
 
@@ -404,7 +404,7 @@ Start with text, endpoint frames or content references. Content references allow
 | **Credits** | Per-second pricing (see below) |
 | **Duration** | 4–30 seconds (default 4) |
 | **Reference images** | Up to 2 first/last frames, or up to 30 content references (`referenceMode: content`) |
-| **Reference video** | Up to 10 clips, 2–30s each, 30s in total, ≤200MB per clip; actual durations are detected automatically |
+| **Reference video** | Up to 10 clips, 2–30s each, 30s in total, ≤200MB per clip |
 | **Reference audio** | Up to 10 clips, 2–30s each, 30s in total, ≤15MB per clip (WAV / MP3); free, and allowed with no image or video attached |
 | **Resolutions** | 480p (default), 720p, 1080p, native 4K |
 | **Drafts** | 480p preview, with separate confirmation for a 1080p or 4K final |
@@ -467,7 +467,7 @@ The minimum-billable floor is 7 seconds for a 4-second output, 9 for 5 seconds, 
 | 480p | 14 credits/sec | 9 credits/sec |
 | 720p | 30 credits/sec | 19 credits/sec |
 
-Flash rounds each reference clip to the nearest second and uses the Seedance 2.5 minimum billable seconds table above. A 5-second 720p generation with a 2-second reference video costs **19 × max(5 + 2, 9) = 171 credits**. Reference audio adds no billable time. Use `adaptive` for first/last-frame requests and requests with reference video. Saved characters use the content reference mode and share its image budget; MeiGen combines ordinary references as needed to fit.
+Flash rounds each reference clip to the nearest second and uses the Seedance 2.5 minimum billable seconds table above. A 5-second 720p generation with a 2-second reference video costs **19 × max(5 + 2, 9) = 171 credits**. Reference audio adds no billable time. Use `adaptive` for first/last-frame requests and requests with reference video. Saved characters use the content reference mode and share its image budget.
 
 ### Seedance 2.0
 
@@ -478,7 +478,7 @@ Flash rounds each reference clip to the nearest second and uses the Seedance 2.5
 | **Credits** | Per-second pricing (see below) |
 | **Duration** | 4-15 seconds (default 4) |
 | **Reference images** | Up to 2 first/last frames, or up to 9 content references (`referenceMode: content`) |
-| **Reference video** | All three tiers. Up to 3 clips, 2–15s each, 15s in total, ≤50MB per clip — the platform detects each actual duration automatically |
+| **Reference video** | All three tiers. Up to 3 clips, 2–15s each, 15s in total, ≤50MB per clip |
 | **Reference audio** | Up to 3 clips, 2–15s each, 15s in total, ≤15MB per clip (WAV / MP3); free, but requires at least 1 reference image or reference video |
 | **Resolutions** | Direct: Mini/Fast 480p/720p, Pro 480p/720p/1080p/4K. With reference video: Mini/Fast 480p/720p, Pro 720p/1080p (no 480p, no 4K) |
 | **Aspect ratios** | adaptive, 16:9, 4:3, 1:1, 3:4, 9:16, 21:9 |
@@ -530,7 +530,7 @@ Output length is always your selected duration (4–15), independent of the refe
 | Fast 720p × 5s direct | 20 × 5 | **100** |
 | Fast 720p, one 5s reference video + 10s selected duration | 14 × max(5+10, 17) = 14 × 17 | **238** |
 | Fast 720p, 4s + 5s reference videos + 10s selected duration | 14 × max(4+5+10, 17) = 14 × 19 | **266** |
-| Mini 720p × 5s with a first frame + 1 reference audio clip | 16 × 5; audio adds 0 | **80** |
+| Mini 720p × 5s with a content reference image and one audio clip | 16 × 5; audio adds 0 | **80** |
 | Pro 720p × 5s direct | 22 × 5 | **110** |
 | Pro 1080p × 5s direct | 42 × 5 | **210** |
 | Pro 4K × 5s direct | 100 × 5 | **500** |

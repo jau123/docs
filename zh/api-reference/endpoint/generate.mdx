@@ -21,7 +21,7 @@ POST /api/generate/v2
 ### 请求体参数
 
 <ParamField body="prompt" type="string">
-  GPT Image 2 与 2.5 的长提示词会自动压缩以适配模型限制，请明确写出关键要求和需要保留的内容。
+  使用 GPT Image 2 或 2.5 时，长提示词可能被缩短。请优先写明关键要求和需要保留的内容。
 
   描述要生成的图片或视频。使用 API Key 时，按模型支持的参数通过 `referenceImages` 或 `contentReferenceImages` 传入参考图。
 
@@ -61,7 +61,7 @@ POST /api/generate/v2
   最终采用的比例会同时在本端点的响应和状态端点的 `aspectRatio` 字段返回。
   HeyGen 文本／内容图／参考视频使用 `auto` 或受支持的固定比例，仅首帧模式使用 `adaptive`；1080p/2K 内容模式只接受 16:9 或 9:16。
 
-  Veo 3.1 接受 `16:9`、`9:16` 或 `auto`。使用 Auto 时，MeiGen 根据提示词或首帧图推断受支持的输出比例。
+  Veo 3.1 接受 `16:9`、`9:16` 或 `auto`。
 </ParamField>
 
 <ParamField body="draft" type="boolean" default="false">
@@ -107,6 +107,8 @@ POST /api/generate/v2
 <ParamField body="referenceImages" type="string[]">
   参考图数组。每一项必须是可公开访问的 HTTP(S) URL，或形如 `data:image/png;base64,...` 的内联 base64 数据。本地文件路径（如 `C:/Users/...`）与 `file://` URI 会被拒绝，返回 `400` / `invalid_reference_url`。
 
+  **Nano Banana 3** 支持静态 JPEG、PNG 和 WebP。可传入无需跳转的公开 HTTPS 直链或内联 Base64 图片。
+
   **MAGI-2** 的首尾帧和内容参考图均须使用公开可访问的 HTTPS 直链，不支持内联 base64 或 HTTP 地址。
 
   最大数量按模型不同。图片模型和视频首尾帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理。Seedance 的 `content` 模式读取 `extra_config.maxContentReferenceImages`。撰写时的实况：
@@ -132,7 +134,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
-  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度，系统可合并普通图给角色图腾出位置。
+  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度。
 
   HappyWan 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
 </ParamField>
@@ -149,7 +151,7 @@ POST /api/generate/v2
 <ParamField body="niji7Options" type="object">
   Midjourney 高级参数，沿用 `niji7Options` 字段名。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
 
-  当模型列表提供 `"9"` 时，将 `niji7Options.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。参考图请使用公开可访问的 HTTPS 链接。服务端自动处理长提示词并保留风格码和个性化档案码。
+  当模型列表提供 `"9"` 时，将 `niji7Options.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。参考图请使用公开可访问的 HTTPS 链接。
 
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
   | --- | --- | --- | --- | --- |
@@ -189,7 +191,7 @@ POST /api/generate/v2
   | Grok Video 1.5 | 4-15 | 4 |
   | Agnes Video 2.5 Flash（暂时下线） | 仅 5(固定) | 5 |
 
-  实际扣除的积分始终以响应中的 `creditsUsed` 为准,不要自行推算。
+  积分数见 `creditsUsed`，扣费或退款状态见 `creditsStatus`。
 </ParamField>
 
 <ParamField body="tier" type="string">
@@ -278,7 +280,7 @@ Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会�
 </ParamField>
 
 <ParamField body="referenceVideoDuration" type="number">
-  已弃用，请省略。服务端读取素材的实际时长，按所选模型的规则计费。参考音频不增加计费时长。
+  已弃用，请省略。参考视频是否计费取决于所选模型。参考音频不增加计费时长。
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
@@ -418,7 +420,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 GET /api/generate/v2/status/:generationId
 ```
 
-轮询此端点，直到图片或视频生成完成。
+使用提交时返回的 `generationId` 查询。收到 `completed` 或 `failed` 后停止轮询。
 
 ### 响应（处理中）
 
@@ -438,9 +440,9 @@ GET /api/generate/v2/status/:generationId
 ```
 
 <Note>
-  - **`expectedWaitSeconds`** —— 该模型 + 分辨率的预估总等待秒数（从提交时算起）。
-  - **`pollHintSeconds`** —— 建议还需继续轮询的秒数，会逐步归零，归零即可停止轮询。用它来驱动轮询节奏，而不要写死固定超时——参考视频续写、更高档位耗时可能明显长于普通文生视频。
-  - 这两个字段只在 `status` 为 `"processing"` 时出现。
+  - `expectedWaitSeconds` 表示**从提交起算的预估总耗时**，单位为秒。没有估算值时返回 `null`。
+  - `pollHintSeconds` 表示建议继续轮询的剩余秒数。若该值为 `0` 且 `status` 仍为 `processing`，暂停自动轮询，稍后用原 `generationId` 查询。
+  - 任务结束后，这两个字段都可能为 `null`。请以 `status` 判断最终结果。
 </Note>
 
 ### 响应（图片已完成）
@@ -463,7 +465,7 @@ GET /api/generate/v2/status/:generationId
 如有 `imageDelivery`，请对照 `requested` 与 `delivered`。若 `fallback` 为 `true`，请说明实际交付尺寸。再次付费生成需另行征得用户同意。
 
 - `imageUrl` 和 `imageUrls` 指向实际图片或动图。交付 SVG 时，这两个字段指向 PNG 预览图。请使用任务所属账户查询结果，通过 **`vectorOutput.url`** 下载 SVG 原件。`vectorOutput` 还包含 `width` 和 `height`。
-- 模型只返回可用位图时，按原报价计费。若 MeiGen 收到 SVG 却未能保存原件，会保留可用预览并全额退款。即使任务已完成，也请查看 `creditsStatus`，只有 `refunded` 表示积分已退回。
+- 如果生成结果是可用位图，按原报价计费。若生成的 SVG 原件无法交付，保留可用预览并全额退款。即使任务已完成，也请核对 `creditsStatus`。
 
 ### 响应（视频已完成）
 
@@ -498,12 +500,54 @@ GET /api/generate/v2/status/:generationId
   "imageUrls": null,
   "videoUrl": null,
   "mediaType": "image",
-  "error": "Content policy violation",
+  "failureCode": "reference_policy",
+  "failureDetail": "midjourney_reference_blocked",
+  "error": "Midjourney rejected a reference image. Replace the image and try again.",
   "aspectRatio": "16:9"
 }
 ```
 
-生成失败时，积分会自动退还。可通过 `creditsStatus` 确认退款是否落地：`pending`（已预扣，结果未定）、`confirmed`（已实际扣费）、`refunded`（已退回余额）。
+本例的参考图未通过审核。若 `failureDetail` 缺失或无法识别，请参考 `failureCode` 和 `error`。
+
+查看 `creditsStatus` 确认积分状态。`pending` 表示已预扣，`confirmed` 表示已扣费，`refunded` 表示已退回。重新生成可能再次收费，请先确认授权，再使用新的 `idempotencyKey`。
+
+<Accordion title="Midjourney 失败原因">
+  `midjourney_prompt_blocked`<br />
+  修改提示词。
+
+  `midjourney_reference_blocked`<br />
+  更换未通过审核的参考图。
+
+  `midjourney_result_blocked`<br />
+  生成结果未通过审核，请修改提示词。
+
+  `midjourney_request_blocked`<br />
+  请求未通过审核，请检查提示词和参考图。
+
+  `midjourney_input_rejected`<br />
+  检查提示词、参考图和模型参数。
+
+  `midjourney_sref_invalid`<br />
+  更换或移除风格参考（`sref`）。
+
+  `midjourney_profile_not_found`<br />
+  更换或移除 `profile`。若未设置，请联系支持团队。
+
+  `midjourney_processing_timeout`<br />
+  生成超时，请先核对退款状态。
+
+  `midjourney_processing_failed`<br />
+  生成处理失败，可稍后再试。
+
+  `midjourney_unavailable`<br />
+  模型暂时不可用，可稍后再试。
+
+  `midjourney_transfer_failed`<br />
+  图片交付失败，请先核对退款状态。
+
+  `midjourney_cancelled`<br />
+  任务已取消，停止自动重试。
+</Accordion>
 
 ## 上传参考视频与音频
 
@@ -526,11 +570,11 @@ POST /api/upload/reference-video
 </ParamField>
 
 <ParamField body="size" type="number" required>
-  文件的精确字节数。签发 URL 前会按所选模型的上限校验：参考视频在 Seedance 2.5 上 ≤200MB、Seedance 2.0 上 ≤50MB；参考音频两个模型都是 ≤15MB。
+  文件的实际字节数。请查看[模型列表](/zh/api-reference/endpoint/models)中对应素材的 `maxUploadBytes`。
 </ParamField>
 
 <ParamField body="modelId" type="string">
-  你接下来打算用于生成的模型，决定适用哪一档大小上限。不传时音频按 15MB 的历史兜底值处理。
+  用于生成的模型。省略时，视频上限为 50 MiB，音频上限为 15 MiB。
 </ParamField>
 
 <ParamField body="kind" type="string" default="video">
@@ -582,18 +626,23 @@ N 个脚本 → 首帧 → 视频、持久化 ID、在途预算预留与有限�
 
 ## 示例
 
+[设置密钥和请求 ID](/zh/api-reference/introduction#请求格式)。每次新生成使用新的 `REQUEST_ID`。未收到响应时，先[查询原任务](/zh/api-reference/endpoint/requests)。
+
 ### 基本生成
 
 省略 `modelId` 时使用当前图片默认模型。请读取[模型列表](/zh/api-reference/endpoint/models)的 `is_default`，默认值可能变化：
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A minimalist logo of a mountain, vector style, blue gradient",
-    "aspectRatio": "1:1"
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A minimalist logo of a mountain, vector style, blue gradient",
+  "aspectRatio": "1:1"
+}
+JSON
 ```
 
 ### 显式设置 GPT Image 2.5
@@ -602,69 +651,79 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A studio product photo of a ceramic coffee mug, soft window light",
-    "modelId": "gpt-image-2.5",
-    "aspectRatio": "4:5",
-    "resolution": "2K",
-    "quality": "low",
-    "modelVariant": "sunburst"
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A studio product photo of a ceramic coffee mug, soft window light",
+  "modelId": "gpt-image-2.5",
+  "aspectRatio": "4:5",
+  "resolution": "2K",
+  "quality": "low",
+  "modelVariant": "sunburst"
+}
+JSON
 ```
 
-这次 2K Standard 请求消耗 **6 积分**。若要使用 4K Max 与速度优先，改为 `resolution: "4K"`、`quality: "max"`、`modelVariant: "flare"`（**88 积分**）。添加 `referenceImages` 即可编辑或使用视觉参考，不额外收取参考图积分。实扣以 `creditsUsed` 为准。
-
-只有重试相同请求时才复用同一个 `idempotencyKey`。修改质量或型号选项属于新请求，应使用新的 key。
+这次 2K Standard 请求消耗 **6 积分**。若要使用 4K Max 与速度优先，改为 `resolution: "4K"`、`quality: "max"`、`modelVariant: "flare"`（**88 积分**）。添加 `referenceImages` 即可编辑或使用视觉参考，不额外收取参考图积分。
 
 ### 带参考图片
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Similar style landscape but with autumn colors",
-    "modelId": "seedream-4.5",
-    "aspectRatio": "16:9",
-    "referenceImages": ["https://example.com/reference.jpg"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Similar style landscape but with autumn colors",
+  "modelId": "seedream-4.5",
+  "aspectRatio": "16:9",
+  "referenceImages": ["https://example.com/reference.jpg"]
+}
+JSON
 ```
 
 ### Midjourney 风格参考
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "a warrior princess in an enchanted forest",
-    "modelId": "midjourney-v8.1",
-    "aspectRatio": "3:4",
-    "referenceImages": ["https://example.com/style-ref.jpg"],
-    "referenceType": "style",
-    "niji7Options": {
-      "version": "niji 8",
-      "stylize": 300,
-      "sw": 500
-    }
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "a warrior princess in an enchanted forest",
+  "modelId": "midjourney-v8.1",
+  "aspectRatio": "3:4",
+  "referenceImages": ["https://example.com/style-ref.jpg"],
+  "referenceType": "style",
+  "niji7Options": {
+    "version": "niji 8",
+    "stylize": 300,
+    "sw": 500
+  }
+}
+JSON
 ```
 
 ### Seedance 2.5 视频生成（文生视频）
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A majestic eagle soaring over a misty mountain valley at sunrise, cinematic camera movement",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "16:9",
-    "resolution": "720p",
-    "duration": 5
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "A majestic eagle soaring over a misty mountain valley at sunrise, cinematic camera movement",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "16:9",
+  "resolution": "720p",
+  "duration": 5
+}
+JSON
 ```
 
 计费：Seedance 2.5 没有档位。720p 为 39 积分/秒 × 5 秒 = **195 积分**。
@@ -673,41 +732,47 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Continue the scene as the eagle dives toward a river below",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "adaptive",
-    "resolution": "480p",
-    "duration": 5,
-    "referenceVideos": ["https://images.meigen.ai/.../eagle-clip.mp4"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Continue the scene as the eagle dives toward a river below",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "adaptive",
+  "resolution": "480p",
+  "duration": 5,
+  "referenceVideos": ["https://images.meigen.ai/.../eagle-clip.mp4"]
+}
+JSON
 ```
 
-计费：480p 带参考视频为 11 积分/秒。假设上传视频实际为 2 秒（系统自动识别），计费秒数 = max(2 + 5, 9) = 9 秒，共 **99 积分**。输出长度仍为 `duration` = 5 秒。
+计费：480p 带参考视频为 11 积分/秒。假设上传视频实际为 2 秒，计费秒数 = max(2 + 5, 9) = 9 秒，共 **99 积分**。输出长度仍为 `duration` = 5 秒。
 
 ### Seedance 2.5 两条参考视频 + 一条参考音频
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
-  -H "Authorization: Bearer meigen_sk_YOUR_API_KEY" \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Continue the dive from [video1], then cut to the river camera move of [video2], scored to the rhythm of [audio1]",
-    "modelId": "seedance-2-5",
-    "aspectRatio": "adaptive",
-    "resolution": "480p",
-    "duration": 5,
-    "referenceVideos": [
-      "https://images.meigen.ai/.../eagle-dive.mp4",
-      "https://images.meigen.ai/.../river-pan.mp4"
-    ],
-    "referenceAudios": ["https://images.meigen.ai/.../theme.mp3"]
-  }'
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Continue the dive from [video1], then cut to the river camera move of [video2], scored to the rhythm of [audio1]",
+  "modelId": "seedance-2-5",
+  "aspectRatio": "adaptive",
+  "resolution": "480p",
+  "duration": 5,
+  "referenceVideos": [
+    "https://images.meigen.ai/.../eagle-dive.mp4",
+    "https://images.meigen.ai/.../river-pan.mp4"
+  ],
+  "referenceAudios": ["https://images.meigen.ai/.../theme.mp3"]
+}
+JSON
 ```
 
-计费：两条视频被探测为 3 秒和 4 秒，参考总时长 **7 秒**。计费秒数 = max(7 + 5, 9) = 12 秒，按 480p 带参考视频的 11 积分/秒，共 **132 积分**。参考音频加 **0** —— 它从不计费，时长也不计入总和。
+计费：两条视频时长分别为 3 秒和 4 秒，参考总时长 **7 秒**。计费秒数 = max(7 + 5, 9) = 12 秒，按 480p 带参考视频的 11 积分/秒，共 **132 积分**。参考音频加 **0** —— 它从不计费，时长也不计入总和。
 
 ## 生成草稿成片
 
