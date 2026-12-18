@@ -31,6 +31,7 @@ To enhance an existing video, use [Video Enhancement](/en/features/skills#video-
 | **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 50 content images, with video and audio reference support | 1080p, generated audio, prompt-directed camera movement |
 | **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | 1080p, generated audio, flexible multimodal references |
 | **MiniMax H3 HeyGen** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images | Multiple references and native audio |
+| **Muse Video 2.0** | 16 credits/sec | 4–30s output | First frame or up to 20 images, 5 videos and 5 audio clips | 720p with sound, video editing, audio-only references |
 | **MAGI-2** | 20 credits/sec | 4–30s video | Up to 2 endpoint frames or 10 content images | 1080p video billed by output duration |
 | **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | 4–30s, 480p/720p, generated audio and multimodal references |
@@ -388,6 +389,18 @@ Credits = (output seconds + the sum of each reference video’s duration rounded
 For an image URL, use a direct HTTPS link to a JPEG, PNG, WebP or GIF up to 16 MiB. For browser uploads, keep each side at or below 8,000 pixels.
 
 Keep prompts within 32,000 characters. Type `@` in the editor to refer to an attached image, video or audio clip.
+
+### Muse Video 2.0
+
+Use `muse-video-2.0` to create a video with sound or edit an existing clip. Choose 4–30 seconds (default 5) at 720p. Aspect ratios include Auto, 16:9, 9:16, 1:1, 4:3, 3:4 and 21:9.
+
+- **First frame** fixes the opening shot. Use one image and a prompt.
+- **Content references** guide the scene, motion or sound. Combine up to 20 images, 5 videos and 5 audio clips. A prompt with audio alone also works.
+- **Video editing** uses your chosen output length. Describe what to change in the source clip. Muse does not support video extension.
+
+Each reference video can be 4–30 seconds and up to 200 MB. Round each clip to the nearest second before adding them. The total may be up to 30 seconds, separate from the output length. Each audio clip can be 1–30 seconds and up to 24 MiB.
+
+**16 credits per second** of output and reference video. A 5-second output costs **80 credits**, or **160 credits** with a 5-second reference video. Images and audio add no charge.
 
 ### MAGI-2
 

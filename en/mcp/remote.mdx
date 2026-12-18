@@ -159,7 +159,7 @@ Check [pricing](/en/features/models) for this 2K Standard example. For edits, ad
 
 ## Reference video and audio
 
-Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `url` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Legacy npm 3.4.0 can prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
+Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `mediaUrl` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Legacy npm 3.4.0 can prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
 
 Preparing a reference is free and requires a positive purchased-credit balance. Check the model’s file size, format and duration limits. The returned link is public and expires seven days after upload; keep the original file.
 
@@ -183,6 +183,12 @@ Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` 
 ```
 
 Read `capabilities.videoInputs.referenceMentionSyntax` for the model’s binding syntax; numbering is 1-based within each media kind. Use `pricingMode` and `capabilities.video.billing` for the quote: input-video seconds are added only when the model declares that billing mode. `output_only` bills only output. Audio seconds are not charged, but audio/content images can select a reference rate. HeyGen is available; reference-video availability follows the live catalog. Honor `capabilities.video.referenceAudio.canCombineWithVideo`: when false, do not combine separate audio with video. Embedded audio is allowed. HeyGen's text and content-reference rates are equal for each resolution; reference video bills output seconds plus each input video's rounded-up seconds. Preserve the original requestId and exact references during recovery.
+
+For [Muse Video 2.0](/en/features/models#muse-video-2-0), set `modelId` to `muse-video-2.0`. Use `firstFrame` alone or combine `contentReferenceImages`, `referenceVideos` and `referenceAudios`. Audio can be the only reference. To edit a clip, set `videoOperation` to `edit` and choose the output `duration`. Include both the output and each reference video rounded to the nearest second in the quote.
+
+If you receive `video_confirmation_required`, show the options and prices. After approval, pass the chosen `videoTaskConfirmation` and its `credits` as `videoQuotedCredits`. Use `nextAction.arguments.requestId` when supplied.
+
+When a model accepts WAV, `upload_reference_media` also accepts M4A, OGG and FLAC.
 
 MAGI-2 (`magi-2`) generates 4–30 seconds at 1080p. Each second of output costs 20 credits. Reference video duration adds no charge.
 

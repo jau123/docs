@@ -70,7 +70,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Choose a resolution offered by the selected model. Omitting it uses the model default. HeyGen offers `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`.
+  Choose a resolution offered by the selected model. Omitting it uses the model default. HeyGen offers `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
 
   Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
@@ -112,6 +112,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   **Nano Banana 3** accepts still JPEG, PNG and WebP images. Use a direct public HTTPS URL without redirects or send inline base64 data.
 
+  **Muse Video 2.0** accepts public HTTPS URLs or inline Base64 images for both first frames and content references.
+
   **MAGI-2** requires direct public HTTPS URLs for both frames and content images. Inline base64 and HTTP URLs are unsupported.
 
   Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
@@ -124,19 +126,23 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
   | 2 | First and last frames for Seedance 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
-  | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen (first frame), Grok Video 1.5 (**required**) |
+  | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen and Muse Video 2.0 (first frame), Grok Video 1.5 (**required**) |
   | 0 | Flux 3 Image Klein, Recraft V4.1 Flash V2 |
 
   In `content` mode, Seedance 2.5 accepts up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
+  For Muse Video 2.0, use one first frame with a prompt. Omit content images, reference videos and audio in this mode.
+
   For HeyGen, send one first frame without other references or characters. For Seedance, send up to two frames in first, last order. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
 
   Veo accepts optional endpoint frames in order. Send one image for the first frame or two images for the first and last frames. If Veo lists Lite, only Fast (`fast`) and Standard (`pro`) accept frames. Use publicly accessible HTTPS URLs for JPEG or PNG files, or inline JPEG/PNG data. Omit content images, saved characters, reference video, and reference audio.
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
+  Muse Video 2.0 accepts up to 20 content images alongside video and audio references.
+
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
 
   HappyWan accepts up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
@@ -184,6 +190,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | Model | Accepted values | Default |
   | --- | --- | --- |
   | HappyWan | 2–45 | 5 |
+  | Muse Video 2.0 (`muse-video-2.0`) | 4–30 | 5 |
   | MAGI-2 | 4–30 | 5 |
   | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 2–30 without reference video | 5 |
@@ -230,22 +237,33 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   For HappyWan, `before` and `after` return the added segment, and `duration` specifies that segment's length. With `both`, the result includes the source clip, and `duration` specifies the full output length. Wan 3.0 also uses the full output length when extending a video. On the website, the Extend action asks you to choose before or after the source. Use REST or MCP to extend both ends in one request.
 </ParamField>
 
+<ParamField body="videoOperation" type="string">
+  Only set this when supplying a video. Use `reference` for a new scene guided by a clip, `edit` to change the source, or `extend` for supported models. Check `capabilities.videoInputs.taskModes`. Muse Video 2.0 supports `reference` and `edit`. In both modes, `duration` sets the output length.
+</ParamField>
+
 <ParamField body="videoQuotedCredits" type="number">
-  Optional total in credits that the user approved. For Veo 3.1 when Lite is available, use the selected tier and resolution rate from [List Models](/en/api-reference/endpoint/models) multiplied by the output duration. If the API returns `409` / `video_settings_changed`, reload the model catalog and ask the user to approve the updated settings and total before submitting with a new `idempotencyKey`.
+  Optional maximum total in credits approved for this video. Include any billable reference seconds. If you receive `409 video_settings_changed`, refresh [pricing](/en/api-reference/endpoint/models) and obtain approval before submitting the updated request with a new `idempotencyKey`.
+</ParamField>
+
+<ParamField body="videoTaskConfirmation" type="object">
+  Only for `422 video_confirmation_required`. Show the returned `videoTaskOptions` and their prices. Once the user chooses, send that option unchanged in this field and set `videoQuotedCredits` to its `credits`. Keep the original inputs and use a new `idempotencyKey`.
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | up to 10 | 2–45s | ≤45s | ≤200MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
+  | Muse Video 2.0 | up to 5 | 4–30s | ≤30s | ≤200 MB | 720p, 16 credits/sec for input and output |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
   | MiniMax H3 HeyGen (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50MB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
+
+  **Muse Video 2.0.** Round each reference video to the nearest second. Add the output length and multiply by 16. Two clips of 4.1s and 4.9s with a 5s output cost (4 + 5 + 5) × 16 = 224 credits.
 
   Check `capabilities.video.billing.referenceSeconds`. MAGI-2 uses `output_only`, so input clips do not add billable seconds. If media validation returns `503 reference_probe_timeout` with `retryable: true`, nothing was charged. Retry with the same `idempotencyKey` and unchanged inputs. For Seedance, round each clip to the nearest second before adding the durations.
 
@@ -265,12 +283,13 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 For Seedance, a reliably measured reference-video frame rate outside 23.8–60 FPS is rejected before charging with `400` / `unsupported_reference_video_frame_rate`; re-export at 24–60 FPS.
 
 <ParamField body="referenceAudios" type="string[]">
-  Array of reference audio clips for models with `capabilities.video.referenceAudio.enabled`, including HappyWan, Wan 3.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL from the [reference-media upload endpoint](#upload-reference-videos-and-audio), in **wav** or **mp3**, at most **15MB** per clip for HappyWan, Wan 3.0, MAGI-2 and Seedance or **16MB** for HeyGen. Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_audio` before any credits are deducted.
+  Use WAV or MP3 URLs returned by the [reference upload endpoint](#upload-reference-videos-and-audio). Check `capabilities.video.referenceAudio.maxUploadBytes` for the per-file limit. Muse Video 2.0 accepts up to 24 MiB per clip.
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
   | HappyWan | up to 10 | 2–45s | ≤45s | Allowed |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | Allowed |
+  | Muse Video 2.0 | up to 5 | 1–30s | ≤150s | Allowed |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | Allowed |
   | MiniMax H3 HeyGen | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
@@ -580,6 +599,10 @@ Uploading is free but requires a positive purchased-credit balance. If you recei
   The model for this generation. If omitted, the limits are 50 MiB for video and 15 MiB for audio.
 </ParamField>
 
+<ParamField body="prepareAudio" type="boolean">
+  To upload M4A (`audio/mp4`), OGG (`audio/ogg`) or FLAC (`audio/flac`) for a model that accepts WAV, set `kind` to `audio`, include `modelId` and set `prepareAudio` to `true`. After the `PUT`, repeat the upload request with `uploadedKey` set to the returned `key`. Use the **second** response’s `publicUrl` in `referenceAudios`.
+</ParamField>
+
 <ParamField body="kind" type="string" default="video">
   `video` or `audio`. Defaults to `video` for backward compatibility with existing integrations.
 </ParamField>
@@ -709,6 +732,24 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }
 }
 JSON
+```
+
+### Edit a video with Muse Video 2.0
+
+Replace the sample URL with the uploaded clip’s `publicUrl` and use a fresh UUID. This example assumes a 5-second input and a 5-second output.
+
+```json
+{
+  "modelId": "muse-video-2.0",
+  "prompt": "Change the red umbrella in [video1] to blue. Keep the camera movement.",
+  "videoOperation": "edit",
+  "referenceVideos": ["https://images.meigen.ai/example/umbrella.mp4"],
+  "aspectRatio": "auto",
+  "resolution": "720p",
+  "duration": 5,
+  "videoQuotedCredits": 160,
+  "idempotencyKey": "82258461-1001-490c-9cf1-d3b937432dbc"
+}
 ```
 
 ### Seedance 2.5 video (text-to-video)

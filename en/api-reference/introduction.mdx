@@ -140,6 +140,10 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |
 | `reference_video_audio_conflict` | 400 | This model cannot combine reference video with separate reference audio; remove one type. Rejected before charging. Embedded video audio is allowed. |
 | `reference_audio_not_supported` | 400 | This model doesn't accept `referenceAudios` — read `capabilities.video.referenceAudio.enabled` |
+| `video_confirmation_required` | 422 | Ask the user to choose a video task and price. Submit the selected option as `videoTaskConfirmation`. |
+| `video_settings_changed` | 409 | Refresh the quote. Get approval for the new total before submitting a new request. |
+| `video_settlement_pending` | 503 | Check again with the same `idempotencyKey` and unchanged inputs. Do not create another request. |
+| `video_extend_unavailable` | 422 | Choose a model that supports extension, or request a new clip with the video as a reference. |
 | `invalid_reference_audio` | 400 | Use a readable WAV or MP3 from `https://images.meigen.ai/`. Check the model’s `capabilities.video.referenceAudio` for `maxUploadBytes`, `minSeconds` and `maxSeconds` per clip. |
 | `too_many_reference_audios` | 400 | More `referenceAudios` entries than this model allows — read `capabilities.video.referenceAudio.maxCount` (Seedance 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
 | `reference_audio_total_seconds_exceeded` | 400 | The reference audio clips add up past `capabilities.video.referenceAudio.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |

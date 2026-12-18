@@ -69,7 +69,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  请选择模型支持的分辨率。省略时使用模型默认值。HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。
+  请选择模型支持的分辨率。省略时使用模型默认值。HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。Muse Video 2.0 使用 `720p`。
 
   图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
 
@@ -109,6 +109,8 @@ POST /api/generate/v2
 
   **Nano Banana 3** 支持静态 JPEG、PNG 和 WebP。可传入无需跳转的公开 HTTPS 直链或内联 Base64 图片。
 
+  **Muse Video 2.0** 的首帧和内容参考图均支持公开 HTTPS 地址或内联 Base64 图片。
+
   **MAGI-2** 的首尾帧和内容参考图均须使用公开可访问的 HTTPS 直链，不支持内联 base64 或 HTTP 地址。
 
   最大数量按模型不同。图片模型和视频首尾帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理。Seedance 的 `content` 模式读取 `extra_config.maxContentReferenceImages`。撰写时的实况：
@@ -121,19 +123,23 @@ POST /api/generate/v2
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
   | 2 | Seedance 2.5、2.5 Flash、2.0、HappyWan、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
-  | 1 | Midjourney、Agnes Image 2.5 Flash、MiniMax H3 HeyGen（首帧）、Grok Video 1.5（**必传**） |
+  | 1 | Midjourney、Agnes Image 2.5 Flash、MiniMax H3 HeyGen 和 Muse Video 2.0（首帧）、Grok Video 1.5（**必传**） |
   | 0 | Flux 3 Image Klein、Recraft V4.1 Flash V2 |
 
   `content` 模式下，Seedance 2.5 最多接受 30 张图，Seedance 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
+  Muse Video 2.0 可使用一张首帧图配合提示词生成视频。此模式请省略内容图、参考视频和音频。
+
   HeyGen 在此仅接受 1 张首帧，首帧模式与内容图、视频、音频及角色互斥。Seedance 可选传入最多 2 张，顺序为首帧、尾帧。需要精确控制首尾帧时，请只传首尾帧图。REST 请求同时传入首尾帧图与内容参考时，首尾帧图用于引导起止构图。MCP 中请选择首尾帧模式或内容参考模式。结构化字段优先于旧的 `referenceImages` / `referenceMode` 组合。
 
   Veo 可按顺序传入首尾帧。传一张时用作首帧，传两张时分别用作首帧和尾帧。如果 Veo 提供 Lite，只有 Fast（`fast`）和 Standard（`pro`）接受帧图片。请使用 JPEG 或 PNG 图片的公开 HTTPS 地址，或内联 JPEG/PNG 数据。请省略内容参考图、已保存角色、参考视频与参考音频。
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
+  Muse Video 2.0 最多支持 20 张内容图，可搭配参考视频和音频。
+
   HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.5、2.5 Flash 和 2.0 支持的内容参考图上限分别为 30、10 和 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度。
 
   HappyWan 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
@@ -181,6 +187,7 @@ POST /api/generate/v2
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
   | HappyWan | 2–45 | 5 |
+  | Muse Video 2.0 (`muse-video-2.0`) | 4–30 | 5 |
   | MAGI-2 | 4–30 | 5 |
   | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 无参考视频时 2–30 | 5 |
@@ -227,22 +234,33 @@ POST /api/generate/v2
   HappyWan 的 `before` 和 `after` 会返回新增片段，`duration` 填新增秒数。选择 `both` 时会返回包含原片的完整片段，`duration` 填总秒数。Wan 3.0 延长视频时也填总秒数。网页的「续写」操作会请你选择向前或向后。通过 REST 或 MCP 可在一次请求中双向延长。
 </ParamField>
 
+<ParamField body="videoOperation" type="string">
+  仅在传入视频时使用。`reference` 表示参考原片生成新场景，`edit` 表示修改原片，`extend` 表示续写。可用模式见 `capabilities.videoInputs.taskModes`。Muse Video 2.0 支持 `reference` 和 `edit`，均由 `duration` 指定成片时长。
+</ParamField>
+
 <ParamField body="videoQuotedCredits" type="number">
-  可选。填写用户确认的总积分。Veo 3.1 提供 Lite 时，从[模型列表](/zh/api-reference/endpoint/models)读取所选档位和分辨率的每秒费率，再乘以输出时长。收到 `409` / `video_settings_changed` 时，重新读取模型目录，待用户确认新设置和总积分后用新的 `idempotencyKey` 提交。
+  可选，填写用户同意支付的积分上限，包含计费的参考视频时长。收到 `409 video_settings_changed` 后，刷新[费率](/zh/api-reference/endpoint/models)，确认新报价后再用新的 `idempotencyKey` 提交。
+</ParamField>
+
+<ParamField body="videoTaskConfirmation" type="object">
+  仅在收到 `422 video_confirmation_required` 时使用。向用户展示 `videoTaskOptions` 及各自报价。用户选定后，将该选项原样填入此字段，`videoQuotedCredits` 填选项的 `credits`。保留原有输入，使用新的 `idempotencyKey`。
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 HappyWan、Wan 3.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
+  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 HappyWan、Wan 3.0、Muse Video 2.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | ≤100MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
+  | Muse Video 2.0 | 最多 5 条 | 4–30 秒 | ≤30 秒 | ≤200 MB | 720p，输入与输出合计每秒 16 积分 |
   | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 1080p，按成片每秒 20 积分 |
   | MiniMax H3 HeyGen（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 积分/秒 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 480p 9 / 720p 19 积分/秒 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | ≤50MB | Mini 480p 7 / 720p 13、Fast 480p 8 / 720p 14、Pro 720p 16 / 1080p 28 积分/秒(带参考视频时 Pro 仅限 720p / 1080p) |
+
+  **Muse Video 2.0** 将每段参考视频四舍五入到整秒，加上成片秒数后乘以 16。例如两段参考视频分别为 4.1 秒和 4.9 秒，生成 5 秒成片共需（4 + 5 + 5）× 16 = 224 积分。
 
   请查看 `capabilities.video.billing.referenceSeconds`。MAGI-2 使用 `output_only`，仅按输出时长计费。如果素材校验返回 `503 reference_probe_timeout` 且 `retryable: true`，本次未扣点，请使用同一 `idempotencyKey` 和相同参数重试。Seedance 先将每段参考视频四舍五入到整秒，再计算时长总和。
 
@@ -262,12 +280,13 @@ POST /api/generate/v2
 Seedance 参考视频若能可靠测得帧率且不在 23.8–60 FPS 内，会在扣费前以 `400` / `unsupported_reference_video_frame_rate` 拒绝；请重新导出为 24–60 FPS。
 
 <ParamField body="referenceAudios" type="string[]">
-  用于 `capabilities.video.referenceAudio.enabled` 模型的参考音频数组，包括 HappyWan、Wan 3.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是通过[参考素材上传端点](#上传参考视频与音频)得到的 `https://images.meigen.ai/...` 地址，格式为 **wav** 或 **mp3**，HappyWan、Wan 3.0、MAGI-2 和 Seedance 单条不超过 **15MB**，HeyGen 不超过 **16MB**。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_audio`。
+  请使用[参考素材上传端点](#上传参考视频与音频)返回的 WAV 或 MP3 地址。单个文件的上限见 `capabilities.video.referenceAudio.maxUploadBytes`，Muse Video 2.0 每段最多 24 MiB。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
   | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | 允许 |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | 允许 |
+  | Muse Video 2.0 | 最多 5 条 | 1–30 秒 | ≤150 秒 | 允许 |
   | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | MiniMax H3 HeyGen | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | 允许 |
@@ -577,6 +596,10 @@ POST /api/upload/reference-video
   用于生成的模型。省略时，视频上限为 50 MiB，音频上限为 15 MiB。
 </ParamField>
 
+<ParamField body="prepareAudio" type="boolean">
+  模型支持 WAV 时，可上传 M4A（`audio/mp4`）、OGG（`audio/ogg`）或 FLAC（`audio/flac`）。填写 `modelId`，设置 `kind: "audio"` 和 `prepareAudio: true`。完成 `PUT` 后，再次提交相同的上传请求，增加 `uploadedKey`，值为首次返回的 `key`。将**第二次**返回的 `publicUrl` 填入 `referenceAudios`。
+</ParamField>
+
 <ParamField body="kind" type="string" default="video">
   `video` 或 `audio`。为兼容已有集成，默认值是 `video`。
 </ParamField>
@@ -706,6 +729,24 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }
 }
 JSON
+```
+
+### 使用 Muse Video 2.0 编辑视频
+
+将示例地址替换为上传后得到的 `publicUrl`，并使用新的 UUID。示例中的参考视频和成片各为 5 秒。
+
+```json
+{
+  "modelId": "muse-video-2.0",
+  "prompt": "将 [video1] 里的红伞改为蓝色，保留原来的运镜。",
+  "videoOperation": "edit",
+  "referenceVideos": ["https://images.meigen.ai/example/umbrella.mp4"],
+  "aspectRatio": "auto",
+  "resolution": "720p",
+  "duration": 5,
+  "videoQuotedCredits": 160,
+  "idempotencyKey": "82258461-1001-490c-9cf1-d3b937432dbc"
+}
 ```
 
 ### Seedance 2.5 视频生成（文生视频）

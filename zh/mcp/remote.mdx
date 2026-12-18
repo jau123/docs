@@ -159,7 +159,7 @@ openclaw mcp login meigen
 
 ## 参考视频与音频
 
-使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `url` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。旧版 npm 3.4.0 可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
+使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `mediaUrl` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。旧版 npm 3.4.0 可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
 
 准备参考素材不扣点，但购买积分余额必须大于零。请查看所选模型的文件大小、格式与时长限制。返回的链接可公开访问，上传七天后失效，请保留原始文件。
 
@@ -183,6 +183,12 @@ openclaw mcp login meigen
 ```
 
 引用格式以模型的 `capabilities.videoInputs.referenceMentionSyntax` 为准，各类素材从 1 编号。按 `pricingMode` 和 `capabilities.video.billing` 报价：只有明确声明计入输入的模式才加输入视频秒数，`output_only` 只计输出。音频秒数不计费，但音频或内容图可能触发参考档费率。HeyGen 已开放，参考视频是否可用以实时目录为准。遵守 `capabilities.video.referenceAudio.canCombineWithVideo`：为 false 时，不可同时提交视频与单独音频，视频自带音轨可保留。HeyGen 在同一分辨率下的文本和内容参考单价相同；参考视频按输出秒数＋每段视频向上取整后的秒数计费。恢复请求时保留原 requestId 和完全相同的素材。
+
+使用 [Muse Video 2.0](/zh/features/models#muse-video-2-0) 时，`modelId` 填 `muse-video-2.0`。单独使用 `firstFrame`，或组合 `contentReferenceImages`、`referenceVideos` 和 `referenceAudios`。音频可以作为唯一参考。编辑原片时将 `videoOperation` 设为 `edit`，用 `duration` 指定成片时长。报价时将每段参考视频四舍五入到整秒，再加上成片时长。
+
+收到 `video_confirmation_required` 时，展示选项和报价。用户确认后，将选项原样传入 `videoTaskConfirmation`，将其 `credits` 传入 `videoQuotedCredits`。如有 `nextAction.arguments.requestId`，请用该 ID 提交。
+
+模型接受 WAV 时，`upload_reference_media` 也可导入 M4A、OGG 和 FLAC。
 
 MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分，参考视频时长不计费。
 
