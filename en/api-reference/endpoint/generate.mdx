@@ -164,7 +164,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   If `sref` or `profile` is confirmed incompatible with the version, MeiGen can retry the same order without that field. Removing a style reference also removes `sw` and `sv`. Each field can be removed once. To recover from an interrupted connection, keep the original parameters and `idempotencyKey`.
 
-  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. Use public HTTPS links for reference images.
+  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. For v9 and v8.2, use public HTTPS links for content and style images.
 
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
@@ -513,6 +513,7 @@ If `imageDelivery` is present, compare `requested` with `delivered`. When `fallb
   - **`mediaType`** is `image` or `video`. For video generations `imageUrl/imageUrls` are `null`, and vice versa.
   - For HappyWan with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
   - Midjourney usually returns four candidates. `imageUrls` contains the one to four usable images, and `imageUrl` points to the first. Each group costs one generation, even when only some candidates are usable. If none can be delivered, the credits are refunded.
+  - When you check a completed Midjourney order with its owner’s Bearer token, `midjourneyVersion` gives the version used, if recorded. If `removedMidjourneyReferences` lists `sref` or `profile`, leave those fields and their inline flags out of a new Remix. For `sref`, also omit the style image, `sw` and `sv`. Keep the original inputs when recovering the same order.
 </Note>
 
 ### Response (Failed)
