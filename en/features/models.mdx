@@ -277,16 +277,18 @@ xAI's Grok Imagine 2.0 image model. Supports both text-to-image and image-to-ima
 | | |
 | --- | --- |
 | **Model ID** | `midjourney-v8.1` (stable API identifier) |
-| **General models** | 9, 8.2, 7 and 6.1. The current default is 9. |
-| **Anime styles** | Niji 8, Niji 7, Niji 6 |
+| **General models** | v9, v8.2 and v7. The default is v9. |
+| **Anime styles** | Niji 8, Niji 7 |
 | **Credits** | 10 per batch at 1K or 18 at 2K |
 | **Reference images** | 1 (content or style reference) |
-| **Resolutions** | 1K by default. 9, 8.2 and Niji 8 also offer 2K |
+| **Resolutions** | 1K by default. v9, v8.2 and Niji 8 also offer 2K |
 | **Aspect ratios** | 1:1, 4:3, 3:2, 16:9, 3:4, 2:3, 9:16, 4:5, 5:4, 21:9, 27:16, 16:27, 9:8, 8:9 |
 
 Each batch delivers up to four candidates. You pay once for one to four usable images. If none are delivered, you receive a full refund.
 
 Choose **Version** in the generation panel. An inline `--v`, `--version` or `--niji` takes precedence. For MCP and API requests, set `niji7Options.version` and check [List Models](/en/api-reference/endpoint/models) for each version’s resolutions.
+
+For new generations and remixes, older versions that have left the menu use the newest model in their family. For example, `--v 6.1` and `--v 8.1` use v9, while `--niji 6` uses Niji 8. Both `--v 7` and `--niji 7` keep their original version. The original artwork and selected resolution stay unchanged.
 
 ---
 

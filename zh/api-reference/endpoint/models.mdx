@@ -70,7 +70,7 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
 <ResponseField name="capabilities" type="object">
   稳定、向前兼容的能力契约。`capabilities.video` 始终是对象：用 `capabilities.video.valid` 区分视频模型（`true`）与图片模型（`false`）。`valid` 为真时，该对象描述输出时长、参考视频与参考音频限制、计费模式和是否必须提供首帧。**不要写 `if (capabilities.video)`**，因为图片模型也会返回该对象。新集成应读取这份契约，不要从 `extra_config` 自行拼装视频能力。
 
-  Midjourney 的 `capabilities.midjourney.defaultVersion` 是新请求的默认版本。未指定版本、显式传入旧画质参数 `niji7Options.quality`（`"1"` 或 `"4"`）时沿用 8.2。`versions` 中每项的 `value` 用作 `niji7Options.version`，`resolutions` 是该版本可选的分辨率。提示词里的显式版本参数优先。若未返回版本列表，沿用该模型列出的选项，并省略 `niji7Options.version`。
+  Midjourney 的 `capabilities.midjourney.defaultVersion` 是新请求的默认版本。未指定版本、显式传入旧画质参数 `niji7Options.quality`（`"1"` 或 `"4"`）时沿用 8.2。`versions` 的 `label` 用于显示（如 `v9`），`value` 用作 `niji7Options.version`（如 `"9"`），`resolutions` 是可选分辨率。提示词里的显式版本参数优先。新请求中已下架的旧版会升级到同系列最新版。若未返回版本列表，沿用该模型列出的选项，并省略 `niji7Options.version`。
 
   如有 `capabilities.video.durationsByResolution[resolution]`，按所选分辨率读取该列表中的时长。响应未提供分辨率专属列表时，使用 `capabilities.video.outputDuration`。
 

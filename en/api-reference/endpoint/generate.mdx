@@ -160,6 +160,10 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="niji7Options" type="object">
   Advanced Midjourney options use the existing `niji7Options` field. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
 
+  In a new request, an older version missing from the catalog uses the newest version in its family. Currently, `--v 6.1` uses v9 and `--niji 6` uses Niji 8. Both v7 and Niji 7 remain available. This also applies to `niji7Options.version`.
+
+  If `sref` or `profile` is confirmed incompatible with the version, MeiGen can retry the same order without that field. Removing a style reference also removes `sw` and `sv`. Each field can be removed once. To recover from an interrupted connection, keep the original parameters and `idempotencyKey`.
+
   When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. Use public HTTPS links for reference images.
 
   | Field | Type | Default | Range | Notes |
@@ -173,8 +177,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | sw | number | 100 | 0–1000 | |
   | sv | number | By version | 1–6 | Compatibility field. Use inline `--sv` to override the effective version’s style-reference default |
   | weird | number | — | 0–3000 | Compatibility field |
-  | profile | string | — | Alphanumeric code | Midjourney personalization profile; works alongside `sref` |
-  | quality | string | By version | `1` or `4` | Compatibility preset for 8.1 and 8.2. Use `resolution` for the output size |
+  | profile | string | — | Alphanumeric code | Midjourney personalization profile. It works alongside `sref` |
+  | quality | string | By version | `1` or `4` | Quality preset for v8.2. Use `resolution` for the output size |
 </ParamField>
 
 <ParamField body="referenceType" type="string" default="content">

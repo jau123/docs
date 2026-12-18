@@ -157,6 +157,10 @@ POST /api/generate/v2
 <ParamField body="niji7Options" type="object">
   Midjourney 高级参数，沿用 `niji7Options` 字段名。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
 
+  新请求会将已下架的旧版本升级到同系列最新版。当前 `--v 6.1` 使用 v9，`--niji 6` 使用 Niji 8。v7 和 Niji 7 仍可使用。这个规则也适用于 `niji7Options.version`。
+
+  服务端确认 `sref` 或 `profile` 与当前版本不兼容后，可在同一订单内去掉冲突项重试。风格参考被移除时，相关的 `sw` 和 `sv` 也会移除。每个冲突项最多移除一次。若连接中断，保留原参数和 `idempotencyKey` 查询或恢复原请求。
+
   当模型列表提供 `"9"` 时，将 `niji7Options.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。参考图请使用公开可访问的 HTTPS 链接。
 
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
@@ -171,7 +175,7 @@ POST /api/generate/v2
   | sv | number | 按版本 | 1–6 | 兼容字段；用提示词里的 `--sv` 覆盖该版本的默认风格参考版本 |
   | weird | number | — | 0–3000 | 保留的兼容字段 |
   | profile | string | — | 字母数字档案码 | Midjourney 个性化档案；可与 `sref` 同时使用 |
-  | quality | string | 按版本 | `1` 或 `4` | 8.1 和 8.2 的兼容画质设置，输出分辨率由 `resolution` 决定 |
+  | quality | string | 按版本 | `1` 或 `4` | v8.2 的画质设置，输出分辨率由 `resolution` 决定 |
 </ParamField>
 
 <ParamField body="referenceType" type="string" default="content">
