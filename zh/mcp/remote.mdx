@@ -159,7 +159,7 @@ openclaw mcp login meigen
 
 ## 参考视频与音频
 
-用 [MiniMax H3](/zh/features/models#minimax-h3) 生成视频时，传入 `modelId: "minimax-h3"` 和 `prompt`，无需 `tier`。图生视频可传 `firstFrame` 和可选的 `lastFrame`。
+用 [MiniMax H3](/zh/features/models#minimax-h3) 生成视频时，传入 `modelId: "minimax-h3"` 和 `prompt`，无需 `tier`。`duration` 在 `480p` 和 `768p` 下可选 4–30 秒，在 `1080p` 和 `2k` 下可选 4–15 秒。图生视频可传 `firstFrame` 和可选的 `lastFrame`。
 
 使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `mediaUrl` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。旧版 npm 3.4.0 可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
 
