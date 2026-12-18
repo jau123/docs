@@ -37,7 +37,9 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="modelId" type="string">
-  The model to use for generation. If omitted, the platform default is used (may change over time).
+  Omitting this field selects the default image model. For video, pass a video model ID from [List Models](/en/api-reference/endpoint/models).
+
+  For [MiniMax H3](/en/features/models#minimax-h3), use `minimax-h3` and a prompt of up to 10,000 characters. Omit `tier`.
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
@@ -50,6 +52,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="aspectRatio" type="string" default="auto">
+  MiniMax H3 uses Auto by default. You can also specify `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `21:9`.
+
   The aspect ratio for the generated output.
 
   - Default `auto` (recommended): a suitable ratio is picked for you.
@@ -70,7 +74,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Choose a resolution offered by the selected model. Omitting it uses the model default. HeyGen offers `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
+  Choose a resolution offered by the selected model. Omitting it uses the model default. MiniMax H3 and HeyGen offer `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
 
   Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
@@ -116,6 +120,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   **MAGI-2** requires direct public HTTPS URLs for both frames and content images. Inline base64 and HTTP URLs are unsupported.
 
+  **MiniMax H3** accepts public HTTPS links to JPEG, PNG or WebP images up to 64 MiB each.
+
   Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
 
   | Limit | Models |
@@ -125,7 +131,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
-  | 2 | First and last frames for Seedance 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
+  | 2 | First and last frames for MiniMax H3, Seedance 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
   | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen and Muse Video 2.0 (first frame), Grok Video 1.5 (**required**) |
   | 0 | Flux 3 Image Klein, Recraft V4.1 Flash V2 |
 
@@ -133,6 +139,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
+  For MiniMax H3, send the first frame and optionally the last frame, in order. Keep frames separate from content references.
+
   For Muse Video 2.0, use one first frame with a prompt. Omit content images, reference videos and audio in this mode.
 
   For HeyGen, send one first frame without other references or characters. For Seedance, send up to two frames in first, last order. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
@@ -141,6 +149,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="contentReferenceImages" type="string[]">
+  MiniMax H3 accepts up to 9 content images, including saved character images. You can combine these with reference videos and audio.
+
   Muse Video 2.0 accepts up to 20 content images alongside video and audio references.
 
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
@@ -149,7 +159,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
-  Controls legacy `referenceImages` for Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
+  Controls legacy `referenceImages` for MiniMax H3, Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
 
   - `frame` (default) — first/last-frame reference, up to 2 images.
   - `content` — content reference, not tied to a frame position. Read the current API limit from `extra_config.maxContentReferenceImages`.
@@ -196,6 +206,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | HappyWan | 2–45 | 5 |
   | Muse Video 2.0 (`muse-video-2.0`) | 4–30 | 5 |
   | MAGI-2 | 4–30 | 5 |
+  | MiniMax H3 | 4–15 | 5 |
   | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 2–30 without reference video | 5 |
   | Seedance 2.5 | 4–30 | 4 |
@@ -254,7 +265,9 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="referenceVideos" type="string[]">
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  When uploading a video for MiniMax H3, pass `modelId: "minimax-h3"`.
+
+  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including MiniMax H3, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
@@ -262,6 +275,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | Muse Video 2.0 | up to 5 | 4–30s | ≤30s | ≤200 MB | 720p, 16 credits/sec for input and output |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
+  | MiniMax H3 | up to 3 MP4 or MOV files | 1–15s | ≤15s | ≤100 MiB | [Rate by resolution](https://www.meigen.ai/pricing#minimax-h3) |
   | MiniMax H3 HeyGen (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
@@ -275,7 +289,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   See [Models](/en/features/models) for the complete rate tables and examples. Seedance reference videos, audio and content images have separate budgets. **HeyGen:** MP4 aspect ratio must be 1:4–4:1; bill output seconds + each video’s seconds rounded up, with no minimum floor. At most 12 references total; do not combine video with separate audio (`reference_video_audio_conflict`, rejected before charge). Video-embedded audio is allowed.
 
-  **HappyWan and Wan 3.0.** Bill the selected output seconds plus the sum of reference-video durations rounded up once. Direct and with-video rates are equal for each resolution. For Wan 3.0, the same sum plus output must fit within 30 seconds after rounding. Reduce the output duration or shorten the reference videos if the request exceeds that limit. Send requests only when the model appears in the live catalog.
+  **MiniMax H3, HappyWan and Wan 3.0.** Bill the selected output seconds plus the sum of reference-video durations rounded up once. Direct and with-video rates are equal for each resolution. For Wan 3.0, the same sum plus output must fit within 30 seconds after rounding. Reduce the output duration or shorten the reference videos if the request exceeds that limit. Send requests only when the model appears in the live catalog.
 
   Both Wan models require reference videos to measure 240–4096 pixels per side and have an aspect ratio between 1:8 and 8:1. HappyWan accepts 24–60 fps. Wan 3.0 requires at least 16 fps.
 
@@ -295,6 +309,7 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | Allowed |
   | Muse Video 2.0 | up to 5 | 1–30s | ≤150s | Allowed |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | Allowed |
+  | MiniMax H3 | up to 3 | 1–15s | ≤15s | WAV or MP3, up to 15 MiB each. Video and audio can be combined. |
   | MiniMax H3 HeyGen | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
   | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | Allowed |

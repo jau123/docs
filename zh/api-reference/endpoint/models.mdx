@@ -80,7 +80,7 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
 
   对于 `muse-video-2.0`，`reference_plus_output` 表示成片秒数加上逐段四舍五入的参考视频秒数。30 秒的输入上限只计算参考视频。
 
-  HappyWan 与 Wan 3.0 按输出秒数加上参考视频总时长向上取整后的秒数计费。费率取对应分辨率档，且 Wan 3.0 的参考视频与输出合计最长 30 秒。详情见[模型定价](/zh/features/models)。 请在模型出现在实时目录后再发起请求。
+  MiniMax H3、HappyWan 与 Wan 3.0 按输出秒数加上参考视频总时长向上取整后的秒数计费。费率取对应分辨率档，且 Wan 3.0 的参考视频与输出合计最长 30 秒。详情见[模型定价](/zh/features/models)。 请在模型出现在实时目录后再发起请求。
 </ResponseField>
 
 <ResponseField name="capabilities.imageOutput" type="object">
@@ -108,7 +108,7 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
   | `durations` | 视频模型 | 模型支持的时长取值（秒）。如有分辨率专属限制，请按上文所述读取。 |
   | `pricingPerSec` | 按秒计费的模型 | 直接生成每秒积分，按分辨率或档位与分辨率查询，再乘以输出时长。 |
   | `pricingPerCall` | 按次计费的模型 | 每次生成消耗的积分，按档位再按 `duration` 查询。 |
-  | `pricingPerSecWithVideo` | Seedance、HappyWan、Wan 3.0、Muse Video 2.0、MAGI-2、HeyGen | 带参考视频时按分辨率查单价，Seedance 2.0 还需先选档位。HeyGen 读取 `pricingPerSecWithVideo.reference[resolution]`。MAGI-2 读取 `pricingPerSecWithVideo[resolution]`，只计输出秒数。 |
+  | `pricingPerSecWithVideo` | MiniMax H3、Seedance、HappyWan、Wan 3.0、Muse Video 2.0、MAGI-2、HeyGen | 带参考视频时按分辨率查单价，Seedance 2.0 还需先选档位。HeyGen 读取 `pricingPerSecWithVideo.reference[resolution]`。MAGI-2 读取 `pricingPerSecWithVideo[resolution]`，只计输出秒数。 |
   | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。每段参考视频先四舍五入到整秒，再相加。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
 

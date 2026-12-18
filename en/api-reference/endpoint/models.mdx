@@ -80,7 +80,7 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
 
   For `muse-video-2.0`, `reference_plus_output` means output seconds plus each reference video rounded to the nearest second. Only the reference videos count toward the 30-second input limit.
 
-  HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
+  MiniMax H3, HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
 </ResponseField>
 
 <ResponseField name="capabilities.imageOutput" type="object">
@@ -108,7 +108,7 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
   | `durations` | Video models | Model-wide values for `duration` in seconds. Check the resolution-specific limits above when present. |
   | `pricingPerSec` | Models with per-second billing | Direct generation rate, keyed by resolution or by tier then resolution. Multiply by output duration. |
   | `pricingPerCall` | Models with per-call billing | Credits per generation, looked up by tier then `duration`. |
-  | `pricingPerSecWithVideo` | Seedance, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. |
+  | `pricingPerSecWithVideo` | MiniMax H3, Seedance, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. |
   | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Round each clip to the nearest second, then bill `max(sum of reference video durations + output, minimum)`. |
   | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 

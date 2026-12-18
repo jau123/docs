@@ -159,6 +159,8 @@ Check [pricing](/en/features/models) for this 2K Standard example. For edits, ad
 
 ## Reference video and audio
 
+For [MiniMax H3](/en/features/models#minimax-h3), send `modelId: "minimax-h3"` and `prompt`. Omit `tier`. To animate an image, pass `firstFrame` and optionally `lastFrame`.
+
 Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `mediaUrl` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Legacy npm 3.4.0 can prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
 
 Preparing a reference is free and requires a positive purchased-credit balance. Check the model’s file size, format and duration limits. The returned link is public and expires seven days after upload; keep the original file.
