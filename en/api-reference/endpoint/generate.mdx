@@ -43,7 +43,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
-  For GPT Image 2.6, use `gpt-image-2.6` for stills, `gpt-image-2.6-gif` for GIF or `gpt-image-2.6-svg` for SVG. Other examples include `midjourney-v8.1` for images and `heygen-video-1`, `magi-2` or `seedance-2-5` for video.
+  For GPT Image 2.6, use `gpt-image-2.6` for stills, `gpt-image-2.6-gif` for GIF or `gpt-image-2.6-svg` for SVG. Other examples include `midjourney-v8.1` for images and `heygen-video-1`, `magi-2` or `seedance-2-6` for video.
 
   [Nano Banana 3](/en/features/models#nano-banana-3) uses `nanobanana-3` for 1K, 2K, 4K or 8K flat images with up to 14 references. Editable layers are available on the desktop canvas.
 
@@ -58,8 +58,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   - Default `auto` (recommended): a suitable ratio is picked for you.
   - Or pass an explicit value — must be one of the ratios returned in `supported_ratios` from the [List Models](/en/api-reference/endpoint/models) endpoint. Common image ratios: `1:1`, `3:4`, `4:3`, `16:9`, `9:16`, `21:9`, `5:4`, `4:5`.
-  - Seedance 2.5 and 2.0 also accept `adaptive`, which follows the input media. Use it for first/last-frame and `referenceVideos` requests.
-  - For Seedance 2.5 text-to-video or `referenceMode: content`, pass an explicit supported ratio when you need a specific frame shape.
+  - For Seedance 2.6 and 2.5, `adaptive` follows the first frame. Editing and extension keep the source video’s aspect ratio.
+  - For text-to-video and content or video references, you can also choose a supported ratio.
   - **On Seedance 2.0, an omitted or unrecognised `aspectRatio` resolves to `adaptive`.** Pure text-to-video has nothing to adapt to, so always pass an explicit ratio when generating without a reference image or reference video.
 
   HeyGen uses `auto` or a supported explicit ratio for text/content/video references. Only its first-frame mode uses `adaptive`; at 1080p/2K content mode supports 16:9 or 9:16.
@@ -76,7 +76,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="resolution" type="string">
   Choose a resolution offered by the selected model. Omitting it uses the model default. MiniMax H3 and HeyGen offer `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
 
-  Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
+  Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.6 accepts `720p` (default), `1080p` and `4k` with or without reference video. Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
   For Veo 3.1, check `extra_config.resolutions` in [List Models](/en/api-reference/endpoint/models). If Veo offers Lite, choose `720p` (default) or `1080p`.
 
@@ -131,11 +131,11 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
-  | 2 | First and last frames for MiniMax H3, Seedance 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
+  | 2 | First and last frames for MiniMax H3, Seedance 2.6, 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
   | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen and Muse Video 2.0 (first frame), Grok Video 1.5 (**required**) |
   | 0 | Flux 3 Image Klein, Recraft V4.1 Flash V2 |
 
-  In `content` mode, Seedance 2.5 accepts up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
+  In `content` mode, Seedance 2.6 and 2.5 accept up to 30 images, Seedance 2.5 Flash up to 10, and Seedance 2.0 up to 9. When character tokens are present, their resolved images count toward the same limit.
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
@@ -153,13 +153,13 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   Muse Video 2.0 accepts up to 20 content images alongside video and audio references.
 
-  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
+  HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.6 and 2.5, 10 for Seedance 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
 
   HappyWan accepts up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
-  Controls legacy `referenceImages` for MiniMax H3, Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
+  Controls legacy `referenceImages` for MiniMax H3, Seedance 2.6, Seedance 2.5, Seedance 2.5 Flash, Seedance 2.0 and HeyGen. HeyGen accepts at most 1 image in `frame` mode or 9 in `content`; prefer structured fields for new integrations.
 
   - `frame` (default) — first/last-frame reference, up to 2 images.
   - `content` — content reference, not tied to a frame position. Read the current API limit from `extra_config.maxContentReferenceImages`.
@@ -209,7 +209,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | MiniMax H3 | 4–30 at `480p` or `768p`, 4–15 at `1080p` or `2k` | 5 |
   | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 2–30 without reference video | 5 |
-  | Seedance 2.5 | 4–30 | 4 |
+  | Seedance 2.6 / 2.5 | 4–30 | 4 |
   | Seedance 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4–15 | 4 |
   | Veo 3.1 | 4, 6, or 8. With Lite available, 1080p accepts 8 only. | 4, or 8 at 1080p when Lite is available |
@@ -227,7 +227,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   - HappyWan and Wan 3.0: omit `tier`, use `resolution` (480p, 720p or 1080p)
   - Grok Video 1.5: `lite` (default) or `standard`; both require one first-frame image
 
-  Seedance 2.5 has no tier; omit this field. Higher tiers render at higher fidelity for a higher price. If omitted, the model's own default tier is used — Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
+  Omit `tier` for Seedance 2.6, 2.5 and 2.5 Flash. Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
 </ParamField>
 
 <ParamField body="wanOptions" type="object">
@@ -277,9 +277,10 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
   | MiniMax H3 | up to 3 MP4 or MOV files | 1–15s | ≤15s | ≤100 MiB | [Rate by resolution](https://www.meigen.ai/pricing#minimax-h3) |
   | MiniMax H3 HeyGen (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
-  | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200MB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
-  | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200MB | 480p 9 / 720p 19 credits/sec |
-  | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50MB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
+  | Seedance 2.6 | up to 10 | 2–30s | ≤30s | ≤200 MiB | 720p 27 / 1080p 60 / 4K 100 credits/sec |
+  | Seedance 2.5 | up to 10 | 2–30s | ≤30s | ≤200 MiB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 credits/sec |
+  | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | ≤200 MiB | 480p 9 / 720p 19 credits/sec |
+  | Seedance 2.0 | up to 3 | 2–15s | ≤15s | ≤50 MiB | Mini 480p 7 / 720p 13, Fast 480p 8 / 720p 14, Pro 720p 16 / 1080p 28 credits/sec (with a reference video, Pro is limited to 720p / 1080p) |
 
   **Muse Video 2.0.** Round each reference video to the nearest second. Add the output length and multiply by 16. Two clips of 4.1s and 4.9s with a 5s output cost (4 + 5 + 5) × 16 = 224 credits.
 
@@ -296,12 +297,12 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   **Legacy alias.** The singular `referenceVideo` (a plain string) is still accepted and is treated as a one-element `referenceVideos` array; it will keep working indefinitely. If you send both, `referenceVideo` must be the first element of `referenceVideos` — any other combination returns `400` / `invalid_input`.
 </ParamField>
 
-**Editing versus continuation (Seedance 2.5).** To continue a clip, describe what happens next. To edit the existing clip (for example, remove lettering or replace a person), use a 4–30 second source and set `duration` to that source’s rounded whole-second length. If multiple videos could be selected for editing, every source must match the requested duration; using one source avoids ambiguity. After a failed/refunded job, correcting the inputs requires a separately authorized new request ID. Retrying an uncertain submission keeps its original ID and exact inputs.
+**Editing versus continuation (Seedance 2.6 and 2.5).** To continue a clip, describe what happens next. To edit the existing clip (for example, remove lettering or replace a person), use a 4–30 second source and set `duration` to that source’s rounded whole-second length. If multiple videos could be selected for editing, every source must match the requested duration; using one source avoids ambiguity. After a failed/refunded job, correcting the inputs requires a separately authorized new request ID. Retrying an uncertain submission keeps its original ID and exact inputs.
 
-For Seedance, a reliably measured reference-video frame rate outside 23.8–60 FPS is rejected before charging with `400` / `unsupported_reference_video_frame_rate`; re-export at 24–60 FPS.
+For Seedance 2.6 and 2.5, include `modelId` when uploading MP4 or MOV files to use the full 200 MiB limit. MeiGen adjusts frame rate, encoding and dimensions as needed. Wide or tall clips may have padding to keep the full frame.
 
 <ParamField body="referenceAudios" type="string[]">
-  Use WAV or MP3 URLs returned by the [reference upload endpoint](#upload-reference-videos-and-audio). Check `capabilities.video.referenceAudio.maxUploadBytes` for the per-file limit. Muse Video 2.0 accepts up to 24 MiB per clip.
+  Use WAV or MP3 URLs returned by the [reference upload endpoint](#upload-reference-videos-and-audio). Check `capabilities.video.referenceAudio.maxUploadBytes` for the per-file limit. Seedance 2.6 and 2.5 accept up to 15 MiB per audio clip. Muse Video 2.0 accepts up to 24 MiB.
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
@@ -311,7 +312,7 @@ For Seedance, a reliably measured reference-video frame rate outside 23.8–60 F
   | MAGI-2 | up to 5 | 2–30s | ≤30s | Allowed |
   | MiniMax H3 | up to 3 | 1–15s | ≤15s | WAV or MP3, up to 15 MiB each. Video and audio can be combined. |
   | MiniMax H3 HeyGen | up to 3 | 1–15s | ≤45s | Not allowed — needs a content image; cannot coexist with reference video |
-  | Seedance 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
+  | Seedance 2.6 / 2.5 | up to 10 | 2–30s | ≤30s | Allowed |
   | Seedance 2.5 Flash | up to 5 | 2–30s | ≤30s | Allowed |
   | Seedance 2.0 | up to 3 | 2–15s | ≤15s | Not allowed — needs at least 1 reference image or 1 reference video |
 
@@ -663,7 +664,7 @@ curl -X PUT "<presignedUrl>" \
 ```
 
 <Note>
-  Uploaded reference objects are deleted automatically **7 days** after upload. Keep the source file if you need to resubmit later — a generation that already started is unaffected, but a stale `publicUrl` will fail validation on a new request.
+  Anyone with the `publicUrl` can access the uploaded file. Keep your original and upload it again if the link stops working.
 </Note>
 
 ## Workflow examples
@@ -772,7 +773,7 @@ Replace the sample URL with the uploaded clip’s `publicUrl` and use a fresh UU
 }
 ```
 
-### Seedance 2.5 video (text-to-video)
+### Seedance 2.6 video (text-to-video)
 
 ```bash
 curl -X POST https://www.meigen.ai/api/generate/v2 \
@@ -782,7 +783,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 {
   "idempotencyKey": "${REQUEST_ID:?}",
   "prompt": "A majestic eagle soaring over a misty mountain valley at sunrise, cinematic camera movement",
-  "modelId": "seedance-2-5",
+  "modelId": "seedance-2-6",
   "aspectRatio": "16:9",
   "resolution": "720p",
   "duration": 5
@@ -790,7 +791,7 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 JSON
 ```
 
-Pricing: Seedance 2.5 has no tier. 720p costs 39 credits/sec × 5 sec = **195 credits**.
+Five seconds at 720p costs 5 × 45 = **225 credits**.
 
 ### Seedance 2.5 continuation (with reference video)
 

@@ -74,7 +74,7 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
 
   If `capabilities.video.durationsByResolution[resolution]` is present, use that list of allowed durations for the chosen resolution. Use `capabilities.video.outputDuration` when the response has no resolution-specific list.
 
-  Under `capabilities.video`, use `referenceVideo` or `referenceAudio` only if its `enabled` flag is `true`. Check `minSeconds` and `maxSeconds` per clip, `maxCount` and `maxTotalSeconds` per request, and `maxUploadBytes` per file.
+  Under `capabilities.video`, use `referenceVideo` or `referenceAudio` only if its `enabled` flag is `true`. Check `minSeconds` and `maxSeconds` per clip, `maxCount` and `maxTotalSeconds` per request, and `maxUploadBytes` per file. For Seedance, `referenceVideo.resolutions` lists output choices when using a clip. A 480p source can be used for a 720p or higher result on Seedance 2.6.
 
   For audio, check `formats`. If `requiresVisualReference` is `true`, include an image or video. `canCombineWithVideo` defaults to `true`. When `false`, omit separate audio if you supply a video. Embedded audio is allowed. Audio adds no billable seconds.
 
@@ -109,8 +109,8 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
   | `pricingPerSec` | Models with per-second billing | Direct generation rate, keyed by resolution or by tier then resolution. Multiply by output duration. |
   | `pricingPerCall` | Models with per-call billing | Credits per generation, looked up by tier then `duration`. |
   | `pricingPerSecWithVideo` | MiniMax H3, Seedance, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. |
-  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Round each clip to the nearest second, then bill `max(sum of reference video durations + output, minimum)`. |
-  | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
+  | `minBillableTable` | Seedance 2.6 / 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Round each clip to the nearest second, then bill `max(sum of reference video durations + output, minimum)`. |
+  | `maxContentReferenceImages` | Seedance 2.6 / 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 
   Grok Video 1.5 uses a nested matrix: `pricingPerSec[tier][resolution]`. Current rates at 480p / 720p / 1080p are Lite 4 / 6 / 28 and Standard 16 / 28 / 50 credits/sec. Defaults are `lite`, `480p`, 4 seconds (16 credits). Fetch current values rather than retaining the old resolution-only pricing shape.
 

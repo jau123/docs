@@ -134,10 +134,10 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `unsupported_resolution` | 400 | This model/tier doesn't support the requested resolution |
 | `first_frame_required` | 400 | This model requires a first-frame image |
 | `reference_video_not_supported` | 400 | This model/tier/resolution doesn't support reference-video continuation |
-| `invalid_reference_video` | 400 | A `referenceVideos` entry couldn't be read or violates the selected model's per-clip limits. Read `capabilities.video.referenceVideo`: Seedance 2.5 accepts 2–30s / ≤200MB per clip; Seedance 2.0 accepts 2–15s / ≤50MB per clip. Every entry must be an `https://images.meigen.ai/...` URL — an arbitrary public URL fails here |
-| `unsupported_reference_video_frame_rate` | 400 | Reference video has a reliably measured frame rate outside 23.8–60 FPS. Re-export at 24–60 FPS; rejected before charging. |
-| `too_many_reference_videos` | 400 | More `referenceVideos` entries than this model allows — read `capabilities.video.referenceVideo.maxCount` (Seedance 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
-| `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |
+| `invalid_reference_video` | 400 | A `referenceVideos` entry couldn't be read or violates the selected model's per-clip limits. Read `capabilities.video.referenceVideo`: Seedance 2.6 and 2.5 accept 2–30s / ≤200 MiB per clip; Seedance 2.0 accepts 2–15s / ≤50 MiB per clip. Every entry must be an `https://images.meigen.ai/...` URL — an arbitrary public URL fails here |
+| `unsupported_reference_video_frame_rate` | 400 | The frame rate is outside the model’s range. Use 24–60 fps for HappyWan or at least 16 fps for Wan 3.0. |
+| `too_many_reference_videos` | 400 | More `referenceVideos` entries than this model allows — read `capabilities.video.referenceVideo.maxCount` (Seedance 2.6 / 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
+| `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.6 / 2.5: 30s; Seedance 2.0: 15s) |
 | `reference_video_audio_conflict` | 400 | This model cannot combine reference video with separate reference audio; remove one type. Rejected before charging. Embedded video audio is allowed. |
 | `reference_audio_not_supported` | 400 | This model doesn't accept `referenceAudios` — read `capabilities.video.referenceAudio.enabled` |
 | `video_confirmation_required` | 422 | Ask the user to choose a video task and price. Submit the selected option as `videoTaskConfirmation`. |
@@ -145,8 +145,8 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `video_settlement_pending` | 503 | Check again with the same `idempotencyKey` and unchanged inputs. Do not create another request. |
 | `video_extend_unavailable` | 422 | Choose a model that supports extension, or request a new clip with the video as a reference. |
 | `invalid_reference_audio` | 400 | Use a readable WAV or MP3 from `https://images.meigen.ai/`. Check the model’s `capabilities.video.referenceAudio` for `maxUploadBytes`, `minSeconds` and `maxSeconds` per clip. |
-| `too_many_reference_audios` | 400 | More `referenceAudios` entries than this model allows — read `capabilities.video.referenceAudio.maxCount` (Seedance 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
-| `reference_audio_total_seconds_exceeded` | 400 | The reference audio clips add up past `capabilities.video.referenceAudio.maxTotalSeconds` (Seedance 2.5: 30s; Seedance 2.0: 15s) |
+| `too_many_reference_audios` | 400 | More `referenceAudios` entries than this model allows — read `capabilities.video.referenceAudio.maxCount` (Seedance 2.6 / 2.5: 10; Seedance 2.5 Flash: 5; Seedance 2.0: 3) |
+| `reference_audio_total_seconds_exceeded` | 400 | The reference audio clips add up past `capabilities.video.referenceAudio.maxTotalSeconds` (Seedance 2.6 / 2.5: 30s; Seedance 2.0: 15s) |
 | `reference_audio_requires_visual` | 400 | Seedance 2.0 needs a reference image or video. HeyGen needs a content image and cannot combine separate audio with video. See `capabilities.video.referenceAudio`. |
 | `reference_probe_timeout` | 503 | Reference video or audio validation timed out. **Nothing was charged**, and the body carries `retryable: true` — resubmit the identical request with the same `requestId` / `idempotencyKey` rather than creating a new attempt |
 | `invalid_input` | 400 | Malformed JSON or invalid generation parameters, including inconsistent `referenceVideo`/`referenceVideos`. Also the fallback for terminal 400/422 validation errors without a more specific code; inspect the validation message. |

@@ -34,6 +34,7 @@ To enhance an existing video, use [Video Enhancement](/en/features/skills#video-
 | **MiniMax H3 HeyGen** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images | Multiple references and native audio |
 | **Muse Video 2.0** | [16 credits/sec](https://www.meigen.ai/pricing#muse-video-2.0) | 4–30s output | First frame or up to 20 images, 5 videos and 5 audio clips | 720p with sound, video editing, audio-only references |
 | **MAGI-2** | 20 credits/sec | 4–30s video | Up to 2 endpoint frames or 10 content images | 1080p video billed by output duration |
+| **Seedance 2.6** | 720p 45/sec, 1080p 100/sec, 4K 160/sec | 4–30s | First/last frames or up to 30 content images, plus video and audio references | Generated audio, editing and extension |
 | **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | 4–30s, 480p/720p, generated audio and multimodal references |
 | **Seedance 2.0** | Per-second (Mini 9–16/sec, Fast 13–20/sec, Pro 14–100/sec) | Video, ~2-6min | First/last frame or content reference, plus reference video & audio | Three tiers (Mini / Fast / Pro), up to 4K on Pro, 4–15s, audio, reference video & audio |
@@ -419,6 +420,27 @@ Use `magi-2` for 4–30 seconds of 1080p video. You pay **20 credits per second*
 
 Start with text, endpoint frames or content references. Content references allow up to 10 images, 5 videos and 5 audio clips. Video and audio each have a 30-second total limit.
 
+### Seedance 2.6
+
+`seedance-2-6` generates 4–30 second videos. The default is 4 seconds at 720p with audio enabled. For 480p or a Draft, choose Seedance 2.5.
+
+Use `adaptive` to follow the first frame, or to keep the source framing when editing or extending a clip. Text and content references also accept `16:9`, `4:3`, `1:1`, `3:4`, `9:16` and `21:9`.
+
+- For exact frame control, use a first frame and optional last frame without other references.
+- For content guidance, combine up to 30 images, 10 videos and 10 audio clips. You can also use audio alone with a prompt.
+- Each clip can be 2–30 seconds. Video and audio each have a separate 30-second total. Upload MP4 or MOV up to 200 MiB each, and WAV or MP3 up to 15 MiB each.
+- To edit, use a 4–30 second source and match its duration. To extend, choose the length of the new footage.
+
+For 1080p and 4K, use a player that supports 10-bit HEVC. If the browser preview does not play, download the original video.
+
+| Output | Without reference video | With reference video |
+| --- | --- | --- |
+| 720p | 45 credits/sec | 27 credits/sec |
+| 1080p | 100 credits/sec | 60 credits/sec |
+| 4K | 160 credits/sec | 100 credits/sec |
+
+A 5s video at 720p costs **225 credits**. With a 2s reference video, the 9s billing minimum applies, for **243 credits**. Reference audio is free. The same billing formula applies as for Seedance 2.5 below.
+
 ### Seedance 2.5
 
 | | |
@@ -436,7 +458,7 @@ Start with text, endpoint frames or content references. Content references allow
 | **Audio** | Auto-generated |
 | **Tiers** | None — do not send `tier` |
 
-Seedance 2.5 is the long-duration Seedance model on MeiGen. It supports text-to-video, first/last-frame image-to-video, up to 30 content-reference images, and reference-video continuation. Content images, reference videos and reference audio can all be used in the same request and are three independent budgets. Frame references and reference-video continuation use `adaptive` ratio so the output follows the input media; text-to-video and content-reference requests can use an explicit supported ratio.
+Seedance 2.5 supports text-to-video, first/last-frame image-to-video, up to 30 content-reference images, and reference-video continuation. Content images, reference videos and reference audio can all be used in the same request and are three independent budgets. Frame references and reference-video continuation use `adaptive` ratio so the output follows the input media; text-to-video and content-reference requests can use an explicit supported ratio.
 
 **Editing versus continuation (Seedance 2.5).** To continue a clip, describe what happens next. To edit the existing clip (for example, remove lettering or replace a person), use a 4–30 second source and set `duration` to that source’s rounded whole-second length. If multiple videos could be selected for editing, every source must match the requested duration; using one source avoids ambiguity.
 

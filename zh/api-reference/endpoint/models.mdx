@@ -74,7 +74,7 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
 
   如有 `capabilities.video.durationsByResolution[resolution]`，按所选分辨率读取该列表中的时长。响应未提供分辨率专属列表时，使用 `capabilities.video.outputDuration`。
 
-  `capabilities.video` 下的 `referenceVideo` 和 `referenceAudio` 仅在各自的 `enabled` 为 `true` 时可用。单条时长见 `minSeconds` 和 `maxSeconds`，条数、总时长和单个文件大小上限见 `maxCount`、`maxTotalSeconds` 和 `maxUploadBytes`。
+  `capabilities.video` 下的 `referenceVideo` 和 `referenceAudio` 仅在各自的 `enabled` 为 `true` 时可用。单条时长见 `minSeconds` 和 `maxSeconds`，条数、总时长和单个文件大小上限见 `maxCount`、`maxTotalSeconds` 和 `maxUploadBytes`。 对于 Seedance，`referenceVideo.resolutions` 表示带参考视频时可选的输出分辨率。Seedance 2.6 可以使用 480p 原片生成 720p 及以上的视频。
 
   音频另有 `formats`。`requiresVisualReference` 为 `true` 时，须同时提供参考图或视频。`canCombineWithVideo` 默认为 `true`，为 `false` 时不能同时上传单独的参考音频和视频，视频内置音轨不受影响。音频不增加计费时长。
 
@@ -109,8 +109,8 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
   | `pricingPerSec` | 按秒计费的模型 | 直接生成每秒积分，按分辨率或档位与分辨率查询，再乘以输出时长。 |
   | `pricingPerCall` | 按次计费的模型 | 每次生成消耗的积分，按档位再按 `duration` 查询。 |
   | `pricingPerSecWithVideo` | MiniMax H3、Seedance、HappyWan、Wan 3.0、Muse Video 2.0、MAGI-2、HeyGen | 带参考视频时按分辨率查单价，Seedance 2.0 还需先选档位。HeyGen 读取 `pricingPerSecWithVideo.reference[resolution]`。MAGI-2 读取 `pricingPerSecWithVideo[resolution]`，只计输出秒数。 |
-  | `minBillableTable` | Seedance 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。每段参考视频先四舍五入到整秒，再相加。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
-  | `maxContentReferenceImages` | Seedance 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
+  | `minBillableTable` | Seedance 2.6 / 2.5 / 2.5 Flash / 2.0 | 按输出 `duration` 的最低计费秒数。每段参考视频先四舍五入到整秒，再相加。计费取 `max(参考视频时长总和 + 输出, 最低值)`。 |
+  | `maxContentReferenceImages` | Seedance 2.6 / 2.5 / 2.5 Flash / 2.0 | `content` 模式下的图片上限。首尾帧槽位见 `max_reference_images`。 |
 
   Grok Video 1.5 使用嵌套矩阵 `pricingPerSec[tier][resolution]`。480p / 720p / 1080p 下，当前 Lite 为 4 / 6 / 28，Standard 为 16 / 28 / 50 积分/秒。默认 `lite`、`480p`、4 秒（16 积分）。应读取当前值，不要继续沿用旧的仅按分辨率索引的价格结构。
 
