@@ -43,7 +43,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
-  For GPT Image 2.6, use `gpt-image-2.6` for stills, `gpt-image-2.6-gif` for GIF or `gpt-image-2.6-svg` for SVG. Other examples include `midjourney-v8.1` for images and `heygen-video-1`, `magi-2` or `seedance-2-6` for video.
+  For GPT Image 2.6, use `gpt-image-2.6` for stills, `gpt-image-2.6-gif` for GIF or `gpt-image-2.6-svg` for SVG. Other examples include `midjourney` for images and `heygen-video-1`, `magi-2` or `seedance-2-6` for video.
 
   [Nano Banana 3](/en/features/models#nano-banana-3) uses `nanobanana-3` for 1K, 2K, 4K or 8K flat images with up to 14 references. Editable layers are available on the desktop canvas.
 
@@ -167,14 +167,14 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   Do not send this field for Veo, Grok, or Agnes video models; they do not support content-reference mode. Exceeding a supported limit returns `400` — `frame_reference_limit` in Seedance frame mode or `too_many_references` for content/other per-model limits.
 </ParamField>
 
-<ParamField body="niji7Options" type="object">
-  Advanced Midjourney options use the existing `niji7Options` field. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
+<ParamField body="midjourneyOptions" type="object">
+  Use `modelId="midjourney"` for both standard and Niji images. Choose a version with `version`. An explicit `--v`, `--version`, or `--niji` in the prompt overrides `version`. Use a `resolution` supported by the effective version.
 
-  In a new request, an older version missing from the catalog uses the newest version in its family. Currently, `--v 6.1` uses v9 and `--niji 6` uses Niji 8. Both v7 and Niji 7 remain available. This also applies to `niji7Options.version`.
+  In a new request, an older version missing from the catalog uses the newest version in its family. Currently, `--v 6.1` uses v9 and `--niji 6` uses Niji 8. Both v7 and Niji 7 remain available. This also applies to `midjourneyOptions.version`.
 
   If `sref` or `profile` is confirmed incompatible with the version, MeiGen can retry the same order without that field. Removing a style reference also removes `sw` and `sv`. Each field can be removed once. To recover from an interrupted connection, keep the original parameters and `idempotencyKey`.
 
-  When the catalog lists `"9"`, use `niji7Options.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. For v9 and v8.2, use public HTTPS links for content and style images.
+  When the catalog lists `"9"`, use `midjourneyOptions.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. For v9 and v8.2, use public HTTPS links for content and style images.
 
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
@@ -742,11 +742,11 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 {
   "idempotencyKey": "${REQUEST_ID:?}",
   "prompt": "a warrior princess in an enchanted forest",
-  "modelId": "midjourney-v8.1",
+  "modelId": "midjourney",
   "aspectRatio": "3:4",
   "referenceImages": ["https://example.com/style-ref.jpg"],
   "referenceType": "style",
-  "niji7Options": {
+  "midjourneyOptions": {
     "version": "niji 8",
     "stylize": 300,
     "sw": 500

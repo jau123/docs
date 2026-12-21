@@ -43,7 +43,7 @@ POST /api/generate/v2
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
-  GPT Image 2.6 静态图使用 `gpt-image-2.6`，GIF 使用 `gpt-image-2.6-gif`，SVG 使用 `gpt-image-2.6-svg`。其他图片模型如 `midjourney-v8.1`，视频模型如 `heygen-video-1`、`magi-2` 和 `seedance-2-6`。
+  GPT Image 2.6 静态图使用 `gpt-image-2.6`，GIF 使用 `gpt-image-2.6-gif`，SVG 使用 `gpt-image-2.6-svg`。其他图片模型如 `midjourney`，视频模型如 `heygen-video-1`、`magi-2` 和 `seedance-2-6`。
 
   [Nano Banana 3](/zh/features/models#nano-banana-3) 使用 `nanobanana-3` 生成 1K、2K、4K 或 8K 普通图，最多 14 张参考图。需要可编辑分层时，请使用电脑浏览器中的画布。
 
@@ -164,14 +164,14 @@ POST /api/generate/v2
   Veo、Grok、Agnes 视频模型不要传此字段：它们不支持内容参考模式。超过受支持的上限会返回 `400`——Seedance `frame` 模式为 `frame_reference_limit`，内容参考或其他模型上限为 `too_many_references`。
 </ParamField>
 
-<ParamField body="niji7Options" type="object">
-  Midjourney 高级参数，沿用 `niji7Options` 字段名。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
+<ParamField body="midjourneyOptions" type="object">
+  通用模型和 Niji 都使用 `modelId="midjourney"`，通过 `version` 选择版本。提示词中显式写出的 `--v`、`--version` 或 `--niji` 会覆盖 `version`。使用与最终版本匹配的 `resolution`。
 
-  新请求会将已下架的旧版本升级到同系列最新版。当前 `--v 6.1` 使用 v9，`--niji 6` 使用 Niji 8。v7 和 Niji 7 仍可使用。这个规则也适用于 `niji7Options.version`。
+  新请求会将已下架的旧版本升级到同系列最新版。当前 `--v 6.1` 使用 v9，`--niji 6` 使用 Niji 8。v7 和 Niji 7 仍可使用。这个规则也适用于 `midjourneyOptions.version`。
 
   服务端确认 `sref` 或 `profile` 与当前版本不兼容后，可在同一订单内去掉冲突项重试。风格参考被移除时，相关的 `sw` 和 `sv` 也会移除。每个冲突项最多移除一次。若连接中断，保留原参数和 `idempotencyKey` 查询或恢复原请求。
 
-  当模型列表提供 `"9"` 时，将 `niji7Options.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。v9 和 v8.2 的内容参考图、风格参考图均需使用公开可访问的 HTTPS 链接。
+  当模型列表提供 `"9"` 时，将 `midjourneyOptions.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。v9 和 v8.2 的内容参考图、风格参考图均需使用公开可访问的 HTTPS 链接。
 
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
   | --- | --- | --- | --- | --- |
@@ -739,11 +739,11 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
 {
   "idempotencyKey": "${REQUEST_ID:?}",
   "prompt": "a warrior princess in an enchanted forest",
-  "modelId": "midjourney-v8.1",
+  "modelId": "midjourney",
   "aspectRatio": "3:4",
   "referenceImages": ["https://example.com/style-ref.jpg"],
   "referenceType": "style",
-  "niji7Options": {
+  "midjourneyOptions": {
     "version": "niji 8",
     "stylize": 300,
     "sw": 500

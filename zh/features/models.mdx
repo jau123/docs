@@ -278,7 +278,7 @@ xAI Grok Imagine 2.0 图像模型。同时支持文生图和图生图（最多 3
 
 | | |
 | --- | --- |
-| **Model ID** | `midjourney-v8.1`（固定 API 标识符） |
+| **Model ID** | `midjourney` |
 | **通用模型** | v9、v8.2、v7。当前默认 v9 |
 | **动漫风格** | Niji 8、Niji 7 |
 | **积分** | 1K 每组 10 积分，2K 每组 18 积分 |
@@ -288,7 +288,7 @@ xAI Grok Imagine 2.0 图像模型。同时支持文生图和图生图（最多 3
 
 每组最多 4 张候选图。交付 1–4 张均按一组计费，整组没有可用图片时全额退款。
 
-在生成面板选择**版本**。提示词中的 `--v`、`--version` 或 `--niji` 优先。MCP 和 API 使用 `niji7Options.version`，各版本可选的分辨率见[模型列表](/zh/api-reference/endpoint/models)。
+在生成面板选择**版本**。提示词中的 `--v`、`--version` 或 `--niji` 优先。MCP 和 API 使用 `midjourneyOptions.version`，各版本可选的分辨率见[模型列表](/zh/api-reference/endpoint/models)。
 
 新生成和 Remix 都会把菜单中已下架的旧版本升级到同系列最新版。例如 `--v 6.1` 和 `--v 8.1` 使用 v9，`--niji 6` 使用 Niji 8。`--v 7` 和 `--niji 7` 保留原版本。升级不会改写原作品或提高分辨率。
 
