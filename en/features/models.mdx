@@ -34,6 +34,7 @@ To enhance an existing video, use [Video Enhancement](/en/features/skills#video-
 | **MiniMax H3 HeyGen** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images | Multiple references and native audio |
 | **Muse Video 2.0** | [16 credits/sec](https://www.meigen.ai/pricing#muse-video-2.0) | 4–30s output | First frame or up to 20 images, 5 videos and 5 audio clips | 720p with sound, video editing, audio-only references |
 | **MAGI-2** | 20 credits/sec | 4–30s video | Up to 2 endpoint frames or 10 content images | 1080p video billed by output duration |
+| **Seedance 2.6 Flash** | 480p 10/sec, 720p 20/sec, 1080p 40/sec | 4–30s | First/last frames or up to 10 content images, plus video and audio references | Generated audio, editing and extension |
 | **Seedance 2.6** | 720p 45/sec, 1080p 100/sec, 4K 160/sec | 4–30s | First/last frames or up to 30 content images, plus video and audio references | Generated audio, editing and extension |
 | **Seedance 2.5** | Per-second (480p 18/sec, 720p 39/sec, 1080p 90/sec, 4K 135/sec) | Varies by resolution | First/last frame or content reference, plus reference video & audio | 4–30s, 480p/720p/1080p/4K, generated audio, multi-clip reference video & audio continuation |
 | **Seedance 2.5 Flash** | Per second (480p 14/sec, 720p 30/sec) | Varies by request | Up to 2 first/last frames or 10 content images | 4–30s, 480p/720p, generated audio and multimodal references |
@@ -420,9 +421,28 @@ Use `magi-2` for 4–30 seconds of 1080p video. You pay **20 credits per second*
 
 Start with text, endpoint frames or content references. Content references allow up to 10 images, 5 videos and 5 audio clips. Video and audio each have a 30-second total limit.
 
+### Seedance 2.6 Flash
+
+`seedance-2-6-flash` generates 4–30 seconds of video. The default is 4 seconds at 480p with audio enabled for **40 purchased credits**. Omit `tier` and `draft`.
+
+| Resolution | Without video, per output second | With video, per billable second |
+| --- | ---: | ---: |
+| 480p | 10 | 6 |
+| 720p | 20 | 12 |
+| 1080p | 40 | 24 |
+
+- For exact frame control, send only a first frame and an optional last frame. Use `adaptive` to keep the first frame’s aspect ratio. Text and content references allow either a specific ratio or `adaptive`.
+- Combine up to 10 content images, 5 videos and 5 audio clips. Saved character images count toward the image limit. You can also use an audio clip alone with a prompt.
+- Each clip can be 2–30 seconds. Video and audio each have a separate 30-second total. MP4 or MOV uploads can be up to 200 MB each. WAV or MP3 uploads can be up to 15 MB each. Audio adds no credits. For large WAV files, use `prepareAudio` in the [upload request](/en/api-reference/endpoint/generate).
+- For extension, set `duration` to the length of the new footage. For editing, use a 4–30 second source and match its duration rounded to the nearest second. Both operations keep the source aspect ratio.
+
+With video input, round each clip to the nearest second and cap the sum at 30 input seconds. Add the output duration. Bill the greater of that total and the minimum for the output duration in `minBillableTable`. The minimum is the output duration multiplied by 5/3, rounded up.
+
+At 480p, a 5-second video costs **50 credits** without video input. A 2-second reference raises this to the 9-second minimum, or **54 credits**. Extending a 6-second clip by 5 seconds costs **66 credits** for 11 billable seconds. Editing a 10-second clip costs **120 credits** for 10 input and 10 output seconds.
+
 ### Seedance 2.6
 
-`seedance-2-6` generates 4–30 second videos. The default is 4 seconds at 720p with audio enabled. For 480p or a Draft, choose Seedance 2.5.
+`seedance-2-6` generates 4–30 second videos. The default is 4 seconds at 720p with audio enabled. Seedance 2.6 Flash offers 480p. For Draft, choose Seedance 2.5.
 
 Use `adaptive` to follow the first frame, or to keep the source framing when editing or extending a clip. Text and content references also accept `16:9`, `4:3`, `1:1`, `3:4`, `9:16` and `21:9`.
 

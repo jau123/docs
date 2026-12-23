@@ -43,7 +43,7 @@ POST /api/generate/v2
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
-  GPT Image 2.6 静态图使用 `gpt-image-2.6`，GIF 使用 `gpt-image-2.6-gif`，SVG 使用 `gpt-image-2.6-svg`。其他图片模型如 `midjourney`，视频模型如 `heygen-video-1`、`magi-2` 和 `seedance-2-6`。
+  GPT Image 2.6 静态图使用 `gpt-image-2.6`，GIF 使用 `gpt-image-2.6-gif`，SVG 使用 `gpt-image-2.6-svg`。其他图片模型如 `midjourney`，视频模型如 `heygen-video-1`、`magi-2`、`seedance-2-6-flash` 和 `seedance-2-6`。
 
   [Nano Banana 3](/zh/features/models#nano-banana-3) 使用 `nanobanana-3` 生成 1K、2K、4K 或 8K 普通图，最多 14 张参考图。需要可编辑分层时，请使用电脑浏览器中的画布。
 
@@ -58,7 +58,7 @@ POST /api/generate/v2
 
   - 默认 `auto`（推荐）：为你自动挑选合适的比例。
   - 也可显式指定——必须是 [模型列表](/zh/api-reference/endpoint/models) 返回的 `supported_ratios` 之一。常见图片比例：`1:1`, `3:4`, `4:3`, `16:9`, `9:16`, `21:9`, `5:4`, `4:5`。
-  - Seedance 2.6 和 2.5 使用 `adaptive` 跟随首帧比例，编辑和续写时跟随原视频比例。
+  - Seedance 2.6、2.5 及其 Flash 版使用 `adaptive` 跟随首帧比例，编辑和续写时跟随原视频比例。
   - 文生视频、内容参考和仅参考视频生成时，也可传入支持的具体比例。
   - **Seedance 2.0 上不传 `aspectRatio`（或传了无法识别的取值）都会解析为 `adaptive`。** 纯文生视频没有可供自适应的参考，因此不带参考图/参考视频时请显式指定比例。
 
@@ -75,7 +75,7 @@ POST /api/generate/v2
 <ParamField body="resolution" type="string">
   请选择模型支持的分辨率。省略时使用模型默认值。MiniMax H3 和 HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。Muse Video 2.0 使用 `720p`。
 
-  图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.6 支持 `720p`（默认）、`1080p` 和 `4k`，带参考视频也可选择。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
+  图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.6 Flash 支持 `480p`（默认）、`720p` 和 `1080p`，带参考视频时也可选择。Seedance 2.6 支持 `720p`（默认）、`1080p` 和 `4k`，带参考视频也可选择。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
 
   Veo 3.1 的可用分辨率见[模型列表](/zh/api-reference/endpoint/models)中的 `extra_config.resolutions`。如果模型提供 Lite，可选 `720p`（默认）或 `1080p`。
 
@@ -128,11 +128,11 @@ POST /api/generate/v2
   | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
-  | 2 | MiniMax H3、Seedance 2.6、2.5、2.5 Flash、2.0、HappyWan、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
+  | 2 | MiniMax H3、Seedance 2.6、2.6 Flash、2.5、2.5 Flash、2.0、HappyWan、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
   | 1 | Midjourney、Agnes Image 2.5 Flash、MiniMax H3 HeyGen 和 Muse Video 2.0（首帧）、Grok Video 1.5（**必传**） |
   | 0 | Flux 3 Image Klein、Recraft V4.1 Flash V2 |
 
-  `content` 模式下，Seedance 2.6 和 2.5 最多接受 30 张图，Seedance 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
+  `content` 模式下，Seedance 2.6 和 2.5 最多接受 30 张图，Seedance 2.6 Flash 和 2.5 Flash 最多 10 张，Seedance 2.0 最多 9 张。使用角色时，角色解析出的图片也计入同一上限。
 </ParamField>
 
 <ParamField body="frameReferenceImages" type="string[]">
@@ -150,13 +150,13 @@ POST /api/generate/v2
 
   Muse Video 2.0 最多支持 20 张内容图，可搭配参考视频和音频。
 
-  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.6 和 2.5 最多接受 30 张内容参考图，2.5 Flash 最多 10 张，2.0 最多 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度。
+  HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.6 和 2.5 最多接受 30 张内容参考图，2.6 Flash 和 2.5 Flash 最多 10 张，2.0 最多 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度。
 
   HappyWan 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
-  用于 MiniMax H3、Seedance 2.6、Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0 和 HeyGen 的旧字段 `referenceImages`。HeyGen 的 `frame` 最多 1 张，`content` 最多 9 张；新接入建议使用结构化字段。
+  用于 MiniMax H3、Seedance 2.6、2.6 Flash、Seedance 2.5、Seedance 2.5 Flash、Seedance 2.0 和 HeyGen 的旧字段 `referenceImages`。HeyGen 的 `frame` 最多 1 张，`content` 最多 9 张；新接入建议使用结构化字段。
 
   - `frame`（默认）—— 首/尾帧参考，最多 2 张
   - `content` —— 内容参考，不绑定具体帧位置。当前 API 上限请读 `extra_config.maxContentReferenceImages`
@@ -207,7 +207,7 @@ POST /api/generate/v2
   | MiniMax H3 HeyGen | 5–15 | 5 |
   | Wan 3.0 | 无参考视频时 2–30 | 5 |
   | Seedance 2.6 / 2.5 | 4-30 | 4 |
-  | Seedance 2.5 Flash | 4–30 | 4 |
+  | Seedance 2.6 Flash / 2.5 Flash | 4–30 | 4 |
   | Seedance 2.0 | 4-15 | 4 |
   | Veo 3.1 | 4、6 或 8。提供 Lite 时，1080p 仅支持 8。 | 4。提供 Lite 时，1080p 默认为 8。 |
   | Grok Video 1.5 | 4-15 | 4 |
@@ -224,7 +224,7 @@ POST /api/generate/v2
   - HappyWan 与 Wan 3.0：省略 `tier`，用 `resolution` 选择 480p、720p 或 1080p
   - Grok Video 1.5：`lite`（默认）或 `standard`，两档都必须提供一张首帧图
 
-  Seedance 2.6、2.5 和 2.5 Flash 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
+  Seedance 2.6、2.6 Flash、2.5 和 2.5 Flash 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
 </ParamField>
 
 <ParamField body="wanOptions" type="object">
@@ -274,6 +274,7 @@ POST /api/generate/v2
   | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 1080p，按成片每秒 20 积分 |
   | MiniMax H3 | 最多 3 条 MP4 或 MOV | 1–15 秒 | ≤15 秒 | ≤100 MiB | [按分辨率计费](https://www.meigen.ai/pricing#minimax-h3) |
   | MiniMax H3 HeyGen（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
+  | Seedance 2.6 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200 MB | 480p 6 / 720p 12 / 1080p 24 积分/计费秒 |
   | Seedance 2.6 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200 MiB | 720p 27 / 1080p 60 / 4K 100 积分/秒 |
   | Seedance 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | ≤200 MiB | 480p 11 / 720p 24 / 1080p 54 / 4K 85 积分/秒 |
   | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200 MiB | 480p 9 / 720p 19 积分/秒 |
@@ -294,12 +295,14 @@ POST /api/generate/v2
   **旧字段别名。** 单数形式 `referenceVideo`（字符串）仍然受理，等价于只含一项的 `referenceVideos` 数组，并会长期保留。两者同时传时，`referenceVideo` 必须是 `referenceVideos` 的第一项；其他组合返回 `400` / `invalid_input`。
 </ParamField>
 
-**编辑与续写（Seedance 2.6 和 2.5）。** 续写应描述接下来发生的剧情；去掉文字、替换人物等属于编辑原视频。编辑请使用 4–30 秒的原视频，并把 `duration` 设为原视频四舍五入后的整数秒数。多段视频都可能被选作编辑对象时，每段都必须与所选输出时长一致；使用单段原视频可避免歧义。已失败并退款的任务若需修改输入重做，必须另行授权并使用新请求 ID；结果不确定的提交仍用原 ID 和完全相同的输入恢复。
+**编辑与续写（Seedance 2.6、2.5 及其 Flash 版）。** 续写应描述接下来发生的剧情；去掉文字、替换人物等属于编辑原视频。编辑请使用 4–30 秒的原视频，并把 `duration` 设为原视频四舍五入后的整数秒数。多段视频都可能被选作编辑对象时，每段都必须与所选输出时长一致；使用单段原视频可避免歧义。已失败并退款的任务若需修改输入重做，必须另行授权并使用新请求 ID；结果不确定的提交仍用原 ID 和完全相同的输入恢复。
 
-使用 Seedance 2.6 或 2.5 时，上传 MP4 或 MOV 请传入 `modelId`，单个文件最大 200 MiB。系统会按需转换帧率、编码和尺寸。过宽或过高的画面可能补边，以保留完整构图。
+上传 MP4 或 MOV 时请传入 `modelId`。Seedance 2.6 Flash 每段最大 200 MB，2.6、2.5 和 2.5 Flash 每段最大 200 MiB。系统按需转换帧率、编码和尺寸，过宽或过高的画面会补边以保留完整构图。
+
+Seedance 2.6 Flash 将每段视频时长四舍五入到整秒后相加，输入部分最多计 30 秒。正常时长的素材保持原速。遇到边界处的轻微时长偏差时，系统会按需调整副本的播放速度，保留片尾画面和声音。上传的原件保持不变。
 
 <ParamField body="referenceAudios" type="string[]">
-  请使用[参考素材上传端点](#上传参考视频与音频)返回的 WAV 或 MP3 地址。单个文件的上限见 `capabilities.video.referenceAudio.maxUploadBytes`。Seedance 2.6 和 2.5 每段音频最大 15 MiB，Muse Video 2.0 每段最大 24 MiB。
+  请使用[参考素材上传端点](#上传参考视频与音频)返回的 WAV 或 MP3 地址。单个文件的上限见 `capabilities.video.referenceAudio.maxUploadBytes`。Seedance 2.6 Flash 每段最大 15 MB，2.6、2.5 和 2.5 Flash 每段最大 15 MiB，Muse Video 2.0 每段最大 24 MiB。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
@@ -310,7 +313,7 @@ POST /api/generate/v2
   | MiniMax H3 | 最多 3 条 | 1–15 秒 | ≤15 秒 | 允许 WAV 或 MP3，每条最大 15 MiB，可同时提交参考视频 |
   | MiniMax H3 HeyGen | 最多 3 条 | 1–15 秒 | ≤45 秒 | 不允许，需搭配内容参考图；不能同时提交参考视频 |
   | Seedance 2.6 / 2.5 | 最多 10 条 | 2–30 秒 | ≤30 秒 | 允许 |
-  | Seedance 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
+  | Seedance 2.6 Flash / 2.5 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
   | Seedance 2.0 | 最多 3 条 | 2–15 秒 | ≤15 秒 | 不允许 —— 至少还要 1 张参考图或 1 条参考视频 |
 
   **参考音频秒数不计费**：Seedance 加音频不改变价格；HeyGen 的文本、首帧和内容参考使用相同的分辨率单价，图片数量和音频不额外增加积分。Seedance 只带参考音频、不带参考视频的请求按该模型的**直接生成**每秒单价计费，不走带参考视频的折扣价。
@@ -619,6 +622,8 @@ POST /api/upload/reference-video
 
 <ParamField body="prepareAudio" type="boolean">
   模型支持 WAV 时，可上传 M4A（`audio/mp4`）、OGG（`audio/ogg`）或 FLAC（`audio/flac`）。填写 `modelId`，设置 `kind: "audio"` 和 `prepareAudio: true`。完成 `PUT` 后，再次提交相同的上传请求，增加 `uploadedKey`，值为首次返回的 `key`。将**第二次**返回的 `publicUrl` 填入 `referenceAudios`。
+
+  对于 `seedance-2-6-flash`，高采样率 WAV 也可走这个流程。待转换的 WAV、M4A、OGG 或 FLAC 原件最多 50 MB。用于生成的 WAV 或 MP3 每段仍限 15 MB。转换会保留录音时长，超过 30 秒请先选择要使用的片段。
 </ParamField>
 
 <ParamField body="kind" type="string" default="video">
@@ -769,6 +774,29 @@ JSON
   "idempotencyKey": "82258461-1001-490c-9cf1-d3b937432dbc"
 }
 ```
+
+### Seedance 2.6 Flash 续写 5 秒
+
+```bash
+curl -X POST https://www.meigen.ai/api/generate/v2 \
+  -H "Authorization: Bearer ${MEIGEN_API_TOKEN:?}" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "idempotencyKey": "${REQUEST_ID:?}",
+  "prompt": "Continue the scene as the eagle dives toward a river below",
+  "modelId": "seedance-2-6-flash",
+  "videoOperation": "extend",
+  "videoQuotedCredits": 66,
+  "aspectRatio": "adaptive",
+  "resolution": "480p",
+  "duration": 5,
+  "referenceVideos": ["https://images.meigen.ai/.../eagle-clip.mp4"]
+}
+JSON
+```
+
+请将示例地址换成已上传的 6 秒视频地址。480p 续写 5 秒，输入和输出合计 11 个计费秒，费用上限设为 66 积分。
 
 ### Seedance 2.6 视频生成（文生视频）
 
