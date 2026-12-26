@@ -87,6 +87,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
 <ParamField body="outputSize" type="string">
   For models with `capabilities.imageOutput.customSize`, request an exact PNG size such as `1200x942`. Use an API token and a stable UUID `idempotencyKey`. Respect the listed edge, aspect ratio and pixel limits. Omit `imageMask` and `imageMarkup`. For Nano Banana 3, choose `resolution` and `aspectRatio` instead.
+
+  With Auto, keep “Portrait poster, export at 1080×1920 pixels” in `prompt` and pass `outputSize: "1080x1920"`. Keep the authorized generation tier in `resolution`. Different native canvases can produce the same exported dimensions. Check `imageDelivery.delivered` on completion.
 </ParamField>
 
 <ParamField body="imageQuotedCredits" type="integer">
@@ -96,7 +98,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="imageQuoteId" type="string">
-  On `422 image_confirmation_required`, show the dimensions, resolution and credits from `imageQuote`. Include the smaller export if `keep` is present. After the user chooses, repeat the original inputs and `idempotencyKey`, adding only the selected `imageQuote.id` or `imageQuote.keep.id` as `imageQuoteId`. Get approval again if the quote changes.
+  On `422 image_confirmation_required`, show the dimensions, resolution and credits from `imageQuote`. Include the original-tier option if `keep` is present. It can export the same dimensions with less native detail. After the user chooses, repeat the original inputs and `idempotencyKey`, adding only the selected `imageQuote.id` or `imageQuote.keep.id` as `imageQuoteId`. Get approval again if the quote changes.
 </ParamField>
 
 <ParamField body="quality" type="string">

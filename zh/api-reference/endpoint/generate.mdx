@@ -84,6 +84,8 @@ POST /api/generate/v2
 
 <ParamField body="outputSize" type="string">
   仅当模型返回 `capabilities.imageOutput.customSize` 时，才能按像素指定 PNG 尺寸，例如 `1200x942`。请使用 API Token 和固定的 UUID `idempotencyKey`，遵守目录中的边长、宽高比与像素限制，并省略 `imageMask` 和 `imageMarkup`。Nano Banana 3 请选择 `resolution` 和 `aspectRatio`。
+
+  自动比例下，可在 `prompt` 中写“竖版海报，导出 1080×1920 像素”，同时传 `outputSize: "1080x1920"`。保留已授权的生成档位 `resolution`。相同的导出像素可以来自不同尺寸的原生画布，完成后以 `imageDelivery.delivered` 为准。
 </ParamField>
 
 <ParamField body="imageQuotedCredits" type="integer">
@@ -93,7 +95,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="imageQuoteId" type="string">
-  收到 `422 image_confirmation_required` 时，先展示 `imageQuote` 中的尺寸、分辨率和积分。若有 `keep`，一并展示小尺寸方案。用户选择后，保留原参数和 `idempotencyKey`，只补充所选方案的 `imageQuote.id` 或 `imageQuote.keep.id` 作为 `imageQuoteId`。收到新报价时需重新确认。
+  收到 `422 image_confirmation_required` 时，先展示 `imageQuote` 中的尺寸、分辨率和积分。若有 `keep`，一并展示保留原档的方案。两档可能导出相同尺寸，低档的原生细节可能较少。用户选择后，保留原参数和 `idempotencyKey`，只补充所选方案的 `imageQuote.id` 或 `imageQuote.keep.id` 作为 `imageQuoteId`。收到新报价时需重新确认。
 </ParamField>
 
 <ParamField body="quality" type="string">

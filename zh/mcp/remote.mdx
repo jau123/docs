@@ -210,9 +210,13 @@ MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分�
 
 ## 自定义尺寸与报价
 
-模型提供 `capabilities.imageOutput.customSize` 时，`generate_image` 可传 `outputSize: "1200x942"` 等精确尺寸。仅支持无蒙版、无标注的 PNG。请先保存 UUID `requestId`。可用 `imageQuotedCredits` 限制每张静态图的最高积分。
+使用自动比例时省略 `aspectRatio`。在提示词里保留用户对横竖方向、最终像素和生成档位的要求。仅支持预设比例的模型请按目录选择可用档位。
 
-收到 `image_confirmation_required` 时，先展示 `imageQuote` 与可选的 `keep` 方案。用户选择后，保留 `requestId` 和原参数，仅将所选方案的 `id` 作为 `imageQuoteId` 传回。
+例如，用户要“竖版海报，最终导出 1080×1920 像素”。若模型提供 `capabilities.imageOutput.customSize`，且输出为无蒙版、无标注的 PNG，调用 `generate_image` 时同时传 `outputSize: "1080x1920"`。先保存 UUID `requestId`。可用 `imageQuotedCredits` 限制每张静态图的最高积分。
+
+保留已授权的 `resolution` 和 `quality`。如果用户明确要求先用 2K 生成，再导出指定像素，把这两个要求都写进提示词。需要预览时，沿用相同的 `outputSize`，用 `requestedResolution: "2K"` 比价。按预览返回的档位估价。指定的像素可能在较低档就能满足，也可能需要更高档。只返回档位的预览不能保证交付尺寸。素材尺寸、画面文字、套用的模板和“4K 质感”都不代表用户同意升档。
+
+收到 `image_confirmation_required` 时，一次展示 `imageQuote` 和可选的 `keep` 方案。原价方案可能保持相同的文件尺寸，但原生细节较少，也可能保持构图并导出较小的文件。以返回的档位、像素和积分为准。用户选择后，保留 `requestId` 和原参数，仅将所选方案的 `id` 作为 `imageQuoteId` 传回。
 
 收到 `image_credit_limit_exceeded` 时，请展示 `error.required`。只有用户重新授权后，才能提高 `imageQuotedCredits` 并用**新的** `requestId` 提交。
 

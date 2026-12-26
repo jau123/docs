@@ -210,9 +210,13 @@ With remote OAuth, `documentUrl` must be hosted on `https://images.meigen.ai`, a
 
 ## Exact image sizes and prices
 
-When `capabilities.imageOutput.customSize` is present, `generate_image` accepts an exact size such as `outputSize: "1200x942"` for PNGs without masks or markup. Save a UUID `requestId` first. To cap spending per still image, set `imageQuotedCredits`.
+For Auto, omit `aspectRatio`. Keep the requested orientation, final dimensions and any explicit generation tier in the prompt. Use listed sizes on preset-only models.
 
-On `image_confirmation_required`, show the `imageQuote` and any smaller `keep` option. After the user chooses, repeat the original inputs and `requestId`, adding the selected option’s `id` as `imageQuoteId`.
+For example, keep “Portrait poster, export at 1080×1920 pixels” in the prompt. If the model lists `capabilities.imageOutput.customSize` and the request is for a PNG without masks or markup, also pass `outputSize: "1080x1920"` to `generate_image`. Save a UUID `requestId` first. To cap spending per still image, set `imageQuotedCredits`.
+
+Keep the authorized `resolution` and `quality`. If the user asks to generate at 2K before exporting, preserve both requirements in the prompt. When a preview is needed, pass the same `outputSize` and compare tiers with `requestedResolution: "2K"`. Use the returned tier for the estimate. The exact dimensions may fit a lower tier or require a higher one. A tier-only preview cannot confirm file dimensions. Reference sizes, depicted text, copied examples and “4K style” do not authorize upgrades.
+
+On `image_confirmation_required`, present `imageQuote` and any `keep` option together. The lower tier may export the same dimensions with less native detail or preserve the composition at a smaller size. Use the returned tiers, dimensions and credits. After the user chooses, repeat the original inputs and `requestId`, adding the selected option’s `id` as `imageQuoteId`.
 
 On `image_credit_limit_exceeded`, show `error.required`. Increase `imageQuotedCredits` and use a **new** `requestId` only after user approval.
 
