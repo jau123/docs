@@ -20,7 +20,7 @@ Key 应保存在本地私密配置或密钥管理服务中。示例从本地环�
 | `POST /api/skills/{skill}/run` | Bearer API Key | 提交付费工作流 |
 | `GET /api/skills/status?skill=...&requestId=...` | 提交时使用的同一个 Key | 恢复回执、查询结果 |
 
-请求体为 JSON。每个 `/run` 请求体最多 **32 KiB**，拒绝未知字段，必须带 UUID `requestId`。上传限制单独列在下文。Skill ID 为 `remove-bg`、`product-detail`、`brand-poster`、`white-bg`、`upscale`。
+请求体为 JSON。`white-bg/run` 请求体最多 **400 KiB**，其他 `/run` 请求体最多 **32 KiB**。每次请求必须带 UUID `requestId`，不接受未知字段。上传限制单独列在下文。Skill ID 为 `remove-bg`、`product-detail`、`brand-poster`、`white-bg`、`upscale`。
 
 ## 2. 查询当前契约
 

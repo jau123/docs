@@ -159,13 +159,15 @@ Check [pricing](/en/features/models) for this 2K Standard example. For edits, ad
 
 ## Reference video and audio
 
+Send the same original prompt for preview and generation. Preview accepts up to 64,000 UTF-16 code units. At generation time, reference mentions and required instructions count toward the [model’s text limit](/en/api-reference/endpoint/generate). MeiGen may shorten longer prompts, which can change details. Both HappyWan models accept up to 25,000 characters. Set the output length with `duration`.
+
 For [MiniMax H3](/en/features/models#minimax-h3), send `modelId: "minimax-h3"` and `prompt`. Omit `tier`. Set `duration` to 4–30 seconds at `480p` or `768p`, or 4–15 seconds at `1080p` or `2k`. To animate an image, pass `firstFrame` and optionally `lastFrame`.
 
 Use `upload_reference_media` with `kind: "video"` or `"audio"`, the selected `modelId`, optional `tier`, and a direct HTTPS `sourceUrl`. With the user's permission, import the selected material and pass its returned `mediaUrl` to `referenceVideos` / `referenceAudios`. Remote tools cannot read local paths; host attachments need an accessible download URL (the official ChatGPT plugin accepts its attachment shape directly). Legacy npm 3.4.0 can prepare local files. An arbitrary external URL passed straight to generation is rejected before charging.
 
 Preparing a reference is free and requires a positive purchased-credit balance. Check the model’s file size, format and duration limits. The returned link is public and expires seven days after upload; keep the original file.
 
-Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` for content/style/identity. Pass an empty content array for endpoint-only requests. Check `capabilities.videoInputs`, including tier overrides, for supported roles, counts and mutual exclusions. HappyWan can use `lastFrame` on its own. For other models, supply a first frame when specifying a last frame. Saved characters use content slots and cannot be mixed with strict endpoint frames.
+Use `firstFrame` / `lastFrame` for endpoint frames and `contentReferenceImages` for content/style/identity. Pass an empty content array for endpoint-only requests. Check `capabilities.videoInputs`, including tier overrides, for supported roles, counts and mutual exclusions. HappyWan and HappyWan Prime can use `lastFrame` on its own. For other models, supply a first frame when specifying a last frame. Saved characters use content slots and cannot be mixed with strict endpoint frames.
 
 Extend a 6-second ski clip by 5 seconds at 480p with [Seedance 2.6 Flash](/en/features/models#seedance-2-6-flash). The 11 billable seconds cost **66 credits** at 6 credits per second. Check the price with `preview_generation` and get approval before calling `generate_video`. Replace the sample URL with the uploaded `mediaUrl` and use a new `requestId`. Omit `tier` and `draft`.
 
@@ -198,13 +200,30 @@ When a model accepts WAV, `upload_reference_media` also accepts M4A, OGG and FLA
 
 MAGI-2 (`magi-2`) generates 4–30 seconds at 1080p. Each second of output costs 20 credits. Reference video duration adds no charge.
 
+For [HappyWan Prime](/en/features/models#happywan-prime), check that `list_models` offers `happywan-prime` and omit `tier`. Choose `4k` for SDR or `4k-hdr` for HDR. Both support 17:9. Output and input video are charged separately. Use `preview_generation` to quote requests with clips.
+
+This `generate_video` example limits a 5s 4K HDR output without reference video to 590 credits. Confirm the price and use a fresh `requestId` for each new request.
+
+```json
+{
+  "modelId": "happywan-prime",
+  "prompt": "The camera slowly rises above a misty pine forest at sunrise.",
+  "aspectRatio": "16:9",
+  "resolution": "4k-hdr",
+  "duration": 5,
+  "contentReferenceImages": [],
+  "videoQuotedCredits": 590,
+  "requestId": "5f2ffce7-741a-429d-86ff-5b5bd262c1d6"
+}
+```
+
 For HappyWan and Wan 3.0, choose `happywan` or `wan3.0-video` from `list_models`. Round the sum of reference-video durations up once, then add your output seconds before multiplying by the resolution rate. Wan 3.0 allows up to 30 seconds combined. See [model pricing](/en/features/models) for the full limits.
 
-Omit `wanOptions` in ordinary `generate_video` calls. Both models generate sound and leave the watermark off. HappyWan defaults to MP4, and Wan 3.0 defaults to prompt rewriting and a random seed. For a new video with endpoint frames or content references, you can omit `prompt`.
+Omit `wanOptions` in ordinary `generate_video` calls. All three models generate sound and leave the watermark off. HappyWan and Prime default to MP4, and Wan 3.0 defaults to prompt rewriting and a random seed. For a new video with endpoint frames or content references, you can omit `prompt`.
 
-Set `wanOptions.extensionDirection` to `before`, `after`, or `both`. HappyWan requires this field for custom extension prompts. If omitted with a standard prompt such as `Extend this video`, HappyWan extends after the source. Use the added segment length for single-direction HappyWan extensions, and the full output length including the source for bidirectional HappyWan and all Wan 3.0 extensions.
+Set `wanOptions.extensionDirection` to `before`, `after`, or `both`. Both HappyWan models require this field for custom extension prompts. If omitted with a standard prompt such as `Extend this video`, both HappyWan models extend after the source. Use the added segment length for single-direction HappyWan extensions, and the full output length including the source for bidirectional HappyWan and all Wan 3.0 extensions.
 
-For HappyWan, set `wanOptions.returnLastFrame` to `true` to request a JPEG of the new video's last frame. Read `lastFrameUrl` from the completed result when available, including results returned by `check_generation`. The separate `lastFrame` input sets the ending frame before generation. MOV playback depends on browser support. Use `videoUrl` to access the original file.
+For either HappyWan model, set `wanOptions.returnLastFrame` to `true` to request a JPEG of the new video's last frame. Read `lastFrameUrl` from the completed result when available, including results returned by `check_generation`. The separate `lastFrame` input sets the ending frame before generation. MOV playback depends on browser support. Use `videoUrl` to access the original file.
 
 With remote OAuth, `documentUrl` must be hosted on `https://images.meigen.ai`, and `webpageUrl` is unavailable. The [generation API reference](/en/api-reference/endpoint/generate) lists the supported fields and media constraints.
 

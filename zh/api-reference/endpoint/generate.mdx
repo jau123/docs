@@ -21,7 +21,7 @@ POST /api/generate/v2
 ### 请求体参数
 
 <ParamField body="prompt" type="string">
-  使用 GPT Image 2 或 2.5 时，长提示词可能被缩短。请优先写明关键要求和需要保留的内容。
+  模型接收的文本包含素材引用和必要指令。两款 HappyWan 的上限均为 25,000 个字符，Wan 3.0 为 20,000 个字符。超过所选模型的预算时，MeiGen 会尝试缩写正文，部分细节可能丢失。请明确写出必须保留的要求。若仍提示过长，请精简后重新提交。
 
   描述要生成的图片或视频。使用 API Key 时，按模型支持的参数通过 `referenceImages` 或 `contentReferenceImages` 传入参考图。
 
@@ -33,13 +33,13 @@ POST /api/generate/v2
 
   **HeyGen：** 这些标记用于内容参考，编号越界会在扣点前被拒绝。角色图计入 9 张图片上限。首帧模式不能与内容图、角色、视频或音频混用。
 
-  大多数请求需要提示词。HappyWan 或 Wan 3.0 用首尾帧或内容参考生成新视频时，可省略提示词。Wan 3.0 也支持只传文档或网页。编辑或延长视频时，请附上原片并将 `videoOperation` 设为 `edit` 或 `extend`。编辑时，请描述要做的修改。
+  大多数请求需要提示词。HappyWan、HappyWan Prime 或 Wan 3.0 用首尾帧或内容参考生成新视频时，可省略提示词。Wan 3.0 也支持只传文档或网页。编辑或延长视频时，请附上原片并将 `videoOperation` 设为 `edit` 或 `extend`。编辑时，请描述要做的修改。
 </ParamField>
 
 <ParamField body="modelId" type="string">
   省略时使用默认图片模型。生成视频请传入[模型列表](/zh/api-reference/endpoint/models)中的视频模型 ID。
 
-  [MiniMax H3](/zh/features/models#minimax-h3) 使用 `minimax-h3`。提示词最多 10,000 个字符，无需 `tier`。
+  [MiniMax H3](/zh/features/models#minimax-h3) 使用 `minimax-h3`。模型接收的文本上限为 10,000 个字符，无需 `tier`。
 
   **[模型列表](/zh/api-reference/endpoint/models)是模型 ID 的权威来源。** 模型会不断上新与下线，请在运行时动态解析 ID，不要在自己这边硬编码一份模型清单。该端点返回的所有模型都可用于本端点，API Token 调用同样不受限。
 
@@ -53,6 +53,8 @@ POST /api/generate/v2
 
 <ParamField body="aspectRatio" type="string" default="auto">
   MiniMax H3 默认自动选择画幅，也可指定 `16:9`、`9:16`、`1:1`、`4:3`、`3:4` 或 `21:9`。
+
+  HappyWan Prime 的 `4k` 和 `4k-hdr` 额外支持 `17:9`。编辑和延长视频时用 `adaptive` 保留原片画幅。
 
   生成媒体的宽高比。
 
@@ -74,6 +76,8 @@ POST /api/generate/v2
 
 <ParamField body="resolution" type="string">
   请选择模型支持的分辨率。省略时使用模型默认值。MiniMax H3 和 HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。Muse Video 2.0 使用 `720p`。
+
+  [HappyWan Prime](/zh/features/models#happywan-prime) 使用 `modelId: "happywan-prime"`。可选 `480p`（默认）、`720p`、`1080p`、`4k`（SDR）或 `4k-hdr`（HDR）。直接传分辨率键即可。
 
   图片分辨率取自所选模型的 `extra_config.resolutions`，例如 Nano 3 目录列出 `8K` 时可直接传 `resolution: "8K"`。视频分辨率用 `480p`、`720p`、`1080p` 或 `4k`（小写 k）。Seedance 2.6 Flash 支持 `480p`（默认）、`720p` 和 `1080p`，带参考视频时也可选择。Seedance 2.6 支持 `720p`（默认）、`1080p` 和 `4k`，带参考视频也可选择。Seedance 2.5 支持全部四档，带参考视频也可选择。Seedance 2.0 的 `pro` 档增加 `1080p` 和 `4k`，带 `referenceVideos` 时最高 `1080p`。
 
@@ -130,7 +134,7 @@ POST /api/generate/v2
   | 10 | Seedream 5.5（JPEG/PNG/WebP）、Seedream 5.0 Pro、Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
-  | 2 | MiniMax H3、Seedance 2.6、2.6 Flash、2.5、2.5 Flash、2.0、HappyWan、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
+  | 2 | MiniMax H3、Seedance 2.6、2.6 Flash、2.5、2.5 Flash、2.0、HappyWan、HappyWan Prime、Wan 3.0、MAGI-2 和支持首尾帧的 Veo 3.1 档位（首尾帧） |
   | 1 | Midjourney、Agnes Image 2.5 Flash、MiniMax H3 HeyGen 和 Muse Video 2.0（首帧）、Grok Video 1.5（**必传**） |
   | 0 | Flux 3 Image Klein、Recraft V4.1 Flash V2 |
 
@@ -154,7 +158,7 @@ POST /api/generate/v2
 
   HeyGen 接受最多 9 张内容图（含角色图），与首帧互斥，可在视频和音频中任选一种一起使用。Seedance 2.6 和 2.5 最多接受 30 张内容参考图，2.6 Flash 和 2.5 Flash 最多 10 张，2.0 最多 9 张。内容图可与 `referenceVideos`、`referenceAudios` 和已保存的角色一起使用。图片、视频、音频各有独立额度。角色图共用图片额度。
 
-  HappyWan 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
+  HappyWan 和 HappyWan Prime 最多接受 50 张内容图，Wan 3.0 和 MAGI-2 最多各 10 张。均可搭配参考视频与音频。使用首尾帧时，请通过 `frameReferenceImages` 传入最多 2 张图片，省略内容参考。
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -198,11 +202,11 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="duration" type="number">
-  视频时长(秒)。不传则按该模型自身的默认时长出片与计费:
+  视频时长由 `duration` 参数控制，单位为秒。提示词中的时间描述不会覆盖参数。省略时使用该模型的默认时长生成和计费。
 
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
-  | HappyWan | 2–45 | 5 |
+  | HappyWan 和 HappyWan Prime | 2–45 | 5 |
   | Muse Video 2.0 (`muse-video-2.0`) | 4–30 | 5 |
   | MAGI-2 | 4–30 | 5 |
   | MiniMax H3 | `480p` 和 `768p` 可选 4–30，`1080p` 和 `2k` 可选 4–15 | 5 |
@@ -224,31 +228,34 @@ POST /api/generate/v2
   - Seedance 2.0:`mini`(默认)、`fast` 或 `pro`
   - Veo 3.1：从[模型列表](/zh/api-reference/endpoint/models)读取 `extra_config.tiers` 和 `defaultTier`。提供 Lite 时可省略 `tier` 使用 Lite，也可传 `lite`、`fast` 或 `pro`（Standard）。只有 Fast 和 Pro 时，默认使用 Fast。
   - HappyWan 与 Wan 3.0：省略 `tier`，用 `resolution` 选择 480p、720p 或 1080p
+  - HappyWan Prime 同样省略 `tier`，另支持 `4k` 和 `4k-hdr`。
   - Grok Video 1.5：`lite`（默认）或 `standard`，两档都必须提供一张首帧图
 
   Seedance 2.6、2.6 Flash、2.5 和 2.5 Flash 没有档位，请省略该字段。更高档位画质更好、价格也更高；不传则使用模型默认档，Seedance 2.0 默认为 `mini`。完整价格矩阵见[模型](/zh/features/models)。
 </ParamField>
 
 <ParamField body="wanOptions" type="object">
-  HappyWan（`happywan`）和 Wan 3.0（`wan3.0-video`）的可选高级参数。常规请求可省略整个对象。两个模型都默认生成声音、不加水印。
+  HappyWan（`happywan`）、HappyWan Prime（`happywan-prime`）和 Wan 3.0（`wan3.0-video`）的可选高级参数。常规请求可省略整个对象。三个模型都默认生成声音、不加水印。
 
   | 字段 | 模型 | 取值和默认行为 |
   | --- | --- | --- |
-  | `audio` | 两款均支持 | 布尔值，默认 `true`。 |
-  | `watermark` | 两款均支持 | 布尔值，默认 `false`。 |
-  | `outputFormat` | HappyWan | `mp4`（默认）或 `mov`。 |
-  | `lastFrameOnly` | HappyWan | 设为 `true` 时，把 `frameReferenceImages` 中唯一的一张图用作尾帧。单图默认用作首帧。 |
-  | `returnLastFrame` | HappyWan | 设为 `true` 可请求生成视频尾帧的 JPEG 图片。默认 `false`。 |
+  | `audio` | 三款均支持 | 布尔值，默认 `true`。 |
+  | `watermark` | 三款均支持 | 布尔值，默认 `false`。 |
+  | `outputFormat` | HappyWan 和 HappyWan Prime | `mp4`（默认）或 `mov`。 |
+  | `lastFrameOnly` | HappyWan 和 HappyWan Prime | 设为 `true` 时，把 `frameReferenceImages` 中唯一的一张图用作尾帧。单图默认用作首帧。 |
+  | `returnLastFrame` | HappyWan 和 HappyWan Prime | 设为 `true` 可请求生成视频尾帧的 JPEG 图片。默认 `false`。 |
   | `seed` | Wan 3.0 | `0` 到 `2147483647` 的整数。设为 `-1` 或省略时随机生成种子。 |
   | `promptExtend` | Wan 3.0 | 布尔值，默认 `true`，启用提示词改写。 |
   | `documentUrl` 或 `webpageUrl` | Wan 3.0 | 用于生成新视频的公开 HTTPS 地址，两者选一，无需时均省略。 |
-  | `extensionDirection` | 两款均支持 | 用于续写，`before`、`after` 或 `both`。提示词中的方向应与该值一致。 |
+  | `extensionDirection` | 三款均支持 | 用于续写，`before`、`after` 或 `both`。提示词中的方向应与该值一致。 |
 
   文档或网页占用 Wan 3.0 最多 20 项参考素材中的一项。只可填写一个 URL 字段，并保持提示词改写开启。此类地址不能与首尾帧、视频编辑或视频续写一起使用。委托 OAuth 仅接受托管在 `https://images.meigen.ai` 上的 MeiGen 文档地址，且不支持 `webpageUrl`。
 
-  HappyWan 延长视频时，如果使用自定义提示词，须传入 `extensionDirection`。省略该字段会在扣点前返回 `422` / `video_extension_direction_required`。使用 `Extend this video` 等标准延长提示词时，省略该字段默认向后延长。
+  HappyWan Prime 选择 `4k` 或 `4k-hdr` 时，配合 `outputFormat: "mov"` 和 `watermark: false` 可输出 12 位 ProRes 4444。启用水印会转为 H.265。
 
-  HappyWan 的 `before` 和 `after` 会返回新增片段，`duration` 填新增秒数。选择 `both` 时会返回包含原片的完整片段，`duration` 填总秒数。Wan 3.0 延长视频时也填总秒数。网页的「续写」操作会请你选择向前或向后。通过 REST 或 MCP 可在一次请求中双向延长。
+  两款 HappyWan 延长视频时，如果使用自定义提示词，须传入 `extensionDirection`。省略该字段会在扣点前返回 `422` / `video_extension_direction_required`。使用 `Extend this video` 等标准延长提示词时，省略该字段默认向后延长。
+
+  两款 HappyWan 的 `before` 和 `after` 会返回新增片段，`duration` 填新增秒数。选择 `both` 时会返回包含原片的完整片段，`duration` 填总秒数。Wan 3.0 延长视频时也填总秒数。网页的「续写」操作会请你选择向前或向后。通过 REST 或 MCP 可在一次请求中双向延长。
 </ParamField>
 
 <ParamField body="videoOperation" type="string">
@@ -266,11 +273,12 @@ POST /api/generate/v2
 <ParamField body="referenceVideos" type="string[]">
   为 MiniMax H3 上传视频时，请传 `modelId: "minimax-h3"`。
 
-  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 MiniMax H3、HappyWan、Wan 3.0、Muse Video 2.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
+  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 MiniMax H3、HappyWan、HappyWan Prime、Wan 3.0、Muse Video 2.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
+  | HappyWan Prime | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 参考视频每秒 9 / 17 / 34 / 62 / 62 积分，输出另计，详见[费率表](/zh/features/models#happywan-prime) |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | ≤100MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
   | Muse Video 2.0 | 最多 5 条 | 4–30 秒 | ≤30 秒 | ≤200 MB | 720p，输入与输出合计每秒 16 积分 |
   | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 1080p，按成片每秒 20 积分 |
@@ -290,9 +298,11 @@ POST /api/generate/v2
 
   完整费率和示例见[模型](/zh/features/models)。Seedance 的参考视频、音频与内容参考图是独立预算。**HeyGen** 的 MP4 比例需为 1:4–4:1；按输出秒数＋每段参考视频分别向上取整后的秒数计费，无最低秒数门槛；全部参考素材合计不超过 12 项。视频不能与单独音频同时提交（扣点前返回 `reference_video_audio_conflict`），视频自带音轨可保留。
 
+  **HappyWan Prime** 分别计算输出和参考视频费用。多段参考视频合计后向上取整到秒。720p 输出 10 秒、参考视频 5 秒的总价为 `10 × 28 + 5 × 17 = 365` 积分。参考图片和音频不额外收费。
+
   **MiniMax H3、HappyWan 与 Wan 3.0** 的计费秒数为所选输出秒数，加上所有参考视频时长之和向上取整后的秒数。同一分辨率下，直接生成与带参考视频的每秒费率相同。Wan 3.0 的参考视频总时长向上取整后，再加上输出，须在 30 秒内。超限时请缩短输出时长或参考视频。 请在模型出现在实时目录后再发起请求。
 
-  两款 Wan 模型都要求参考视频每边为 240–4096 像素，宽高比在 1:8 到 8:1 之间。HappyWan 支持 24–60 FPS，Wan 3.0 至少需要 16 FPS。
+  三款 Wan 模型都要求参考视频每边为 240–4096 像素，宽高比在 1:8 到 8:1 之间。HappyWan 和 HappyWan Prime 支持 24–60 FPS，Wan 3.0 至少需要 16 FPS。
 
   **旧字段别名。** 单数形式 `referenceVideo`（字符串）仍然受理，等价于只含一项的 `referenceVideos` 数组，并会长期保留。两者同时传时，`referenceVideo` 必须是 `referenceVideos` 的第一项；其他组合返回 `400` / `invalid_input`。
 </ParamField>
@@ -308,7 +318,7 @@ Seedance 2.6 Flash 将每段视频时长四舍五入到整秒后相加，输入�
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
-  | HappyWan | 最多 10 条 | 2–45 秒 | ≤45 秒 | 允许 |
+  | HappyWan 和 HappyWan Prime | 最多 10 条 | 2–45 秒 | ≤45 秒 | 允许 |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | 允许 |
   | Muse Video 2.0 | 最多 5 条 | 1–30 秒 | ≤150 秒 | 允许 |
   | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | 允许 |
@@ -529,7 +539,7 @@ GET /api/generate/v2/status/:generationId
 <Note>
   - **`aspectRatio`** 是该次生成最终采用的比例（如果你传了 `auto`，这里是实际落地的值）。
   - **`mediaType`** 取值 `image` 或 `video`。视频生成时 `imageUrl/imageUrls` 为 `null`，反之亦然。
-  - HappyWan 设置 `wanOptions.returnLastFrame: true` 后，使用任务所有者的 Bearer Token 查询状态。尾帧可用时，**`lastFrameUrl`** 会提供 JPEG 地址。视频仍通过 `videoUrl` 返回。
+  - 两款 HappyWan 设置 `wanOptions.returnLastFrame: true` 后，使用任务所有者的 Bearer Token 查询状态。尾帧可用时，**`lastFrameUrl`** 会提供 JPEG 地址。视频仍通过 `videoUrl` 返回。
   - Midjourney 通常生成 4 张候选图。`imageUrls` 包含实际可交付的 1 至 4 张图片，`imageUrl` 指向第一张。每组按一次生成计费，部分图片可用时仍收取一次费用。整组都无法交付时退还点数。
   - 使用任务所属账户的 Bearer token 查询已完成的 Midjourney 任务时，`midjourneyVersion` 会返回已记录的实际版本。若 `removedMidjourneyReferences` 列出了 `sref` 或 `profile`，新建 Remix 时请省略相应字段和提示词参数。移除 `sref` 时也应省略风格参考图、`sw` 和 `sv`。恢复同一订单时仍须保留原始输入。
 </Note>
@@ -757,6 +767,23 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }
 }
 JSON
+```
+
+### 使用 HappyWan Prime 生成 4K HDR 视频
+
+按每秒 118 积分计算，这段 5 秒视频需要 590 积分。提交前请通过[模型列表](/zh/api-reference/endpoint/models)核对当前费率。新任务使用新的 `idempotencyKey`，重试同一个请求时沿用原值。
+
+```json
+{
+  "modelId": "happywan-prime",
+  "prompt": "The camera slowly rises above a misty pine forest at sunrise.",
+  "aspectRatio": "16:9",
+  "resolution": "4k-hdr",
+  "duration": 5,
+  "contentReferenceImages": [],
+  "videoQuotedCredits": 590,
+  "idempotencyKey": "25529f3c-76a8-4ab4-973e-398e75ead2ba"
+}
 ```
 
 ### 使用 Muse Video 2.0 编辑视频

@@ -20,7 +20,7 @@ Keep your key in private local configuration or a secret store. The examples rea
 | `POST /api/skills/{skill}/run` | Bearer API key | Submit a paid workflow |
 | `GET /api/skills/status?skill=...&requestId=...` | Same API key as submission | Recover the receipt and query results |
 
-Request bodies are JSON. Each `/run` body is limited to **32 KiB**, rejects unknown fields and requires a UUID `requestId`. Upload has its own limits below. Skill IDs are `remove-bg`, `product-detail`, `brand-poster`, `white-bg`, and `upscale`.
+Request bodies are JSON. The body limit is **400 KiB** for `white-bg/run` and **32 KiB** for other `/run` requests. All require a UUID `requestId` and reject unknown fields. Upload has its own limits below. Skill IDs are `remove-bg`, `product-detail`, `brand-poster`, `white-bg`, and `upscale`.
 
 ## 2. Discover the current contract
 

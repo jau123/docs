@@ -105,6 +105,8 @@ JSON
 
 API 仅使用购买积分。图片通常按张计费，Midjourney 按组计费，每组最多 4 张。视频按秒或按次计费。详见[模型价格](https://www.meigen.ai/pricing)和[计费示例](/zh/features/models)。
 
+[HappyWan Prime](/zh/features/models#happywan-prime) 分开计算输出视频和参考视频的费用。按所选分辨率读取两项费率，多段参考视频合计后向上取整到秒。
+
 ## 错误响应
 
 以下表格面向通用生成。Skills 请遵守[按 code 区分的恢复规则](/zh/api-reference/skills/overview#计费与错误处理)，409 或 5xx 不代表应自动新建付费请求。
@@ -135,7 +137,7 @@ API 仅使用购买积分。图片通常按张计费，Midjourney 按组计费�
 | `first_frame_required` | 400 | 该模型必须提供首帧图 |
 | `reference_video_not_supported` | 400 | 该模型/档位/分辨率不支持参考视频续写 |
 | `invalid_reference_video` | 400 | 请使用可读取的 `https://images.meigen.ai/...` 视频，并核对 `capabilities.video.referenceVideo`。Seedance 2.6 Flash 单段 2–30 秒、最大 200 MB，2.6、2.5 和 2.5 Flash 单段 2–30 秒、最大 200 MiB，2.0 单段 2–15 秒、最大 50 MiB。 |
-| `unsupported_reference_video_frame_rate` | 400 | 参考视频帧率超出模型范围。HappyWan 支持 24–60 FPS，Wan 3.0 至少需要 16 FPS。 |
+| `unsupported_reference_video_frame_rate` | 400 | 参考视频帧率超出模型范围。HappyWan 与 HappyWan Prime 支持 24–60 FPS，Wan 3.0 至少需要 16 FPS。 |
 | `too_many_reference_videos` | 400 | `referenceVideos` 条数超过该模型上限 —— 读 `capabilities.video.referenceVideo.maxCount`（Seedance 2.6 / 2.5 为 10，Seedance 2.6 Flash / 2.5 Flash 为 5，Seedance 2.0 为 3）|
 | `reference_video_total_seconds_exceeded` | 400 | 各条参考视频单独合规，但时长总和超过 `capabilities.video.referenceVideo.maxTotalSeconds`（Seedance 2.6、2.5 及其 Flash 版 为 30 秒，Seedance 2.0 为 15 秒）|
 | `reference_video_audio_conflict` | 400 | 当前模型不能同时使用参考视频与单独的参考音频；移除其中一种，扣点前拒绝。视频自带音轨可保留。 |

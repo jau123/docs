@@ -105,6 +105,8 @@ Refresh the catalog before quoting. If a price changes, show the new total and g
 
 API requests use purchased credits only. Most images are billed per image. Midjourney charges once for a batch of up to four candidates. Videos are billed per second or per request. See [model pricing](https://www.meigen.ai/pricing) and [billing examples](/en/features/models).
 
+[HappyWan Prime](/en/features/models#happywan-prime) charges separately for output and reference video. Look up both rates for the selected resolution and round the total reference duration up once.
+
 ## Error Responses
 
 The table below covers general generation. For Skills, use the [code-specific recovery rules](/en/api-reference/skills/overview#billing-and-errors); a 409 or 5xx is not an instruction to automatically create a new paid request.
@@ -135,7 +137,7 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `first_frame_required` | 400 | This model requires a first-frame image |
 | `reference_video_not_supported` | 400 | This model/tier/resolution doesn't support reference-video continuation |
 | `invalid_reference_video` | 400 | Use a readable `https://images.meigen.ai/...` URL and check `capabilities.video.referenceVideo`. Per clip, Seedance 2.6 Flash accepts 2–30s up to 200 MB. Seedance 2.6, 2.5 and 2.5 Flash accept 2–30s up to 200 MiB. Seedance 2.0 accepts 2–15s up to 50 MiB. |
-| `unsupported_reference_video_frame_rate` | 400 | The frame rate is outside the model’s range. Use 24–60 fps for HappyWan or at least 16 fps for Wan 3.0. |
+| `unsupported_reference_video_frame_rate` | 400 | The frame rate is outside the model’s range. Use 24–60 fps for HappyWan and HappyWan Prime or at least 16 fps for Wan 3.0. |
 | `too_many_reference_videos` | 400 | More `referenceVideos` entries than this model allows — read `capabilities.video.referenceVideo.maxCount` (Seedance 2.6 / 2.5: 10; Seedance 2.6 Flash / 2.5 Flash: 5; Seedance 2.0: 3) |
 | `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.6, 2.5 and both Flash versions: 30s; Seedance 2.0: 15s) |
 | `reference_video_audio_conflict` | 400 | This model cannot combine reference video with separate reference audio; remove one type. Rejected before charging. Embedded video audio is allowed. |

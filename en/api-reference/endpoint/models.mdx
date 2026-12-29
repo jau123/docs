@@ -85,6 +85,8 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
   For `muse-video-2.0`, `reference_plus_output` means output seconds plus each reference video rounded to the nearest second. Only the reference videos count toward the 30-second input limit.
 
   MiniMax H3, HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
+
+  `happywan-prime` sets `capabilities.video.billing.referenceSeconds` to `separate_input_output`. Multiply output seconds by `pricingPerSec` and add the rounded-up total reference video seconds times `pricingPerSecWithVideo`. Look up both rates using the same resolution key. `4k` and `4k-hdr` are distinct. Read `capabilities.videoInputs.aspectRatiosByResolution` for valid ratios.
 </ResponseField>
 
 <ResponseField name="capabilities.imageOutput" type="object">
@@ -112,7 +114,7 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
   | `durations` | Video models | Model-wide values for `duration` in seconds. Check the resolution-specific limits above when present. |
   | `pricingPerSec` | Models with per-second billing | Direct generation rate, keyed by resolution or by tier then resolution. Multiply by output duration. |
   | `pricingPerCall` | Models with per-call billing | Credits per generation, looked up by tier then `duration`. |
-  | `pricingPerSecWithVideo` | MiniMax H3, Seedance, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. |
+  | `pricingPerSecWithVideo` | MiniMax H3, Seedance, HappyWan, HappyWan Prime, Wan 3.0, Muse Video 2.0, MAGI-2, HeyGen | Reference video rate by resolution. Seedance 2.0 also requires a tier. HeyGen uses `pricingPerSecWithVideo.reference[resolution]`. MAGI-2 uses `pricingPerSecWithVideo[resolution]` and bills output seconds only. For Prime this field applies only to the input video. |
   | `minBillableTable` | Seedance 2.6 / 2.6 Flash / 2.5 / 2.5 Flash / 2.0 | Minimum billable seconds keyed by output `duration`. Round each clip to the nearest second. For 2.6 Flash, cap the input sum at 30 seconds. Bill `max(sum of reference video durations + output, minimum)`. |
   | `maxContentReferenceImages` | Seedance 2.6 / 2.6 Flash / 2.5 / 2.5 Flash / 2.0 | Maximum images in `content` mode. First/last-frame slots are listed in `max_reference_images`. |
 

@@ -159,13 +159,15 @@ openclaw mcp login meigen
 
 ## 参考视频与音频
 
+预览与生成请传入相同的原始提示词。预览最多接收 64,000 个 UTF-16 码元。生成时，素材引用与必要指令一同计入[模型文本上限](/zh/api-reference/endpoint/generate)。超过预算会尝试缩写，细节可能变化。两款 HappyWan 的上限均为 25,000 个字符。请用 `duration` 设置输出时长。
+
 用 [MiniMax H3](/zh/features/models#minimax-h3) 生成视频时，传入 `modelId: "minimax-h3"` 和 `prompt`，无需 `tier`。`duration` 在 `480p` 和 `768p` 下可选 4–30 秒，在 `1080p` 和 `2k` 下可选 4–15 秒。图生视频可传 `firstFrame` 和可选的 `lastFrame`。
 
 使用 `upload_reference_media`，传入 `kind: "video"` 或 `"audio"`、选定的 `modelId`、可选 `tier` 和直接 HTTPS `sourceUrl`。经用户允许导入后，将返回的 `mediaUrl` 放入 `referenceVideos`／`referenceAudios`。远程端不能读取本地路径；附件需要客户端可访问的下载网址，官方 ChatGPT 插件可直接接收其附件结构。旧版 npm 3.4.0 可准备本地文件。直接把外部视频／音频网址传给生成会在扣费前被拒绝。
 
 准备参考素材不扣点，但购买积分余额必须大于零。请查看所选模型的文件大小、格式与时长限制。返回的链接可公开访问，上传七天后失效，请保留原始文件。
 
-`firstFrame`／`lastFrame` 表示首尾帧，`contentReferenceImages` 表示内容／风格／身份参考；仅首尾帧时传空内容数组。按 `capabilities.videoInputs` 及档位覆盖设置遵守角色、数量与互斥约束。HappyWan 可以只传 `lastFrame`。其他模型传尾帧时须同时传首帧。已有角色占用内容槽位，不能与严格首尾帧混用。
+`firstFrame`／`lastFrame` 表示首尾帧，`contentReferenceImages` 表示内容／风格／身份参考；仅首尾帧时传空内容数组。按 `capabilities.videoInputs` 及档位覆盖设置遵守角色、数量与互斥约束。HappyWan 与 HappyWan Prime 可以只传 `lastFrame`。其他模型传尾帧时须同时传首帧。已有角色占用内容槽位，不能与严格首尾帧混用。
 
 例如，用 [Seedance 2.6 Flash](/zh/features/models#seedance-2-6-flash) 在 480p 下续写一段 6 秒的滑雪视频。新增 5 秒，输入和输出共 11 秒，每秒 6 积分，共 **66 积分**。先用 `preview_generation` 核价，用户同意后再调用 `generate_video`。请换成上传返回的 `mediaUrl` 和新的 `requestId`，省略 `tier` 和 `draft`。
 
@@ -198,13 +200,30 @@ openclaw mcp login meigen
 
 MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分，参考视频时长不计费。
 
+使用 [HappyWan Prime](/zh/features/models#happywan-prime) 时，先用 `list_models` 确认有 `happywan-prime`，省略 `tier`。`4k` 是 SDR，`4k-hdr` 是 HDR，两档都支持 17:9。输出与参考视频分别计费。带参考视频时，先用 `preview_generation` 确认总价。
+
+以下 `generate_video` 示例按 5 秒 4K HDR、无参考视频计算，上限为 590 积分。实际提交前确认费用，并为新请求生成独立的 `requestId`。
+
+```json
+{
+  "modelId": "happywan-prime",
+  "prompt": "The camera slowly rises above a misty pine forest at sunrise.",
+  "aspectRatio": "16:9",
+  "resolution": "4k-hdr",
+  "duration": 5,
+  "contentReferenceImages": [],
+  "videoQuotedCredits": 590,
+  "requestId": "5f2ffce7-741a-429d-86ff-5b5bd262c1d6"
+}
+```
+
 使用 HappyWan 或 Wan 3.0 时，从 `list_models` 中选择 `happywan` 或 `wan3.0-video`。报价时先将参考视频总时长向上取整一次，再加输出秒数并乘以对应分辨率的费率。Wan 3.0 的参考视频与输出合计最长 30 秒。详细限制见[模型定价](/zh/features/models)。
 
-普通 `generate_video` 请求可省略 `wanOptions`。两款都默认生成声音、不加水印。HappyWan 默认输出 MP4，Wan 3.0 默认改写提示词并使用随机种子。用首尾帧或内容参考生成新视频时，可以省略 `prompt`。
+普通 `generate_video` 请求可省略 `wanOptions`。三款都默认生成声音、不加水印。两款 HappyWan 默认输出 MP4，Wan 3.0 默认改写提示词并使用随机种子。用首尾帧或内容参考生成新视频时，可以省略 `prompt`。
 
-通过 `wanOptions.extensionDirection` 选择向前（`before`）、向后（`after`）或双向（`both`）延长。HappyWan 使用自定义延长提示词时须传此字段。使用 `Extend this video` 等标准提示词时，省略该字段默认向后延长。HappyWan 单向延长的时长填新增秒数，HappyWan 双向延长和 Wan 3.0 延长的时长填包含原片的输出总秒数。
+通过 `wanOptions.extensionDirection` 选择向前（`before`）、向后（`after`）或双向（`both`）延长。两款 HappyWan 使用自定义延长提示词时须传此字段。使用 `Extend this video` 等标准提示词时，省略该字段默认向后延长。两款 HappyWan 单向延长时填写新增秒数，双向延长时填写包含原片的总秒数。Wan 3.0 的所有延长方向均填写总秒数。
 
-用 HappyWan 时，可将 `wanOptions.returnLastFrame` 设为 `true`，请求返回生成视频尾帧的 JPEG。尾帧可用时，从任务完成结果的 `lastFrameUrl` 读取，也可通过 `check_generation` 查询。生成前可另用 `lastFrame` 指定输入尾帧。MOV 能否播放取决于浏览器，可通过 `videoUrl` 获取原文件。
+用 HappyWan 或 HappyWan Prime 时，可将 `wanOptions.returnLastFrame` 设为 `true`，请求返回生成视频尾帧的 JPEG。尾帧可用时，从任务完成结果的 `lastFrameUrl` 读取，也可通过 `check_generation` 查询。生成前可另用 `lastFrame` 指定输入尾帧。MOV 能否播放取决于浏览器，可通过 `videoUrl` 获取原文件。
 
 远程 OAuth 下，`documentUrl` 必须托管在 `https://images.meigen.ai`，且不支持 `webpageUrl`。完整字段和素材约束见[生成 API 参考](/zh/api-reference/endpoint/generate)。
 

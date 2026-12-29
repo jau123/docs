@@ -29,6 +29,7 @@ To enhance an existing video, use [Video Enhancement](/en/features/skills#video-
 | **Recraft V4.1 Flash V2** | 2 | Varies by request | None | 1K text-to-image generation |
 | **Agnes Image 2.5 Flash** | 1 | Fast (~30s) | 1 | Cheapest model, high-volume drafts, covered by daily free credits |
 | **HappyWan** | 10–40 credits/sec | 2–45s output | Up to 2 endpoint frames or 50 content images, with video and audio reference support | 1080p, generated audio, prompt-directed camera movement |
+| [**HappyWan Prime**](#happywan-prime) | 14–118 credits/sec of output, plus reference video | 2–45s output | Up to 2 endpoint frames or 50 content images, with video and audio reference support | Faster generation, up to 4K HDR |
 | **Wan 3.0** | 10–40 credits/sec | 2–30s output | Up to 2 endpoint frames or 10 content images, with video and audio reference support | 1080p, generated audio, flexible multimodal references |
 | [**MiniMax H3**](#minimax-h3) | [2–16 credits/sec](https://www.meigen.ai/pricing#minimax-h3) | 4–30s video | First and optional last frame or 9 content images | Animate a still, guide motion with video and sound |
 | **MiniMax H3 HeyGen** | 4–32 credits/sec | 5–15s video | One first frame or 9 content images | Multiple references and native audio |
@@ -330,6 +331,24 @@ The cheapest model on MeiGen at 1 credit per image, and the only basic-tier **im
 ---
 
 ## Video Models
+
+<a id="happywan-prime" />
+
+### HappyWan Prime
+
+`happywan-prime` generates faster and supports 4K and 4K HDR. The default 5s output at 480p costs **70 purchased credits**. It shares HappyWan’s frame, content, audio, editing and extension options. Outputs can run 2–45s and reference videos have their own 45s total limit.
+
+Use `4k` for SDR or `4k-hdr` for HDR. Both offer the cinematic 17:9 aspect ratio. Lower resolutions use SDR. Edits and extensions keep the source framing.
+
+| Resolution key | Output credits/sec | Reference video credits/sec |
+| --- | ---: | ---: |
+| `480p` | 14 | 9 |
+| `720p` | 28 | 17 |
+| `1080p` | 56 | 34 |
+| `4k` | 102 | 62 |
+| `4k-hdr` | 118 | 62 |
+
+Add the reference video lengths and round up once to a whole second. Charge output and reference video separately. Images and audio add no charge. For a 10s 720p output with 2.1s and 2.3s reference clips, the total is **10 × 28 + 5 × 17 = 365 credits**. Check the [live catalog](/en/api-reference/endpoint/models) for availability and rates.
 
 ### HappyWan and Wan 3.0
 

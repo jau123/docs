@@ -21,7 +21,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 ### Body Parameters
 
 <ParamField body="prompt" type="string">
-  Long prompts for GPT Image 2 and 2.5 may be shortened. Put key instructions and details to preserve first.
+  Reference mentions and required instructions count toward the model’s text limit. Both HappyWan models accept up to 25,000 characters. Wan 3.0 accepts up to 20,000. If the text exceeds the selected model’s budget, MeiGen tries to shorten the prompt. Some details may be lost, so state essential requirements clearly. If you still see a length error, shorten your prompt and resubmit.
 
   Describe the image or video. With an API key, pass reference images using `referenceImages` or `contentReferenceImages` as supported by the model.
 
@@ -33,13 +33,13 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   **HeyGen:** Use these mentions for content references. An out-of-range mention is rejected before charging. Character images count toward the 9-image limit. Use first-frame mode separately from content images, characters, video and audio.
 
-  Most requests require a prompt. For HappyWan or Wan 3.0, you can omit it when generating a new video from endpoint frames or content references. Wan 3.0 also allows a document or webpage without a prompt. For video editing or extension, attach the source video and set `videoOperation` to `edit` or `extend`. Describe the desired change when editing.
+  Most requests require a prompt. For HappyWan, HappyWan Prime, or Wan 3.0, you can omit it when generating a new video from endpoint frames or content references. Wan 3.0 also allows a document or webpage without a prompt. For video editing or extension, attach the source video and set `videoOperation` to `edit` or `extend`. Describe the desired change when editing.
 </ParamField>
 
 <ParamField body="modelId" type="string">
   Omitting this field selects the default image model. For video, pass a video model ID from [List Models](/en/api-reference/endpoint/models).
 
-  For [MiniMax H3](/en/features/models#minimax-h3), use `minimax-h3` and a prompt of up to 10,000 characters. Omit `tier`.
+  For [MiniMax H3](/en/features/models#minimax-h3), use `minimax-h3` and omit `tier`. The model accepts up to 10,000 characters including references and instructions.
 
   **[List Models](/en/api-reference/endpoint/models) is the authoritative source for valid IDs.** Models are added and retired over time, so resolve IDs at runtime rather than hard-coding a copy of the catalogue. Every model that endpoint returns can be used here, including with an API token.
 
@@ -53,6 +53,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
 <ParamField body="aspectRatio" type="string" default="auto">
   MiniMax H3 uses Auto by default. You can also specify `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `21:9`.
+
+  HappyWan Prime supports `17:9` at `4k` and `4k-hdr` only. Use `adaptive` for edits and extensions to preserve the source framing.
 
   The aspect ratio for the generated output.
 
@@ -75,6 +77,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
 <ParamField body="resolution" type="string">
   Choose a resolution offered by the selected model. Omitting it uses the model default. MiniMax H3 and HeyGen offer `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
+
+  For [HappyWan Prime](/en/features/models#happywan-prime), set `modelId` to `happywan-prime`. Choose `480p` (default), `720p`, `1080p`, `4k` (SDR) or `4k-hdr` (HDR). The resolution key includes the dynamic range.
 
   Choose an image resolution from the model’s `extra_config.resolutions`. For example, pass `resolution: "8K"` when Nano 3 lists that tier. Video models use `480p`, `720p`, `1080p`, or `4k` (lowercase `k`). Seedance 2.6 Flash accepts `480p` (default), `720p` and `1080p` with or without reference video. Seedance 2.6 accepts `720p` (default), `1080p` and `4k` with or without reference video. Seedance 2.5 supports all four video resolutions, including with reference video. Seedance 2.0 adds `1080p` and `4k` on `pro`, with a `1080p` ceiling for `referenceVideos`.
 
@@ -133,7 +137,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | 10 | Seedream 5.5 (JPEG/PNG/WebP), Seedream 5.0 Pro, Seedream 4.5 |
   | 3 | Grok Imagine Image 2.0 |
   | 2 | GPT Image 2.6 GIF / SVG |
-  | 2 | First and last frames for MiniMax H3, Seedance 2.6, 2.6 Flash, 2.5, 2.5 Flash, 2.0, HappyWan, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
+  | 2 | First and last frames for MiniMax H3, Seedance 2.6, 2.6 Flash, 2.5, 2.5 Flash, 2.0, HappyWan, HappyWan Prime, Wan 3.0, MAGI-2 and compatible Veo 3.1 tiers |
   | 1 | Midjourney, Agnes Image 2.5 Flash, MiniMax H3 HeyGen and Muse Video 2.0 (first frame), Grok Video 1.5 (**required**) |
   | 0 | Flux 3 Image Klein, Recraft V4.1 Flash V2 |
 
@@ -157,7 +161,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   HeyGen accepts up to 9 content images (including character images), separate from first-frame mode; these may accompany video **or** audio, never both. For Seedance, the content image limit is 30 for Seedance 2.6 and 2.5, 10 for Seedance 2.6 Flash and 2.5 Flash, or 9 for Seedance 2.0. You can combine content images with `referenceVideos`, `referenceAudios`, and saved characters. Image, video and audio limits are independent. Saved characters share the image budget.
 
-  HappyWan accepts up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
+  HappyWan and HappyWan Prime accept up to 50 content images. Wan 3.0 and MAGI-2 each accept up to 10. You can include reference videos and audio. To specify the first or last frame, use `frameReferenceImages` with up to two images and omit content references.
 </ParamField>
 
 <ParamField body="referenceMode" type="string" default="frame">
@@ -201,11 +205,11 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="duration" type="number">
-  Video duration in seconds. If omitted, the model renders and bills at its own default length:
+  Set `duration` in seconds. Time cues in the prompt do not override this setting. If omitted, the model uses its default length for generation and billing.
 
   | Model | Accepted values | Default |
   | --- | --- | --- |
-  | HappyWan | 2–45 | 5 |
+  | HappyWan and HappyWan Prime | 2–45 | 5 |
   | Muse Video 2.0 (`muse-video-2.0`) | 4–30 | 5 |
   | MAGI-2 | 4–30 | 5 |
   | MiniMax H3 | 4–30 at `480p` or `768p`, 4–15 at `1080p` or `2k` | 5 |
@@ -227,31 +231,34 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   - Seedance 2.0: `mini` (default), `fast` or `pro`
   - Veo 3.1: read `extra_config.tiers` and `defaultTier` from [List Models](/en/api-reference/endpoint/models). When Lite is offered, omit `tier` for Lite or specify `lite`, `fast`, or `pro` (Standard). In the Fast/Pro configuration, Fast is the default.
   - HappyWan and Wan 3.0: omit `tier`, use `resolution` (480p, 720p or 1080p)
+  - For HappyWan Prime, omit `tier`. You can also select `4k` or `4k-hdr`.
   - Grok Video 1.5: `lite` (default) or `standard`; both require one first-frame image
 
   Omit `tier` for Seedance 2.6, 2.6 Flash, 2.5 and 2.5 Flash. Seedance 2.0 defaults to `mini`. See [Models](/en/features/models) for the full pricing matrix.
 </ParamField>
 
 <ParamField body="wanOptions" type="object">
-  Optional advanced settings for HappyWan (`happywan`) and Wan 3.0 (`wan3.0-video`). Omit the object for most requests. Both models generate sound and leave the watermark off by default.
+  Optional advanced settings for HappyWan (`happywan`), HappyWan Prime (`happywan-prime`) and Wan 3.0 (`wan3.0-video`). Omit the object for most requests. All three models generate sound and leave the watermark off by default.
 
   | Field | Models | Values and defaults |
   | --- | --- | --- |
-  | `audio` | Both | Boolean. Defaults to `true`. |
-  | `watermark` | Both | Boolean. Defaults to `false`. |
-  | `outputFormat` | HappyWan | `mp4` (default) or `mov`. |
-  | `lastFrameOnly` | HappyWan | Set to `true` to use the sole image in `frameReferenceImages` as the ending frame. A single frame is the opening frame by default. |
-  | `returnLastFrame` | HappyWan | Set to `true` to request a JPEG of the generated video's last frame. Defaults to `false`. |
+  | `audio` | All three | Boolean. Defaults to `true`. |
+  | `watermark` | All three | Boolean. Defaults to `false`. |
+  | `outputFormat` | HappyWan and HappyWan Prime | `mp4` (default) or `mov`. |
+  | `lastFrameOnly` | HappyWan and HappyWan Prime | Set to `true` to use the sole image in `frameReferenceImages` as the ending frame. A single frame is the opening frame by default. |
+  | `returnLastFrame` | HappyWan and HappyWan Prime | Set to `true` to request a JPEG of the generated video's last frame. Defaults to `false`. |
   | `seed` | Wan 3.0 | Integer from `0` through `2147483647`, or `-1` for a random seed. Omit for a random seed. |
   | `promptExtend` | Wan 3.0 | Boolean. Defaults to `true` for prompt rewriting. |
   | `documentUrl` or `webpageUrl` | Wan 3.0 | One public HTTPS URL for a new video. Leave both out if unused. |
-  | `extensionDirection` | Both | `before`, `after`, or `both` for video extension. Keep any direction in the prompt consistent with this field. |
+  | `extensionDirection` | All three | `before`, `after`, or `both` for video extension. Keep any direction in the prompt consistent with this field. |
 
   A document or webpage uses one slot in Wan 3.0's 20-item reference limit. Use only one of these URL fields and keep prompt rewriting on. These URLs cannot be combined with endpoint frames, video editing, or video extension. Delegated OAuth accepts only a hosted MeiGen document URL on `https://images.meigen.ai` and does not accept `webpageUrl`.
 
-  A HappyWan extension with a custom prompt requires `extensionDirection`. Omitting it returns `422` / `video_extension_direction_required` before charging. For a standard extension such as `Extend this video`, omitting the field defaults to `after`.
+  For 4K ProRes 4444 on HappyWan Prime, use `4k` or `4k-hdr` with `outputFormat: "mov"` and `watermark: false`. Adding a watermark converts the video to H.265.
 
-  For HappyWan, `before` and `after` return the added segment, and `duration` specifies that segment's length. With `both`, the result includes the source clip, and `duration` specifies the full output length. Wan 3.0 also uses the full output length when extending a video. On the website, the Extend action asks you to choose before or after the source. Use REST or MCP to extend both ends in one request.
+  An extension on either HappyWan model with a custom prompt requires `extensionDirection`. Omitting it returns `422` / `video_extension_direction_required` before charging. For a standard extension such as `Extend this video`, omitting the field defaults to `after`.
+
+  For both HappyWan models, `before` and `after` return the added segment, and `duration` specifies that segment's length. With `both`, the result includes the source clip, and `duration` specifies the full output length. Wan 3.0 also uses the full output length when extending a video. On the website, the Extend action asks you to choose before or after the source. Use REST or MCP to extend both ends in one request.
 </ParamField>
 
 <ParamField body="videoOperation" type="string">
@@ -269,11 +276,12 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="referenceVideos" type="string[]">
   When uploading a video for MiniMax H3, pass `modelId: "minimax-h3"`.
 
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including MiniMax H3, HappyWan, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including MiniMax H3, HappyWan, HappyWan Prime, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
   | HappyWan | up to 10 | 2–45s | ≤45s | ≤200MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
+  | HappyWan Prime | up to 10 | 2–45s | ≤45s | ≤200MB | 9 / 17 / 34 / 62 / 62 credits per input second, plus output. See [rates by resolution](/en/features/models#happywan-prime). |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | Muse Video 2.0 | up to 5 | 4–30s | ≤30s | ≤200 MB | 720p, 16 credits/sec for input and output |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
@@ -293,9 +301,11 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   See [Models](/en/features/models) for the complete rate tables and examples. Seedance reference videos, audio and content images have separate budgets. **HeyGen:** MP4 aspect ratio must be 1:4–4:1; bill output seconds + each video’s seconds rounded up, with no minimum floor. At most 12 references total; do not combine video with separate audio (`reference_video_audio_conflict`, rejected before charge). Video-embedded audio is allowed.
 
+  **HappyWan Prime** charges for output and reference video separately. Round the total reference length up once. At 720p, a 10s output with 5s of reference video costs `10 × 28 + 5 × 17 = 365` credits. Reference images and audio add no charge.
+
   **MiniMax H3, HappyWan and Wan 3.0.** Bill the selected output seconds plus the sum of reference-video durations rounded up once. Direct and with-video rates are equal for each resolution. For Wan 3.0, the same sum plus output must fit within 30 seconds after rounding. Reduce the output duration or shorten the reference videos if the request exceeds that limit. Send requests only when the model appears in the live catalog.
 
-  Both Wan models require reference videos to measure 240–4096 pixels per side and have an aspect ratio between 1:8 and 8:1. HappyWan accepts 24–60 fps. Wan 3.0 requires at least 16 fps.
+  All three Wan models require reference videos to measure 240–4096 pixels per side and have an aspect ratio between 1:8 and 8:1. HappyWan and HappyWan Prime accept 24–60 fps. Wan 3.0 requires at least 16 fps.
 
   **Legacy alias.** The singular `referenceVideo` (a plain string) is still accepted and is treated as a one-element `referenceVideos` array; it will keep working indefinitely. If you send both, `referenceVideo` must be the first element of `referenceVideos` — any other combination returns `400` / `invalid_input`.
 </ParamField>
@@ -311,7 +321,7 @@ Seedance 2.6 Flash rounds each input clip to the nearest second and caps the sum
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
-  | HappyWan | up to 10 | 2–45s | ≤45s | Allowed |
+  | HappyWan and HappyWan Prime | up to 10 | 2–45s | ≤45s | Allowed |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | Allowed |
   | Muse Video 2.0 | up to 5 | 1–30s | ≤150s | Allowed |
   | MAGI-2 | up to 5 | 2–30s | ≤30s | Allowed |
@@ -532,7 +542,7 @@ If `imageDelivery` is present, compare `requested` with `delivered`. When `fallb
 <Note>
   - **`aspectRatio`** is the final ratio applied to this generation (if you passed `auto`, this is the value that was actually used).
   - **`mediaType`** is `image` or `video`. For video generations `imageUrl/imageUrls` are `null`, and vice versa.
-  - For HappyWan with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
+  - For either HappyWan model with `wanOptions.returnLastFrame: true`, poll with the generation owner's Bearer token to receive **`lastFrameUrl`** when the JPEG is available. The video remains in `videoUrl`.
   - Midjourney usually returns four candidates. `imageUrls` contains the one to four usable images, and `imageUrl` points to the first. Each group costs one generation, even when only some candidates are usable. If none can be delivered, the credits are refunded.
   - When you check a completed Midjourney order with its owner’s Bearer token, `midjourneyVersion` gives the version used, if recorded. If `removedMidjourneyReferences` lists `sref` or `profile`, leave those fields and their inline flags out of a new Remix. For `sref`, also omit the style image, `sw` and `sv`. Keep the original inputs when recovering the same order.
 </Note>
@@ -760,6 +770,23 @@ curl -X POST https://www.meigen.ai/api/generate/v2 \
   }
 }
 JSON
+```
+
+### Generate a 4K HDR video with HappyWan Prime
+
+At 118 credits per second, this 5-second video costs 590 credits. Check the current rate in [Models](/en/api-reference/endpoint/models) and use a fresh `idempotencyKey` for each new generation. Keep the same key when retrying the same request.
+
+```json
+{
+  "modelId": "happywan-prime",
+  "prompt": "The camera slowly rises above a misty pine forest at sunrise.",
+  "aspectRatio": "16:9",
+  "resolution": "4k-hdr",
+  "duration": 5,
+  "contentReferenceImages": [],
+  "videoQuotedCredits": 590,
+  "idempotencyKey": "25529f3c-76a8-4ab4-973e-398e75ead2ba"
+}
 ```
 
 ### Edit a video with Muse Video 2.0
