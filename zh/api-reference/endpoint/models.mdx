@@ -86,6 +86,8 @@ GPT Image 2.6 的 GIF 和 SVG 按所选模型的 `extra_config.pricing[extra_con
 
   MiniMax H3、HappyWan 与 Wan 3.0 按输出秒数加上参考视频总时长向上取整后的秒数计费。费率取对应分辨率档，且 Wan 3.0 的参考视频与输出合计最长 30 秒。详情见[模型定价](/zh/features/models)。 请在模型出现在实时目录后再发起请求。
 
+  `magi-2` 默认 540p、5 秒，共 25 积分。`capabilities.videoInputs.frameImages.promptOptionalResolutions` 列出提供首帧时可省略提示词的分辨率，目前仅有 `1080p`。
+
   `happywan-prime` 使用 `capabilities.video.billing.referenceSeconds = "separate_input_output"`。所选分辨率下，输出秒数乘 `pricingPerSec`，再加参考视频总时长向上取整后乘 `pricingPerSecWithVideo`。`4k` 和 `4k-hdr` 是两个独立的分辨率键。按 `capabilities.videoInputs.aspectRatiosByResolution` 获得可选画幅。
 </ResponseField>
 

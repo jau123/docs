@@ -21,6 +21,8 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 ### Body Parameters
 
 <ParamField body="prompt" type="string">
+  For **MAGI-2**, a prompt is required at 540p and 720p. You can omit it only at 1080p with a first frame.
+
   Reference mentions and required instructions count toward the model’s text limit. Both HappyWan models accept up to 25,000 characters. Wan 3.0 accepts up to 20,000. If the text exceeds the selected model’s budget, MeiGen tries to shorten the prompt. Some details may be lost, so state essential requirements clearly. If you still see a length error, shorten your prompt and resubmit.
 
   Describe the image or video. With an API key, pass reference images using `referenceImages` or `contentReferenceImages` as supported by the model.
@@ -76,7 +78,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Choose a resolution offered by the selected model. Omitting it uses the model default. MiniMax H3 and HeyGen offer `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 uses `1080p`. Muse Video 2.0 uses `720p`.
+  Choose a resolution offered by the selected model. Omitting it uses the model default. MiniMax H3 and HeyGen offer `480p` (default), `768p`, `1080p` or `2k` (lowercase k). MAGI-2 offers `540p` (default), `720p` and `1080p`. Muse Video 2.0 uses `720p`.
 
   For [HappyWan Prime](/en/features/models#happywan-prime), set `modelId` to `happywan-prime`. Choose `480p` (default), `720p`, `1080p`, `4k` (SDR) or `4k-hdr` (HDR). The resolution key includes the dynamic range.
 
@@ -284,7 +286,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | HappyWan Prime | up to 10 | 2–45s | ≤45s | ≤200MB | 9 / 17 / 34 / 62 / 62 credits per input second, plus output. See [rates by resolution](/en/features/models#happywan-prime). |
   | Wan 3.0 | up to 5 | 1–15s | ≤15s | ≤100MB | 480p 10 / 720p 20 / 1080p 40 credits/sec |
   | Muse Video 2.0 | up to 5 | 4–30s | ≤30s | ≤200 MB | 720p, 16 credits/sec for input and output |
-  | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 1080p, 20 credits per output second |
+  | MAGI-2 | up to 5 | 2–30s | ≤30s | ≤200MB | 5 / 10 / 20 credits per output second at 540p / 720p / 1080p |
   | MiniMax H3 | up to 3 MP4 or MOV files | 1–15s | ≤15s | ≤100 MiB | [Rate by resolution](https://www.meigen.ai/pricing#minimax-h3) |
   | MiniMax H3 HeyGen (when enabled) | up to 3 | 1–5s, strict | ≤15s | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 credits/sec |
   | Seedance 2.6 Flash | up to 5 | 2–30s | ≤30s | ≤200 MB | 480p 6 / 720p 12 / 1080p 24 credits/billable second |

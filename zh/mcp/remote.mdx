@@ -198,7 +198,9 @@ openclaw mcp login meigen
 
 模型接受 WAV 时，`upload_reference_media` 也可导入 M4A、OGG 和 FLAC。
 
-MAGI-2（`magi-2`）支持 4–30 秒的 1080p 视频。每秒成片 20 积分，参考视频时长不计费。
+[MAGI-2](/zh/features/models#magi-2)（`magi-2`）支持 4–30 秒。`540p`（默认）、`720p`、`1080p` 每秒成片分别消耗 **5、10、20 积分**，参考视频时长不计费。`generate_video` 省略分辨率和时长时使用 540p、5 秒，共 25 积分。
+
+用 `preview_generation` 报价时无需附上视频提示词。调用 `generate_video` 时，传入完整提示词和用户批准的积分上限 `videoQuotedCredits`，没有参考视频也可以设置上限。仅选择 1080p 并提供首帧时可以省略提示词。首尾帧与内容参考不能混用。
 
 使用 [HappyWan Prime](/zh/features/models#happywan-prime) 时，先用 `list_models` 确认有 `happywan-prime`，省略 `tier`。`4k` 是 SDR，`4k-hdr` 是 HDR，两档都支持 17:9。输出与参考视频分别计费。带参考视频时，先用 `preview_generation` 确认总价。
 

@@ -198,7 +198,9 @@ If you receive `video_confirmation_required`, show the options and prices. After
 
 When a model accepts WAV, `upload_reference_media` also accepts M4A, OGG and FLAC.
 
-MAGI-2 (`magi-2`) generates 4–30 seconds at 1080p. Each second of output costs 20 credits. Reference video duration adds no charge.
+[MAGI-2](/en/features/models#magi-2) (`magi-2`) supports 4–30 seconds. `540p` (default), `720p` and `1080p` cost **5, 10 and 20 credits per output second**, respectively. Reference video duration adds no charge. If you omit resolution and duration in `generate_video`, the default is 540p for 5 seconds at 25 credits.
+
+For `preview_generation`, omit the video prompt. Pass the full prompt and the approved `videoQuotedCredits` to `generate_video`, even without a reference clip. You can omit the prompt only at 1080p with a first frame. Use endpoint frames or content references separately.
 
 For [HappyWan Prime](/en/features/models#happywan-prime), check that `list_models` offers `happywan-prime` and omit `tier`. Choose `4k` for SDR or `4k-hdr` for HDR. Both support 17:9. Output and input video are charged separately. Use `preview_generation` to quote requests with clips.
 

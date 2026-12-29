@@ -86,6 +86,8 @@ For [Midjourney](/en/features/models#midjourney), `extra_config.pricing[resoluti
 
   MiniMax H3, HappyWan and Wan 3.0 charge output seconds plus the total reference-video duration rounded up once. Use the per-resolution rate and apply Wan 3.0’s 30s combined limit. See [model pricing](/en/features/models). Send requests only when the model appears in the live catalog.
 
+  `magi-2` defaults to 5 seconds at 540p for 25 credits. `capabilities.videoInputs.frameImages.promptOptionalResolutions` lists the resolutions that allow a first frame without a prompt. Only `1080p` qualifies.
+
   `happywan-prime` sets `capabilities.video.billing.referenceSeconds` to `separate_input_output`. Multiply output seconds by `pricingPerSec` and add the rounded-up total reference video seconds times `pricingPerSecWithVideo`. Look up both rates using the same resolution key. `4k` and `4k-hdr` are distinct. Read `capabilities.videoInputs.aspectRatiosByResolution` for valid ratios.
 </ResponseField>
 

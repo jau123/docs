@@ -21,6 +21,8 @@ POST /api/generate/v2
 ### 请求体参数
 
 <ParamField body="prompt" type="string">
+  使用 **MAGI-2** 时，540p 和 720p 必须填写提示词。仅选择 1080p 并提供首帧时可以省略提示词。
+
   模型接收的文本包含素材引用和必要指令。两款 HappyWan 的上限均为 25,000 个字符，Wan 3.0 为 20,000 个字符。超过所选模型的预算时，MeiGen 会尝试缩写正文，部分细节可能丢失。请明确写出必须保留的要求。若仍提示过长，请精简后重新提交。
 
   描述要生成的图片或视频。使用 API Key 时，按模型支持的参数通过 `referenceImages` 或 `contentReferenceImages` 传入参考图。
@@ -75,7 +77,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  请选择模型支持的分辨率。省略时使用模型默认值。MiniMax H3 和 HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 使用 `1080p`。Muse Video 2.0 使用 `720p`。
+  请选择模型支持的分辨率。省略时使用模型默认值。MiniMax H3 和 HeyGen 支持 `480p`（默认）、`768p`、`1080p` 和 `2k`（小写 k）。MAGI-2 支持 `540p`（默认）、`720p` 和 `1080p`。Muse Video 2.0 使用 `720p`。
 
   [HappyWan Prime](/zh/features/models#happywan-prime) 使用 `modelId: "happywan-prime"`。可选 `480p`（默认）、`720p`、`1080p`、`4k`（SDR）或 `4k-hdr`（HDR）。直接传分辨率键即可。
 
@@ -281,7 +283,7 @@ POST /api/generate/v2
   | HappyWan Prime | 最多 10 条 | 2–45 秒 | ≤45 秒 | ≤200MB | 参考视频每秒 9 / 17 / 34 / 62 / 62 积分，输出另计，详见[费率表](/zh/features/models#happywan-prime) |
   | Wan 3.0 | 最多 5 条 | 1–15 秒 | ≤15 秒 | ≤100MB | 480p 10 / 720p 20 / 1080p 40 积分/秒 |
   | Muse Video 2.0 | 最多 5 条 | 4–30 秒 | ≤30 秒 | ≤200 MB | 720p，输入与输出合计每秒 16 积分 |
-  | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 1080p，按成片每秒 20 积分 |
+  | MAGI-2 | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200MB | 540p / 720p / 1080p 每秒成片分别为 5 / 10 / 20 积分 |
   | MiniMax H3 | 最多 3 条 MP4 或 MOV | 1–15 秒 | ≤15 秒 | ≤100 MiB | [按分辨率计费](https://www.meigen.ai/pricing#minimax-h3) |
   | MiniMax H3 HeyGen（目录启用后）| 最多 3 条 | 严格 1–5 秒 | ≤15 秒 | ≤16MB | 480p 4 / 768p 10 / 1080p 24 / 2K 32 积分/秒 |
   | Seedance 2.6 Flash | 最多 5 条 | 2–30 秒 | ≤30 秒 | ≤200 MB | 480p 6 / 720p 12 / 1080p 24 积分/计费秒 |
