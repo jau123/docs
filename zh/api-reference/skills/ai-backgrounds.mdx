@@ -16,7 +16,7 @@ MCP: `generate_ai_background`
 | 字段 | 契约 |
 | --- | --- |
 | `requestId` | 必填，新请求使用 UUID；精确参数恢复时保留原值。 |
-| `productImage` | 必填，已准备的商品图。 |
+| `productImage` | 必填，传商品图的 URL 或 Base64。 |
 | `mode` | white、smart（默认）或 custom。 |
 | `customPrompt` | custom 模式必填，去除首尾空白后最多 64,000 个 UTF-16 码元。描述背景、光线和场景。超出生成模型预算时会尝试缩写。 |
 | `ratio` | 仅智能/自定义模式，默认 auto，其他支持值查询 inputSchema；纯白模式忽略。 |

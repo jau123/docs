@@ -20,7 +20,7 @@ Keep your key in private local configuration or a secret store. The examples rea
 | `POST /api/skills/{skill}/run` | Bearer API key | Submit a paid workflow |
 | `GET /api/skills/status?skill=...&requestId=...` | Same API key as submission | Recover the receipt and query results |
 
-Request bodies are JSON. The body limit is **400 KiB** for `white-bg/run` and **32 KiB** for other `/run` requests. All require a UUID `requestId` and reject unknown fields. Upload has its own limits below. Skill IDs are `remove-bg`, `product-detail`, `brand-poster`, `white-bg`, and `upscale`.
+After inline images are replaced with URLs, the body limit is **400 KiB** for `white-bg/run` and **32 KiB** for other `/run` requests. All require a UUID `requestId` and reject unknown fields. Upload has its own limits below. Skill IDs are `remove-bg`, `product-detail`, `brand-poster`, `white-bg`, and `upscale`.
 
 ## 2. Discover the current contract
 
@@ -37,9 +37,10 @@ For Upscale, both MCP transports require `confirmedCredits` on the initial call 
 
 ## 3. Prepare images
 
-For cutouts, details, posters and backgrounds, all image fields accept only HTTPS URLs on `images.meigen.ai`, `images.meigen.art` or `pbs.twimg.com`, without credentials or a nonstandard port. Upload other sources first and use the returned `imageUrl`.
+With a regular API key, mix URLs, raw Base64 and data URIs (`data:image/png;base64,...`) in `/run` image fields. Base64 supports PNG, JPEG, WebP and GIF, subject to each skill’s format limits. Keep the encoded JSON body under **4.5 MB**. [Automatic hosting](/en/api-reference/endpoint/generate#send-references-as-urls-or-base64) costs no extra credits.
 
-**Upscale is different:** pass the original public JPEG/PNG/WebP URL directly to `/api/skills/upscale/run`. Do not shrink it through the ordinary reference-image upload first. For attachment bytes, upload with `purpose: "upscale"` to preserve dimensions.
+- **Cutouts, details, posters and backgrounds** accept HTTPS links on `images.meigen.ai`, `images.meigen.art` and `pbs.twimg.com`, without credentials or nonstandard ports. Upload other sources first.
+- **Upscale** requires an original still JPEG, PNG or WebP. Set `purpose: "upscale"` when uploading separately to preserve dimensions.
 
 ```bash
 curl -sS 'https://www.meigen.ai/api/skills/upload' \
@@ -96,11 +97,11 @@ Use the original API key, Skill ID and UUID. Receipts are isolated by account an
 | `submissionStatus` | Receipt state; distinct from rendering status |
 | `submission`, `submissionHttpStatus` | Original submission response and HTTP status |
 | `items[]` | Per-job `generationId`, `module`, `status`, `imageUrls`, `error`, `creditsUsed`, `creditsStatus` |
-| `retryable`, `retryParameters` | When recovery is allowed, exact original parameters and uploaded URLs to resubmit |
+| `retryable`, `retryParameters` | Whether you can retry and which parameters to resend. Requests with Base64 omit `retryParameters`. Resend the original input. |
 
 Stop ordinary polling at a terminal result. Show completed images and explain failed/missing modules individually. Refunds must be read from `creditsStatus`; neither an HTTP failure nor a missing image alone proves a refund.
 
-After a disconnect or 5xx, **check first**. Retry only the same `requestId` and normalized inputs if recovery is allowed. Do not re-upload and silently substitute a new URL. A repeat of a recorded submission returns its existing result without another dispatch. If you receive `409 in_progress`, wait for `retryAfterSeconds` before resubmitting. You can still check status.
+After a disconnect or 5xx, **check status first**. If recovery is allowed, retry with the same `requestId` and original inputs, including any URLs. A repeat of a recorded submission returns its existing result without another dispatch. If you receive `409 in_progress`, wait for `retryAfterSeconds` before resubmitting. You can still check status.
 
 A partial batch is recovered as-is; missing modules are not automatically generated again. A replacement batch or a new attempt after failure can charge again and requires intent to retry. A refunded cutout may also create a new paid attempt on retry.
 

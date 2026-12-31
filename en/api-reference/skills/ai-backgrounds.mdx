@@ -16,7 +16,7 @@ One product photo is required. White mode creates a fixed-specification white ba
 | Field | Contract |
 | --- | --- |
 | `requestId` | Required UUID for a new request; retain it for exact-input recovery. |
-| `productImage` | Required prepared product photo. |
+| `productImage` | Required product photo as a URL or Base64. |
 | `mode` | white, smart (default), or custom. |
 | `customPrompt` | Required in custom mode. Up to 64,000 UTF-16 code units after trimming. Describe the background, lighting and setting. MeiGen may shorten text that exceeds the generation model’s budget. |
 | `ratio` | Smart/custom only. Default auto; other supported values from inputSchema. Ignored in white mode. |

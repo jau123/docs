@@ -25,9 +25,9 @@ A subject is required; image assets are optional. Supply accurate dates, discoun
 | `ratio` | Default 4:5; supported values from inputSchema. |
 | `language / uiLocale` | Printed copy language, default auto; optional uiLocale fallback, max 35 characters. |
 | `quality` | low (Fast, default) or medium (Pro). Both currently use the 2K output preset; quality is separate from resolution. Read live catalog specifications and prices. |
-| `logo` | Optional prepared image of the exact logo to reproduce. |
-| `styleImage` | Optional primary visual-style reference; do not copy its products, text or layout. Written style is only a compatible supplement. |
-| `productImages` | Up to three prepared product/subject images to preserve identity and appearance. |
+| `logo` | Optional URL or Base64 image of the exact logo to reproduce. |
+| `styleImage` | Optional primary style reference as a URL or Base64. Do not copy its products, text or layout. Written style is only a compatible supplement. |
+| `productImages` | Up to three product or subject images (URLs or Base64) to preserve identity and appearance. |
 | `styleId / customStyle` | Use a catalog preset ID, not its label. Nonempty custom style (max 200 characters) overrides `styleId`; omit both for Auto. |
 
 ## Request example

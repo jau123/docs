@@ -136,7 +136,7 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `unsupported_resolution` | 400 | This model/tier doesn't support the requested resolution |
 | `first_frame_required` | 400 | This model requires a first-frame image |
 | `reference_video_not_supported` | 400 | This model/tier/resolution doesn't support reference-video continuation |
-| `invalid_reference_video` | 400 | Use a readable `https://images.meigen.ai/...` URL and check `capabilities.video.referenceVideo`. Per clip, Seedance 2.6 Flash accepts 2–30s up to 200 MB. Seedance 2.6, 2.5 and 2.5 Flash accept 2–30s up to 200 MiB. Seedance 2.0 accepts 2–15s up to 50 MiB. |
+| `invalid_reference_video` | 400 | Check the Base64 video or use a readable `https://images.meigen.ai/...` URL and check `capabilities.video.referenceVideo`. Per clip, Seedance 2.6 Flash accepts 2–30s up to 200 MB. Seedance 2.6, 2.5 and 2.5 Flash accept 2–30s up to 200 MiB. Seedance 2.0 accepts 2–15s up to 50 MiB. |
 | `unsupported_reference_video_frame_rate` | 400 | The frame rate is outside the model’s range. Use 24–60 fps for HappyWan and HappyWan Prime or at least 16 fps for Wan 3.0. |
 | `too_many_reference_videos` | 400 | More `referenceVideos` entries than this model allows — read `capabilities.video.referenceVideo.maxCount` (Seedance 2.6 / 2.5: 10; Seedance 2.6 Flash / 2.5 Flash: 5; Seedance 2.0: 3) |
 | `reference_video_total_seconds_exceeded` | 400 | The reference videos are individually valid but their durations add up past `capabilities.video.referenceVideo.maxTotalSeconds` (Seedance 2.6, 2.5 and both Flash versions: 30s; Seedance 2.0: 15s) |
@@ -146,13 +146,15 @@ For `POST /api/generate/v2`, error bodies include extra fields useful for debugg
 | `video_settings_changed` | 409 | Refresh the quote. Get approval for the new total before submitting a new request. |
 | `video_settlement_pending` | 503 | Check again with the same `idempotencyKey` and unchanged inputs. Do not create another request. |
 | `video_extend_unavailable` | 422 | Choose a model that supports extension, or request a new clip with the video as a reference. |
-| `invalid_reference_audio` | 400 | Use a readable WAV or MP3 from `https://images.meigen.ai/`. Check the model’s `capabilities.video.referenceAudio` for `maxUploadBytes`, `minSeconds` and `maxSeconds` per clip. |
+| `invalid_reference_audio` | 400 | Send valid WAV or MP3 as Base64 or use a readable `https://images.meigen.ai/` URL. Check the model’s `capabilities.video.referenceAudio` for `maxUploadBytes`, `minSeconds` and `maxSeconds` per clip. |
 | `too_many_reference_audios` | 400 | More `referenceAudios` entries than this model allows — read `capabilities.video.referenceAudio.maxCount` (Seedance 2.6 / 2.5: 10; Seedance 2.6 Flash / 2.5 Flash: 5; Seedance 2.0: 3) |
 | `reference_audio_total_seconds_exceeded` | 400 | The reference audio clips add up past `capabilities.video.referenceAudio.maxTotalSeconds` (Seedance 2.6, 2.5 and both Flash versions: 30s; Seedance 2.0: 15s) |
 | `reference_audio_requires_visual` | 400 | Seedance 2.0 needs a reference image or video. HeyGen needs a content image and cannot combine separate audio with video. See `capabilities.video.referenceAudio`. |
 | `reference_probe_timeout` | 503 | Reference video or audio validation timed out. **Nothing was charged**, and the body carries `retryable: true` — resubmit the identical request with the same `requestId` / `idempotencyKey` rather than creating a new attempt |
-| `invalid_input` | 400 | Malformed JSON or invalid generation parameters, including inconsistent `referenceVideo`/`referenceVideos`. Also the fallback for terminal 400/422 validation errors without a more specific code; inspect the validation message. |
-| `invalid_reference_url` | 400 | A `referenceImages` entry is not an accepted URL or base64 value |
+| `invalid_input` | 400 | Malformed JSON or invalid generation parameters, such as a non-integer or non-positive `duration` or inconsistent `referenceVideo`/`referenceVideos`. Also the fallback for terminal 400/422 validation errors without a more specific code; inspect the validation message. |
+| `invalid_reference_url` | 400 | Check the reference URL scheme, host and field. Local paths are unsupported. |
+| `invalid_reference_image` | 400 | Check for truncated Base64, an unsupported format or a mismatched media type. Encode the original file bytes. |
+| `request_too_large` | 413 | Use links to reduce the encoded JSON size. Above 4.5 MB, the gateway may return 413 without an API error code. |
 | `frame_reference_limit` | 400 | `referenceMode: "frame"` allows at most 2 images — use `referenceMode: "content"` for more |
 | `too_many_references` | 400 | Reference image count exceeds this model's limit |
 | `too_many_characters` | 400 | The selected model’s `capabilities.characters.maxCount` was exceeded |

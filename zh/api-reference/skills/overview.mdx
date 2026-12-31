@@ -20,7 +20,7 @@ Key 应保存在本地私密配置或密钥管理服务中。示例从本地环�
 | `POST /api/skills/{skill}/run` | Bearer API Key | 提交付费工作流 |
 | `GET /api/skills/status?skill=...&requestId=...` | 提交时使用的同一个 Key | 恢复回执、查询结果 |
 
-请求体为 JSON。`white-bg/run` 请求体最多 **400 KiB**，其他 `/run` 请求体最多 **32 KiB**。每次请求必须带 UUID `requestId`，不接受未知字段。上传限制单独列在下文。Skill ID 为 `remove-bg`、`product-detail`、`brand-poster`、`white-bg`、`upscale`。
+请求体为 JSON。将内联图片替换为 URL 后，`white-bg/run` 请求体最多 **400 KiB**，其他 `/run` 请求体最多 **32 KiB**。每次请求必须带 UUID `requestId`，不接受未知字段。上传限制单独列在下文。Skill ID 为 `remove-bg`、`product-detail`、`brand-poster`、`white-bg`、`upscale`。
 
 ## 2. 查询当前契约
 
@@ -37,9 +37,10 @@ Upscale 的两种 MCP 首次及后续调用均要求 `confirmedCredits`，来自
 
 ## 3. 准备图片
 
-抠图、详情图、海报和背景的图片字段只接受 `images.meigen.ai`、`images.meigen.art`、`pbs.twimg.com` 上的 HTTPS URL，不带凭据或非标准端口。其他来源先上传，再使用返回的 `imageUrl`。
+普通 API Key 调用 `/run` 时，图片字段可混用 URL、纯 Base64 和 `data:image/png;base64,...`。Base64 支持 PNG、JPEG、WebP 和 GIF，仍受各技能的格式限制。编码后完整 JSON 须小于 **4.5 MB**。[自动托管](/zh/api-reference/endpoint/generate#用-url-或-base64-传参考素材)不额外扣点。
 
-**Upscale 单独处理：**把原始公开 JPEG/PNG/WebP URL 直接交给 `/api/skills/upscale/run`，不要先用普通参考图上传缩小它。附件字节使用 `purpose: "upscale"` 上传，保留像素尺寸。
+- **抠图、详情图、海报和换背景**接受 `images.meigen.ai`、`images.meigen.art`、`pbs.twimg.com` 的 HTTPS 链接，不能带凭据或非标准端口。其他来源请先上传。
+- **图片增强**请传静态 JPEG、PNG 或 WebP 原图。单独上传时设 `purpose: "upscale"` 以保留尺寸。
 
 ```bash
 curl -sS 'https://www.meigen.ai/api/skills/upload' \
@@ -96,11 +97,11 @@ curl -sS 'https://www.meigen.ai/api/skills/status?skill=product-detail&requestId
 | `submissionStatus` | 回执状态，与图片生成状态不同 |
 | `submission`、`submissionHttpStatus` | 原提交响应及其 HTTP 状态码 |
 | `items[]` | 各任务的 `generationId`、`module`、`status`、`imageUrls`、`error`、`creditsUsed`、`creditsStatus` |
-| `retryable`、`retryParameters` | 允许恢复时可重新提交的原始参数及上传 URL |
+| `retryable`、`retryParameters` | 能否重试及重试参数。含 Base64 的请求不返回 `retryParameters`，请重发原始输入 |
 
 到达终态后停止普通轮询，展示成功图片并分别解释失败或缺失模块。退款以 `creditsStatus` 为准；HTTP 失败或图片缺失本身不能证明退款。
 
-断线或 5xx 后**先查状态**。仅在允许恢复时，以同一个 `requestId` 和规范化参数重试；不要重新上传后静默替换 URL。重复已记录的提交会返回原结果，不再派发。收到 `409 in_progress` 后，请等待 `retryAfterSeconds` 指定的时间再重新提交；期间仍可查询状态。
+断线或 5xx 后**先查状态**。仅在允许恢复时，用同一个 `requestId` 和原始参数重试，保留原 URL。重复已记录的提交会返回原结果，不再派发。收到 `409 in_progress` 后，请等待 `retryAfterSeconds` 指定的时间再重新提交，期间仍可查询状态。
 
 部分批次按已有任务恢复，不自动补生成缺失模块。替代批次或失败后的新尝试可能再次收费，需要有重试意愿。已退款的抠图重试也可能开启新的付费尝试。
 

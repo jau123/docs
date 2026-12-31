@@ -16,7 +16,7 @@ MCP: `generate_product_detail_images`
 | 字段 | 契约 |
 | --- | --- |
 | `requestId` | 必填，新请求使用 UUID；精确参数恢复时保留原值。 |
-| `productImage` | 必填，已准备的商品主图。 |
+| `productImage` | 必填，传商品主图的 URL 或 Base64。 |
 | `modules` | 数组：hero、detail、scene、material、usage、brand，不重复。HTTP 默认 hero/detail/scene；MCP 必填。 |
 | `customModules` | 可选 {name, description} 数组；name 1–40 字、description 1–500 字，默认 []；与 modules 合计 1–6 个。 |
 | `productName / sellingPoints` | 可选，最多 200 / 2000 字，使用已核实商品信息。 |
@@ -25,8 +25,8 @@ MCP: `generate_product_detail_images`
 | `aspectRatio` | 默认 4:5，支持的比例查询 inputSchema。 |
 | `language / uiLocale` | 画面文案语言，默认 auto；uiLocale 可作后备，最多 35 字。 |
 | `quality` | low（Fast，默认）或 medium（Pro）。 |
-| `modelImage / logo` | 可选，已准备的模特图和 Logo URL。 |
-| `extraProductImages` | 最多两张已准备的商品补充角度图。 |
+| `modelImage / logo` | 可选，传模特图和 Logo 的 URL 或 Base64。 |
+| `extraProductImages` | 最多两张其他角度的商品图，可混用 URL 和 Base64。 |
 | `extraRequirements` | 可选补充要求，最多 500 字。 |
 
 ## 请求示例

@@ -9,7 +9,7 @@ MCP: `upscale_image`
 
 Current image prices are **Crisp: 2 credits** and **Creative: 10 credits**. Read the live quote before submitting; these are separate from video enhancement prices. API-token calls use purchased credits for either mode.
 
-One original still image is required; the mode is optional. Use the original URL directly instead of first resizing through reference upload. This endpoint exposes image enhancement only: Web video enhancement and AI Expand are not part of this API. One accepted request produces one paid image.
+One original still image is required; the mode is optional. Send the original URL or Base64 to preserve the image dimensions. This endpoint exposes image enhancement only: Web video enhancement and AI Expand are not part of this API. One accepted request produces one paid image.
 
 [Authentication, uploads and request recovery](/en/api-reference/skills/overview)
 
@@ -18,7 +18,7 @@ One original still image is required; the mode is optional. Use the original URL
 | Field | Contract |
 | --- | --- |
 | `requestId` | Required UUID for a new request; retain it for exact-input recovery. |
-| `imageUrl` | Required original HTTPS JPEG/PNG/WebP URL that MeiGen can fetch anonymously; no credentials, fragment or nonstandard port. Any host works here — unlike `referenceVideos` / `referenceAudios`, this one is not restricted to `images.meigen.ai`. Max 64 MiB / 64 MP; still images only. |
+| `imageUrl` | Required original still JPEG, PNG or WebP as a URL or Base64. Maximum 64 MiB and 64 MP. Use an anonymously readable HTTPS link without credentials, fragments or nonstandard ports. Keep inline requests under 4.5 MB in total. |
 | `mode` | crisp (default) preserves structure; creative regenerates detail in blurry images. |
 | `allowDownscale` | Default false. Set true only after the resizing tradeoff is accepted. |
 | `confirmedCredits` | Required by MCP on every call, including the first; optional for direct HTTP. Nonnegative integer from a live quote within the accepted user or workflow budget, for a pre-dispatch price check. It is not an atomic spending ceiling. Obtain the current price from the catalog. |

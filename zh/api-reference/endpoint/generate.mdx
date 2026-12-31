@@ -18,6 +18,34 @@ POST /api/generate/v2
 | Authorization | `Bearer meigen_sk_YOUR_API_KEY` |
 | Content-Type | `application/json` |
 
+### 用 URL 或 Base64 传参考素材
+
+使用普通 API Key 时，图片、视频和音频都可混用 URL、纯 Base64 和 `data:image/png;base64,...`，包括首尾帧、风格图、蒙版和标注。Base64 会自动转为临时公开链接。转换需有购买积分余额，占用上传额度，不额外扣点。
+
+**编码后的完整 JSON 须小于 4.5 MB**。大图请用直链，较大的视频和音频请[先上传](#上传参考视频与音频)。
+
+<Accordion title="Python 示例 · 用本地图片作为 H3 首帧">
+  将 `payload` 作为 JSON 请求体提交。
+
+  ```python
+  import base64
+  from pathlib import Path
+
+  png = Path("first.png")
+  data = base64.b64encode(
+      png.read_bytes()
+  )
+  payload = {
+      "modelId": "minimax-h3",
+      "prompt": "A boat moves",
+      "duration": 5,
+      "frameReferenceImages": [
+          data.decode()
+      ],
+  }
+  ```
+</Accordion>
+
 ### 请求体参数
 
 <ParamField body="prompt" type="string">
@@ -117,15 +145,11 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="referenceImages" type="string[]">
-  参考图数组。每一项必须是可公开访问的 HTTP(S) URL，或形如 `data:image/png;base64,...` 的内联 base64 数据。本地文件路径（如 `C:/Users/...`）与 `file://` URI 会被拒绝，返回 `400` / `invalid_reference_url`。
+  可传 Base64 或公开图片链接。本地路径和 `file://` 会返回 `400 invalid_reference_url`。
 
-  **Nano Banana 3** 支持静态 JPEG、PNG 和 WebP。可传入无需跳转的公开 HTTPS 直链或内联 Base64 图片。
-
-  **Muse Video 2.0** 的首帧和内容参考图均支持公开 HTTPS 地址或内联 Base64 图片。
-
-  **MAGI-2** 的首尾帧和内容参考图均须使用公开可访问的 HTTPS 直链，不支持内联 base64 或 HTTP 地址。
-
-  **MiniMax H3** 使用 JPEG、PNG 或 WebP 图片的 HTTPS 直链，每张最大 64 MiB。
+  - **Nano Banana 3** 支持静态 JPEG、PNG 和 WebP。链接须为无跳转的 HTTPS 直链。
+  - **Muse Video 2.0 和 MAGI-2** 的帧图和内容图使用链接时须为 HTTPS 直链。
+  - **MiniMax H3** 支持 JPEG、PNG 和 WebP。HTTPS 直链每张最大 64 MiB。
 
   最大数量按模型不同。图片模型和视频首尾帧输入请读[模型列表](/zh/api-reference/endpoint/models)返回的 `max_reference_images`。如有 `capabilities.videoInputs.byTier[tier].frameImages.maxCount`，按所选档位的上限处理。Seedance 的 `content` 模式读取 `extra_config.maxContentReferenceImages`。撰写时的实况：
 
@@ -179,7 +203,7 @@ POST /api/generate/v2
 
   服务端确认 `sref` 或 `profile` 与当前版本不兼容后，可在同一订单内去掉冲突项重试。风格参考被移除时，相关的 `sw` 和 `sv` 也会移除。每个冲突项最多移除一次。若连接中断，保留原参数和 `idempotencyKey` 查询或恢复原请求。
 
-  当模型列表提供 `"9"` 时，将 `midjourneyOptions.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。v9 和 v8.2 的内容参考图、风格参考图均需使用公开可访问的 HTTPS 链接。
+  当模型列表提供 `"9"` 时，将 `midjourneyOptions.version` 设为 `"9"`，并用 `resolution` 选择 `"1K"` 或 `"2K"`。粘贴的 `--hd` 或 `--sd` 不会改变计费档位。v9 和 v8.2 的图片链接须为公开 HTTPS 直链。
 
   | 字段 | 类型 | 默认值 | 范围 | 说明 |
   | --- | --- | --- | --- | --- |
@@ -188,7 +212,7 @@ POST /api/generate/v2
   | chaos | number | 5 | 0-100 | |
   | raw | boolean | false | — | |
   | iw | number | 1 | 0–3 | 内容参考图权重。桌面及 MCP 控件可选 0–2。直接调用 API 或 MCP 工具时上限为 3，Niji 7 为 2。 |
-  | sref | string | — | 数字风格码、`random` 或图片 URL | 官方 ChatGPT 插件仅接受 MeiGen 托管素材的直接 URL |
+  | sref | string | — | 数字风格码、`random` 或图片（URL、Base64） | 官方 ChatGPT 插件仅接受 MeiGen 托管素材的直接 URL |
   | sw | number | 100 | 0-1000 | |
   | sv | number | 按版本 | 1–6 | 兼容字段；用提示词里的 `--sv` 覆盖该版本的默认风格参考版本 |
   | weird | number | — | 0–3000 | 保留的兼容字段 |
@@ -204,7 +228,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="duration" type="number">
-  视频时长由 `duration` 参数控制，单位为秒。提示词中的时间描述不会覆盖参数。省略时使用该模型的默认时长生成和计费。
+  `duration` 传正整数秒，如 `"duration": 5`。`"5"` 或 `"5s"` 会返回 `400 invalid_input`。提示词不能覆盖时长，省略时按模型默认值生成和计费。
 
   | 模型 | 可选值 | 默认 |
   | --- | --- | --- |
@@ -275,7 +299,7 @@ POST /api/generate/v2
 <ParamField body="referenceVideos" type="string[]">
   为 MiniMax H3 上传视频时，请传 `modelId: "minimax-h3"`。
 
-  用于 `capabilities.video.referenceVideo.enabled` 模型的参考视频数组，包括 MiniMax H3、HappyWan、HappyWan Prime、Wan 3.0、Muse Video 2.0、MAGI-2、Seedance 和 HeyGen。每一项都必须是 `https://images.meigen.ai/...` 地址 —— 要么来自此前 MeiGen 生成结果的 `videoUrl`，要么是通过[参考素材上传端点](#上传参考视频与音频)上传的文件。**不接受任意公网 URL**：其他域名一律在扣点前返回 `400` / `invalid_reference_video`。同一个 URL 只能出现一次，重复条目会在扣点前返回 `400` / `invalid_input`。
+  仅适用于 `capabilities.video.referenceVideo.enabled` 为 `true` 的模型。可传 Base64 或 `https://images.meigen.ai/...` 链接，后者可来自生成结果的 `videoUrl` 或[参考素材上传](#上传参考视频与音频)。其他域名返回 `400 invalid_reference_video`，重复视频返回 `400 invalid_input`，均不扣点。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 单条大小 | 带参考视频单价 |
   | --- | --- | --- | --- | --- | --- |
@@ -316,7 +340,7 @@ POST /api/generate/v2
 Seedance 2.6 Flash 将每段视频时长四舍五入到整秒后相加，输入部分最多计 30 秒。正常时长的素材保持原速。遇到边界处的轻微时长偏差时，系统会按需调整副本的播放速度，保留片尾画面和声音。上传的原件保持不变。
 
 <ParamField body="referenceAudios" type="string[]">
-  请使用[参考素材上传端点](#上传参考视频与音频)返回的 WAV 或 MP3 地址。单个文件的上限见 `capabilities.video.referenceAudio.maxUploadBytes`。Seedance 2.6 Flash 每段最大 15 MB，2.6、2.5 和 2.5 Flash 每段最大 15 MiB，Muse Video 2.0 每段最大 24 MiB。
+  WAV 或 MP3 可传 Base64 或[上传](#上传参考视频与音频)后返回的链接。单个文件的上限见 `capabilities.video.referenceAudio.maxUploadBytes`。Seedance 2.6 Flash 每段最大 15 MB，2.6、2.5 和 2.5 Flash 每段最大 15 MiB，Muse Video 2.0 每段最大 24 MiB。
 
   | 模型 | 数量 | 单条时长 | 合计时长 | 纯音频请求 |
   | --- | --- | --- | --- | --- |
@@ -401,7 +425,7 @@ Seedream 5.5 也能在普通生成中输出透明 PNG。使用 `modelId: "seedre
 
 先检查 `capabilities.imageOutput.editing.imageMask` / `imageMarkup`。显式选择兼容的静态图片模型（`gpt-image-2.5` 或 `gpt-image-2.6`）；GIF/SVG 不支持这两个字段。将完整原图放在 `referenceImages` 第一项，只提供**一种**标注类型，不能混用，也不能与已保存角色一起使用。
 
-标注必须为可公开访问的 HTTPS PNG，大小不得超过 `capabilities.imageOutput.editing.maxAnnotationBytes`（当前为 64 MiB），宽高与原图完全一致。蒙版最大 3600 万像素，彩色标注最大 16,777,216 像素。原图与标注 URL 均须直接公开访问，不能含凭证、片段或自定义端口。MCP 不支持标注编辑的本地原图路径，普通上传可能改变尺寸。保持原图与标注分离；恢复任务时保留相同 URL、尺寸和请求 ID。
+标注必须为 PNG，可传 Base64 或公开 HTTPS 直链，大小不得超过 `capabilities.imageOutput.editing.maxAnnotationBytes`（当前为 64 MiB），宽高与原图完全一致。蒙版最大 3600 万像素，彩色标注最大 16,777,216 像素。使用 URL 时，原图与标注均须直接公开访问，不能含凭证、片段或自定义端口。MCP 不支持标注编辑的本地原图路径，普通上传可能改变尺寸。保持原图与标注分离；恢复任务时保留相同的素材、尺寸和请求 ID。
 
 ```json
 {

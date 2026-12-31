@@ -25,9 +25,9 @@ MCP: `generate_marketing_poster`
 | `ratio` | 默认 4:5，支持值查询 inputSchema。 |
 | `language / uiLocale` | 画面文案语言，默认 auto；uiLocale 可作后备，最多 35 字。 |
 | `quality` | low（Fast，默认）或 medium（Pro）。当前两档均使用 2K 输出规格；质量不等于分辨率，当前规格和价格查询实时目录。 |
-| `logo` | 可选，需准确复现的 Logo 图片。 |
-| `styleImage` | 可选，主要视觉风格依据；不复制其中的商品、文案或布局，文字风格只作兼容补充。 |
-| `productImages` | 最多三张已准备的商品或主体图，用于保留真实身份和外观。 |
+| `logo` | 可选，传需准确复现的 Logo 图片 URL 或 Base64。 |
+| `styleImage` | 可选，传风格参考图的 URL 或 Base64。不复制其中的商品、文案或布局，文字风格只作兼容补充。 |
+| `productImages` | 最多三张商品或主体图，可混用 URL 和 Base64，用于保留真实身份和外观。 |
 | `styleId / customStyle` | 填目录中的预设 ID，不填显示名称；非空自定义风格（最多 200 字）优先于 `styleId`。两者均省略时为 Auto。 |
 
 ## 请求示例

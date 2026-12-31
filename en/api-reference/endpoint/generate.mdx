@@ -18,6 +18,34 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 | Authorization | `Bearer meigen_sk_YOUR_API_KEY` |
 | Content-Type | `application/json` |
 
+### Send references as URLs or Base64
+
+With a regular API key, mix URLs, raw Base64 and data URIs (`data:image/png;base64,...`) for images, video and audio, including frames, style images, masks and markup. MeiGen hosts inline files at temporary public URLs. This requires a positive purchased-credit balance and uses upload quota without spending credits.
+
+**Keep the encoded JSON body under 4.5 MB.** Link large images and [upload larger videos and audio](#upload-reference-videos-and-audio) first.
+
+<Accordion title="Python example · Local image as the first H3 frame">
+  Send `payload` as the JSON request body.
+
+  ```python
+  import base64
+  from pathlib import Path
+
+  png = Path("first.png")
+  data = base64.b64encode(
+      png.read_bytes()
+  )
+  payload = {
+      "modelId": "minimax-h3",
+      "prompt": "A boat moves",
+      "duration": 5,
+      "frameReferenceImages": [
+          data.decode()
+      ],
+  }
+  ```
+</Accordion>
+
 ### Body Parameters
 
 <ParamField body="prompt" type="string">
@@ -120,15 +148,11 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="referenceImages" type="string[]">
-  Array of reference images. Each entry must be either a publicly accessible HTTP(S) URL, or inline base64 data in the form `data:image/png;base64,...`. Local file paths (e.g. `C:/Users/...`) and `file://` URIs are rejected with `400` / `invalid_reference_url`.
+  Use Base64 or public image URLs. Local paths and `file://` return `400 invalid_reference_url`.
 
-  **Nano Banana 3** accepts still JPEG, PNG and WebP images. Use a direct public HTTPS URL without redirects or send inline base64 data.
-
-  **Muse Video 2.0** accepts public HTTPS URLs or inline Base64 images for both first frames and content references.
-
-  **MAGI-2** requires direct public HTTPS URLs for both frames and content images. Inline base64 and HTTP URLs are unsupported.
-
-  **MiniMax H3** accepts public HTTPS links to JPEG, PNG or WebP images up to 64 MiB each.
+  - **Nano Banana 3** accepts still JPEG, PNG and WebP. Use direct HTTPS links without redirects.
+  - **Muse Video 2.0 and MAGI-2** require direct HTTPS links when using URLs for frames or content images.
+  - **MiniMax H3** accepts JPEG, PNG and WebP. Linked images require HTTPS and can be up to 64 MiB each.
 
   Maximum count is per-model. For image models and video first/last-frame input, read `max_reference_images` from [List Models](/en/api-reference/endpoint/models). If `capabilities.videoInputs.byTier[tier].frameImages.maxCount` is present, it sets the frame limit for the selected tier. Seedance `content` mode uses `extra_config.maxContentReferenceImages`. At the time of writing:
 
@@ -182,7 +206,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 
   If `sref` or `profile` is confirmed incompatible with the version, MeiGen can retry the same order without that field. Removing a style reference also removes `sw` and `sv`. Each field can be removed once. To recover from an interrupted connection, keep the original parameters and `idempotencyKey`.
 
-  When the catalog lists `"9"`, use `midjourneyOptions.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. For v9 and v8.2, use public HTTPS links for content and style images.
+  When the catalog lists `"9"`, use `midjourneyOptions.version: "9"` and choose `"1K"` or `"2K"` in `resolution`. A pasted `--hd` or `--sd` cannot change the billed resolution. For v9 and v8.2, image links must use public HTTPS.
 
   | Field | Type | Default | Range | Notes |
   | --- | --- | --- | --- | --- |
@@ -191,7 +215,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
   | chaos | number | 5 | 0–100 | |
   | raw | boolean | false | — | |
   | iw | number | 1 | 0–3 | Content image weight. The desktop and MCP sliders use 0–2. Direct API and MCP tool calls accept up to 3, or 2 for Niji 7. |
-  | sref | string | — | Numeric codes, `random`, or image URLs | The official ChatGPT plugin requires direct MeiGen-hosted asset URLs |
+  | sref | string | — | Numeric codes, `random`, or images (URL or Base64) | The official ChatGPT plugin requires direct MeiGen-hosted asset URLs |
   | sw | number | 100 | 0–1000 | |
   | sv | number | By version | 1–6 | Compatibility field. Use inline `--sv` to override the effective version’s style-reference default |
   | weird | number | — | 0–3000 | Compatibility field |
@@ -207,7 +231,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 </ParamField>
 
 <ParamField body="duration" type="number">
-  Set `duration` in seconds. Time cues in the prompt do not override this setting. If omitted, the model uses its default length for generation and billing.
+  Set `duration` to a positive integer in seconds, e.g. `"duration": 5`. Strings like `"5"` or `"5s"` return `400 invalid_input`. Prompt text cannot override the duration. If omitted, the model default applies to generation and billing.
 
   | Model | Accepted values | Default |
   | --- | --- | --- |
@@ -278,7 +302,7 @@ Choose a `modelId` from [List Models](/en/api-reference/endpoint/models), submit
 <ParamField body="referenceVideos" type="string[]">
   When uploading a video for MiniMax H3, pass `modelId: "minimax-h3"`.
 
-  Array of reference videos for models with `capabilities.video.referenceVideo.enabled`, including MiniMax H3, HappyWan, HappyWan Prime, Wan 3.0, Muse Video 2.0, MAGI-2, Seedance and HeyGen. Every entry must be an `https://images.meigen.ai/...` URL — either a previous MeiGen generation's `videoUrl`, or a file you uploaded through the [reference-media upload endpoint](#upload-reference-videos-and-audio). Arbitrary public URLs are **not** accepted: any other host is rejected with `400` / `invalid_reference_video` before any credits are deducted. Each URL may appear only once — a duplicate entry is rejected with `400` / `invalid_input` before charging.
+  Requires `capabilities.video.referenceVideo.enabled`. Send Base64 or an `https://images.meigen.ai/...` URL from a previous `videoUrl` or a [reference upload](#upload-reference-videos-and-audio). Other hosts return `400 invalid_reference_video`. Duplicate entries return `400 invalid_input`. Neither error costs credits.
 
   | Model | Clips | Per clip | Total across clips | Size per clip | With-video rates |
   | --- | --- | --- | --- | --- | --- |
@@ -319,7 +343,7 @@ Include `modelId` when uploading MP4 or MOV files. Seedance 2.6 Flash accepts up
 Seedance 2.6 Flash rounds each input clip to the nearest second and caps the sum at 30 input seconds. Clips within the duration limits keep their original speed. For a small timing discrepancy at a limit, MeiGen can adjust playback speed on a working copy to preserve the ending and soundtrack. The uploaded source stays unchanged.
 
 <ParamField body="referenceAudios" type="string[]">
-  Use WAV or MP3 URLs returned by the [reference upload endpoint](#upload-reference-videos-and-audio). Check `capabilities.video.referenceAudio.maxUploadBytes` for the per-file limit. Seedance 2.6 Flash accepts up to 15 MB per audio clip. Seedance 2.6, 2.5 and 2.5 Flash accept up to 15 MiB per audio clip. Muse Video 2.0 accepts up to 24 MiB.
+  Send WAV or MP3 as Base64 or a [reference upload](#upload-reference-videos-and-audio) URL. Check `capabilities.video.referenceAudio.maxUploadBytes` for the per-file limit. Seedance 2.6 Flash accepts up to 15 MB per audio clip. Seedance 2.6, 2.5 and 2.5 Flash accept up to 15 MiB per audio clip. Muse Video 2.0 accepts up to 24 MiB.
 
   | Model | Clips | Per clip | Total across clips | Audio-only request |
   | --- | --- | --- | --- | --- |
@@ -404,7 +428,7 @@ Seedream 5.5 also creates transparent PNGs in ordinary generation. Use `modelId:
 
 Check `capabilities.imageOutput.editing.imageMask` / `imageMarkup` before using them. Use an explicit compatible still-image model (`gpt-image-2.5` or `gpt-image-2.6`); GIF/SVG do not support these fields. Put the exact original source first in `referenceImages` and supply **one** annotation type, never both. Do not combine with saved characters.
 
-The annotation must be a public HTTPS PNG, within `capabilities.imageOutput.editing.maxAnnotationBytes` (currently 64 MiB), with exactly the original source width and height. Masks allow up to 36 million pixels; markup up to 16,777,216 pixels. Source and annotation URLs must be direct public HTTPS URLs without credentials, fragments or custom ports. Local annotated source paths are not supported by MCP; ordinary upload may resize them. Keep the original source and overlay separate, and retain the same URLs, dimensions and request ID when recovering a request.
+The annotation must be a PNG (Base64 or public HTTPS URL), within `capabilities.imageOutput.editing.maxAnnotationBytes` (currently 64 MiB), with exactly the original source width and height. Masks allow up to 36 million pixels; markup up to 16,777,216 pixels. When using URLs, provide direct public HTTPS links without credentials, fragments or custom ports. Local annotated source paths are not supported by MCP; ordinary upload may resize them. Keep the original source and overlay separate, and retain the same files, dimensions and request ID when recovering a request.
 
 ```json
 {

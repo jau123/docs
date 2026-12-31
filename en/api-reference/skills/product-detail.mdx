@@ -16,7 +16,7 @@ One actual product photo is required. Product name, verified selling points, log
 | Field | Contract |
 | --- | --- |
 | `requestId` | Required UUID for a new request; retain it for exact-input recovery. |
-| `productImage` | Required prepared main product photo. |
+| `productImage` | Required main product photo as a URL or Base64. |
 | `modules` | Array: hero, detail, scene, material, usage, brand. No duplicates. HTTP default: hero/detail/scene. MCP: required. |
 | `customModules` | Optional array of {name, description}; name 1–40 and description 1–500 characters. Default []. Total with modules: 1–6. |
 | `productName / sellingPoints` | Optional; at most 200 / 2000 characters. Use verified product facts. |
@@ -25,8 +25,8 @@ One actual product photo is required. Product name, verified selling points, log
 | `aspectRatio` | Default 4:5; supported ratios from inputSchema. |
 | `language / uiLocale` | Printed copy language, default auto; uiLocale is an optional fallback (max 35 characters). |
 | `quality` | low (Fast, default) or medium (Pro). |
-| `modelImage / logo` | Optional prepared image URLs. |
-| `extraProductImages` | Up to two additional prepared product angles. |
+| `modelImage / logo` | Optional images as URLs or Base64. |
+| `extraProductImages` | Up to two additional product angles. You can mix URLs and Base64. |
 | `extraRequirements` | Optional additional instructions, max 500 characters. |
 
 ## Request example
