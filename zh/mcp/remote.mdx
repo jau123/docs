@@ -7,7 +7,7 @@ description: "通过远程 OAuth 与 Streamable HTTP 连接 MeiGen。"
   按客户端查看 [ChatGPT](/zh/mcp/overview#chatgpt) · [Muse](#muse) · [Grok Bot](#grok-bot) · [Claude](#claude) · [OpenClaw](#openclaw) · [Codex](#codex)。
 </Tip>
 
-常规 **Streamable HTTP** 连接请复制下方服务器地址。[Muse](#muse) 通过域名连接。
+常规 **Streamable HTTP** 连接请复制下方服务器地址。使用 [Muse](#muse) 时，请复制下方的对话指令。
 
 ```text
 https://www.meigen.ai/api/mcp
@@ -25,19 +25,19 @@ https://www.meigen.ai/api/mcp
 
 ### Muse
 
-1. 在 Muse 对话里发送这句话。
+1. 在 Muse 新对话里粘贴这条指令，添加只读连接器。已连接 **MeiGen Read** 可跳过安装。
 
 ```text
-请通过 Poppy 直接登录 www.meigen.ai，以只读方式连接 MeiGen。已有连接就复用，否则请显示登录卡片。连接后停下。
+Add a separate custom MCP connector named MeiGen Read at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and only meigen:read. Show the secure sign-in card. Stop after connecting.
 ```
 
-2. 打开登录卡片，登录 MeiGen，确认只读权限。已连接可跳过这一步。
+2. 在 **MeiGen Read** 卡片上点击**连接**，在确认框里再点一次**连接**。登录 MeiGen，核对**查询积分余额和请求结果**。展开**权限和数据使用详情**，确认只有“查询你的积分余额、生成请求及结果”这一项后再批准。
 
-可以试着说**“给我看三张 MeiGen 精选图片。”** 如需确认账号是否连通，参见[首次验证](#首次验证)。
+请 Muse 展示三张 MeiGen 精选图片可检查公开访问。如需验证账号，可让它通过 **MeiGen Read** 查询一次已购积分，这会把余额提供给 Muse。两种检查都不扣积分。一次查询可能出现多次确认。请逐次核对，仅对本次 MeiGen Read 查询及时点**允许一次**。
 
-Poppy 连接支持浏览精选或相似图片、查看作品、列出模型、查询购买积分、预估费用和按 ID 查看已有任务。暂不支持关键词搜索、上传或生成。下文的付费创作步骤适用于普通连接。
+这个自定义连接器通过 OAuth 自动注册，已在 Muse 网页版验证。若出现客户端 ID 输入框或报错，请取消，将报错文字、Muse 版本、尝试时间和时区发给 [MeiGen 支持](mailto:support@meigen.ai)。请勿发送登录链接或凭证。
 
-如果表单要求填写客户端 ID、密钥或 API Key，先取消，提醒 Muse 使用上方指令中的域名。若仍没有登录卡片，请把报错文字和应用版本发给 [MeiGen 支持](mailto:support@meigen.ai)。请勿发送登录链接或凭证。
+支持 **Poppy** 的客户端另可通过 `www.meigen.ai` 发现只读服务。发现服务后仍需授权才能读取账号信息。Poppy 只读服务和上述 **MeiGen Read** 授权均不支持上传和生成。
 
 ### Grok Bot
 

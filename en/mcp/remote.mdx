@@ -7,7 +7,7 @@ description: "Connect MeiGen through remote OAuth and Streamable HTTP."
   Jump to [ChatGPT](/en/mcp/overview#chatgpt), [Muse](#muse), [Grok Bot](#grok-bot), [Claude](#claude), [OpenClaw](#openclaw) or [Codex](#codex).
 </Tip>
 
-For a standard **Streamable HTTP** connection, copy this server URL. [Muse](#muse) uses the domain instead.
+For a standard **Streamable HTTP** connection, copy this server URL. For [Muse](#muse), copy the chat message below.
 
 ```text
 https://www.meigen.ai/api/mcp
@@ -25,19 +25,19 @@ Renewable access expires 30 days after the initial token exchange or the last su
 
 ### Muse
 
-1. Send this message in your Muse chat.
+1. To add a read-only connector, paste this into a new Muse chat. If **MeiGen Read** is already connected, skip setup.
 
 ```text
-Connect to MeiGen at www.meigen.ai using Poppy Direct Sign-In for read-only access. Reuse an existing connection or show me the sign-in card. Stop after connecting.
+Add a separate custom MCP connector named MeiGen Read at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and only meigen:read. Show the secure sign-in card. Stop after connecting.
 ```
 
-2. Open the sign-in card, sign in to MeiGen and approve read-only access. If you are already connected, skip this step.
+2. Tap **Connect** on the **MeiGen Read** card and again in the confirmation. Sign in to MeiGen and look for **Read credit balance and results**. Open **Permission and data-use details**. Approve only if the sole permission is to read your credit balance and check generation requests and results.
 
-Try **“Show me three featured images from MeiGen.”** For an optional account check, see [First successful check](#first-successful-check).
+To check public access, ask Muse to show three featured images from MeiGen. To check account access, ask it to use **MeiGen Read** to check your purchased credits once. This shares your balance with Muse. Neither check spends credits. Muse can ask several times during a single check. Choose **Allow once** promptly for each matching request.
 
-Poppy supports browsing featured or related images, opening a gallery item, listing models, checking purchased credits, quoting a generation and looking up a task by ID. It does not support keyword search, uploads or generation. The billing and creation instructions below apply to the standard connection.
+This custom connector uses OAuth with automatic registration. The setup was tested in Muse on the web. If a client ID field or an error appears, cancel and send the error text, Muse version, time and time zone to [MeiGen support](mailto:support@meigen.ai). Keep sign-in links and credentials private.
 
-If a form asks for a client ID, secret or API key, cancel it. Ask Muse to use the domain in the message above. If no sign-in card appears, share the error text and app version with [MeiGen support](mailto:support@meigen.ai). Keep sign-in links and credentials private.
+**Poppy discovery** is separate. Compatible agents can discover the read-only service at `www.meigen.ai`. Discovery alone does not sign you in. Neither this read-only service nor the **MeiGen Read** permissions allow uploads or generation.
 
 ### Grok Bot
 
