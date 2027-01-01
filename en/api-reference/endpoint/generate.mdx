@@ -126,7 +126,7 @@ With a regular API key, mix URLs, raw Base64 and data URIs (`data:image/png;base
 </ParamField>
 
 <ParamField body="imageQuotedCredits" type="integer">
-  Maximum credits the user has approved per standard still image, including preset resolutions. Requires a stable `idempotencyKey`. A request within this limit can start generation immediately.
+  The maximum credits the user has approved for one image without masks or markup. This also covers GPT Image 2.6 GIF and SVG presets. Use a stable `idempotencyKey`. A request within the limit can start immediately. If the price cannot be verified, generation does not start.
 
   On `422 image_credit_limit_exceeded`, generation has not started. Show `required` to the user. Only after approval, raise `imageQuotedCredits` and submit with a **new** `idempotencyKey`.
 </ParamField>

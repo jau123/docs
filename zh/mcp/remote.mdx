@@ -233,7 +233,9 @@ openclaw mcp login meigen
 
 使用自动比例时省略 `aspectRatio`。在提示词里保留用户对横竖方向、最终像素和生成档位的要求。仅支持预设比例的模型请按目录选择可用档位。
 
-例如，用户要“竖版海报，最终导出 1080×1920 像素”。若模型提供 `capabilities.imageOutput.customSize`，且输出为无蒙版、无标注的 PNG，调用 `generate_image` 时同时传 `outputSize: "1080x1920"`。先保存 UUID `requestId`。可用 `imageQuotedCredits` 限制每张静态图的最高积分。
+例如，用户要“竖版海报，最终导出 1080×1920 像素”。若模型提供 `capabilities.imageOutput.customSize`，且输出为无蒙版、无标注的 PNG，调用 `generate_image` 时同时传 `outputSize: "1080x1920"`。
+
+生成无蒙版、无标注的单张图片时，先保存 UUID `requestId`，再用 `imageQuotedCredits` 限制最高积分。GPT Image 2.6 的 GIF 和 SVG 也支持这个上限。GIF 查价时，向 `preview_generation` 传入计费档位 `resolution: "512"` 和所选的 `quality`。调用 `generate_image` 时省略 `resolution`，用 `gifOptions.frameSize` 设置帧尺寸。
 
 保留已授权的 `resolution` 和 `quality`。如果用户明确要求先用 2K 生成，再导出指定像素，把这两个要求都写进提示词。需要预览时，沿用相同的 `outputSize`，用 `requestedResolution: "2K"` 比价。按预览返回的档位估价。指定的像素可能在较低档就能满足，也可能需要更高档。只返回档位的预览不能保证交付尺寸。素材尺寸、画面文字、套用的模板和“4K 质感”都不代表用户同意升档。
 

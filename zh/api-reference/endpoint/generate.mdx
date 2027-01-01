@@ -123,7 +123,7 @@ POST /api/generate/v2
 </ParamField>
 
 <ParamField body="imageQuotedCredits" type="integer">
-  用户已同意为每张普通静态图支付的最高积分，可与预设分辨率一起使用。需要固定的 `idempotencyKey`。报价未超出授权时，请求可以直接开始生成。
+  用户同意为单张图片支付的最高积分，适用于无蒙版、无标注的生成请求，包括 GPT Image 2.6 的 GIF 和 SVG 预设。使用固定的 `idempotencyKey`。报价在上限内时可直接生成，无法确认价格时不会启动任务。
 
   收到 `422 image_credit_limit_exceeded` 时，任务尚未开始。先展示 `required`，用户同意后才能提高 `imageQuotedCredits` 并用**新的** `idempotencyKey` 提交。
 </ParamField>

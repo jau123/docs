@@ -233,7 +233,9 @@ With remote OAuth, `documentUrl` must be hosted on `https://images.meigen.ai`, a
 
 For Auto, omit `aspectRatio`. Keep the requested orientation, final dimensions and any explicit generation tier in the prompt. Use listed sizes on preset-only models.
 
-For example, keep “Portrait poster, export at 1080×1920 pixels” in the prompt. If the model lists `capabilities.imageOutput.customSize` and the request is for a PNG without masks or markup, also pass `outputSize: "1080x1920"` to `generate_image`. Save a UUID `requestId` first. To cap spending per still image, set `imageQuotedCredits`.
+For example, keep “Portrait poster, export at 1080×1920 pixels” in the prompt. If the model lists `capabilities.imageOutput.customSize` and the request is for a PNG without masks or markup, also pass `outputSize: "1080x1920"` to `generate_image`.
+
+To cap spending for a single image without masks or markup, save a UUID `requestId` and set `imageQuotedCredits`. This also works for GPT Image 2.6 GIF and SVG. For GIF, use `resolution: "512"` in `preview_generation` to price the selected `quality`. In `generate_image`, omit `resolution` and set the frame size with `gifOptions.frameSize`.
 
 Keep the authorized `resolution` and `quality`. If the user asks to generate at 2K before exporting, preserve both requirements in the prompt. When a preview is needed, pass the same `outputSize` and compare tiers with `requestedResolution: "2K"`. Use the returned tier for the estimate. The exact dimensions may fit a lower tier or require a higher one. A tier-only preview cannot confirm file dimensions. Reference sizes, depicted text, copied examples and “4K style” do not authorize upgrades.
 
