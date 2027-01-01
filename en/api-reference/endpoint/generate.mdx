@@ -175,7 +175,7 @@ With a regular API key, mix URLs, raw Base64 and data URIs (`data:image/png;base
 
   For Muse Video 2.0, use one first frame with a prompt. Omit content images, reference videos and audio in this mode.
 
-  For HeyGen, send one first frame without other references or characters. For Seedance, send up to two frames in first, last order. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. Structured fields take precedence over the legacy `referenceImages` / `referenceMode` pair.
+  For HeyGen, send one first frame without other references or characters. For Seedance, send up to two frames in first, last order. For exact frame control, send frame images without other reference media. In a REST request that combines frame images with content references, the frame images guide the opening and closing compositions. In MCP, choose either endpoint frames or content references. For API key requests, a nonempty `frameReferenceImages` or `contentReferenceImages` list takes precedence over `referenceImages` and `referenceMode`. If both lists are omitted or empty, the API uses the legacy fields.
 
   Veo accepts optional endpoint frames in order. Send one image for the first frame or two images for the first and last frames. If Veo lists Lite, only Fast (`fast`) and Standard (`pro`) accept frames. Use publicly accessible HTTPS URLs for JPEG or PNG files, or inline JPEG/PNG data. Omit content images, saved characters, reference video, and reference audio.
 </ParamField>

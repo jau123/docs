@@ -172,7 +172,7 @@ POST /api/generate/v2
 
   Muse Video 2.0 可使用一张首帧图配合提示词生成视频。此模式请省略内容图、参考视频和音频。
 
-  HeyGen 在此仅接受 1 张首帧，首帧模式与内容图、视频、音频及角色互斥。Seedance 可选传入最多 2 张，顺序为首帧、尾帧。需要精确控制首尾帧时，请只传首尾帧图。REST 请求同时传入首尾帧图与内容参考时，首尾帧图用于引导起止构图。MCP 中请选择首尾帧模式或内容参考模式。结构化字段优先于旧的 `referenceImages` / `referenceMode` 组合。
+  HeyGen 在此仅接受 1 张首帧，首帧模式与内容图、视频、音频及角色互斥。Seedance 可选传入最多 2 张，顺序为首帧、尾帧。需要精确控制首尾帧时，请只传首尾帧图。REST 请求同时传入首尾帧图与内容参考时，首尾帧图用于引导起止构图。MCP 中请选择首尾帧模式或内容参考模式。使用 API Key 时，只要 `frameReferenceImages` 或 `contentReferenceImages` 中有图，就以这两个分组为准。两组都未传或为空时，沿用 `referenceImages` 和 `referenceMode`。
 
   Veo 可按顺序传入首尾帧。传一张时用作首帧，传两张时分别用作首帧和尾帧。如果 Veo 提供 Lite，只有 Fast（`fast`）和 Standard（`pro`）接受帧图片。请使用 JPEG 或 PNG 图片的公开 HTTPS 地址，或内联 JPEG/PNG 数据。请省略内容参考图、已保存角色、参考视频与参考音频。
 </ParamField>
