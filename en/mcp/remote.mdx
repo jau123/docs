@@ -4,10 +4,10 @@ description: "Connect MeiGen through remote OAuth and Streamable HTTP."
 ---
 
 <Tip>
-  Using ChatGPT? Install [MeiGen from the official ChatGPT store](/en/mcp/overview#chatgpt). The guide below covers manual MCP connections.
+  Jump to [ChatGPT](/en/mcp/overview#chatgpt), [Muse](#muse), [Grok Bot](#grok-bot), [Claude](#claude), [OpenClaw](#openclaw) or [Codex](#codex).
 </Tip>
 
-Connect a host that supports **Streamable HTTP** to:
+For a standard **Streamable HTTP** connection, copy this server URL. [Muse](#muse) uses the domain instead.
 
 ```text
 https://www.meigen.ai/api/mcp
@@ -19,9 +19,42 @@ Native HTTP connects directly. For a host that launches MCP over stdio, use the 
 
 For clients supporting Streamable HTTP and OAuth, add the server URL above, choose **Connect / Authenticate**, then sign in to MeiGen in your browser and approve the requested permissions. No API key or shared client secret is needed. Clients identify themselves through public client metadata (CIMD) or dynamic registration (DCR). This flow supports public-client authentication (`none`) with S256 PKCE.
 
-Check the app name, client identifier and return address on the consent page. Self-registered names are not verified by MeiGen. Authorization lasts up to 30 days and can be revoked in [Connected apps](https://www.meigen.ai/oauth/connections). Paid calls use purchased credits only, never daily free credits or Web free attempts.
+Review the app name, client ID, return address, permissions and expiry on MeiGen's consent page. The client supplies the ID shown here. MeiGen does not verify self-registered app names.
+
+Renewable access expires 30 days after the initial token exchange or the last successful refresh, whichever is later. It always expires within 180 days of approval. Revoke access anytime in [Connected apps](https://www.meigen.ai/oauth/connections). Paid calls use purchased credits only. Daily free credits and free website attempts do not apply.
+
+### Muse
+
+1. Send this message in your Muse chat.
+
+```text
+Connect to MeiGen at www.meigen.ai using Poppy Direct Sign-In for read-only access. Reuse an existing connection or show me the sign-in card. Stop after connecting.
+```
+
+2. Open the sign-in card, sign in to MeiGen and approve read-only access. If you are already connected, skip this step.
+
+Try **“Show me three featured images from MeiGen.”** For an optional account check, see [First successful check](#first-successful-check).
+
+Poppy supports browsing featured or related images, opening a gallery item, listing models, checking purchased credits, quoting a generation and looking up a task by ID. It does not support keyword search, uploads or generation. The billing and creation instructions below apply to the standard connection.
+
+If a form asks for a client ID, secret or API key, cancel it. Ask Muse to use the domain in the message above. If no sign-in card appears, share the error text and app version with [MeiGen support](mailto:support@meigen.ai). Keep sign-in links and credentials private.
+
+### Grok Bot
+
+1. In the Grok Bot desktop app, open **Connect apps** and choose **Add a custom connector** at the bottom.
+2. Name it **MeiGen**, keep **Remote HTTPS** selected and paste the server URL below. Leave HTTP headers and Client ID blank.
+
+```text
+https://www.meigen.ai/api/mcp
+```
+
+3. Select **Add plugin** and then **Connect**. Sign in to MeiGen and approve access. In your next message, ask Grok Bot to list MeiGen models.
+
+Already added MeiGen? Open the existing connector and select **Connect** if needed. See [Grok Bot’s connection guide](https://docs.grok.com/grok-bot/computer-and-apps).
 
 ### Codex
+
+For a new connection, run the first command. If sign-in opens automatically, complete it in your browser. Use the second command only if you still need to sign in.
 
 ```bash
 codex mcp add meigen --url https://www.meigen.ai/api/mcp
@@ -32,11 +65,24 @@ Use the same URL in Codex desktop/IDE MCP settings and complete the login flow. 
 
 ### Claude
 
+**Web and desktop**
+
+1. Open [Connectors](https://claude.ai/customize/connectors) and choose **+ Add → Add custom connector**.
+2. Paste `https://www.meigen.ai/api/mcp` and select **Continue**. Check the name is **MeiGen** and keep **OAuth**. If prompted, choose Claude's OAuth client or automatic registration.
+3. Select **Add → Connect**, sign in to MeiGen and enable the connector in your chat.
+
+On Team or Enterprise, an administrator may need to add the connector first. See [Claude's custom connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+**Claude Code**
+
+Run these commands in the project where you want to use MeiGen. For an existing OAuth entry, skip the first command.
+
 ```bash
 claude mcp add --transport http meigen https://www.meigen.ai/api/mcp
+claude mcp login meigen
 ```
 
-In Claude Code, open `/mcp`, select MeiGen and authenticate. See the [official Claude guide](https://code.claude.com/docs/en/mcp). No preconfigured MeiGen client ID is required for automatic registration.
+Approve access in the browser. Open `/mcp` to check the connection or to sign in on versions without the login command. See the [Claude Code guide](https://code.claude.com/docs/en/mcp).
 
 ### OpenClaw
 
@@ -55,7 +101,7 @@ openclaw mcp login meigen
 
 Complete the browser consent yourself. OpenClaw login needs a saved `mcp.servers.meigen` entry even when the plugin supplies the server; the saved entry overrides the bundle default without duplicating tools. If `meigen` exists, `add` refuses to overwrite it. Reuse a matching OAuth connection; do not blindly run `mcp set`.
 
-Run `openclaw mcp doctor meigen --probe`, then ask MeiGen to list the available Skills and their prices.
+Run `openclaw mcp doctor meigen --probe`, then ask OpenClaw to list MeiGen models in a new chat.
 
 <Note>
   ClawHub plugin 4.0 changes the default from legacy local stdio to remote OAuth. Back up your existing configuration before updating. Saved local, wrapper or BYOK entries are not migrated and still override the default. Choose whether to retain local capabilities or deliberately replace the active entry with OAuth; preserve old credentials privately and keep one active MeiGen connection. Remote MCP cannot directly read local files and does not offer local preferences, prompt enhancement or BYOK. [Legacy compatibility](/en/mcp/setup).
@@ -122,7 +168,15 @@ Lists return `promptExcerpt` (at most 500 Unicode code points), `promptLength` a
 
 ## First successful check
 
-Reconnect, then ask: **“List MeiGen's available Skills and current prices.”** Verify that an actual tool call succeeds; registration alone is not connection proof. It does not generate or spend credits. Then supply the required material and request one of the [five workflows](/en/api-reference/skills/overview). Skills return after submission and use `check_skill`; generic generation recovery uses `check_generation`.
+To verify **account access**, you can use the message below. This free read requires `meigen:read`. The assistant receives your purchased credit balance even if it doesn't display it.
+
+```text
+Use my existing MeiGen connection to call get_credit_balance once. Report only success or failure. Do not show my balance, reconnect or spend credits.
+```
+
+To check **public tools** without sharing your balance, ask **“List available MeiGen models.”** This calls `list_models` for free and can succeed even when signed out.
+
+After submitting a [workflow](/en/api-reference/skills/overview), check its status with `check_skill`. Use `check_generation` for image or video generation.
 
 ### Gallery search
 

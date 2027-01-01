@@ -4,10 +4,10 @@ description: "通过远程 OAuth 与 Streamable HTTP 连接 MeiGen。"
 ---
 
 <Tip>
-  使用 ChatGPT？请按[官方商店插件安装指引](/zh/mcp/overview#chatgpt)连接 MeiGen。下方内容适用于手动配置 MCP 的客户端。
+  按客户端查看 [ChatGPT](/zh/mcp/overview#chatgpt) · [Muse](#muse) · [Grok Bot](#grok-bot) · [Claude](#claude) · [OpenClaw](#openclaw) · [Codex](#codex)。
 </Tip>
 
-支持 **Streamable HTTP** 的宿主连接以下地址：
+常规 **Streamable HTTP** 连接请复制下方服务器地址。[Muse](#muse) 通过域名连接。
 
 ```text
 https://www.meigen.ai/api/mcp
@@ -19,9 +19,42 @@ https://www.meigen.ai/api/mcp
 
 客户端支持 Streamable HTTP 和 OAuth 时，添加上方服务地址，选择**连接／认证**，在浏览器登录 MeiGen 并确认权限即可，无需复制 API Key 或申请共享客户端密钥。客户端通过公开身份资料（CIMD）或动态注册（DCR）接入。通用流程支持公开客户端认证（`none`）和 S256 PKCE。
 
-授权时核对应用名、客户端标识和返回地址；自行注册的名称未经 MeiGen 认证。授权最长 30 天，可以随时在[已连接应用](https://www.meigen.ai/oauth/connections)中撤销。付费调用仅使用已购积分，不使用每日免费积分或 Web 免费次数。
+请在 MeiGen 授权页核对应用名、客户端 ID、返回地址、权限和有效期。这里显示的 ID 由客户端提供，无需手填。自行注册的应用名未经 MeiGen 认证。
+
+可续期授权从首次换取令牌或上次成功刷新起算，有效期为 30 天，最迟在同意授权 180 天后到期。可随时在[已连接应用](https://www.meigen.ai/oauth/connections)中撤销。付费调用仅使用已购积分，不使用每日免费积分或网页端免费次数。
+
+### Muse
+
+1. 在 Muse 对话里发送这句话。
+
+```text
+请通过 Poppy 直接登录 www.meigen.ai，以只读方式连接 MeiGen。已有连接就复用，否则请显示登录卡片。连接后停下。
+```
+
+2. 打开登录卡片，登录 MeiGen，确认只读权限。已连接可跳过这一步。
+
+可以试着说**“给我看三张 MeiGen 精选图片。”** 如需确认账号是否连通，参见[首次验证](#首次验证)。
+
+Poppy 连接支持浏览精选或相似图片、查看作品、列出模型、查询购买积分、预估费用和按 ID 查看已有任务。暂不支持关键词搜索、上传或生成。下文的付费创作步骤适用于普通连接。
+
+如果表单要求填写客户端 ID、密钥或 API Key，先取消，提醒 Muse 使用上方指令中的域名。若仍没有登录卡片，请把报错文字和应用版本发给 [MeiGen 支持](mailto:support@meigen.ai)。请勿发送登录链接或凭证。
+
+### Grok Bot
+
+1. 在 Grok Bot 桌面端打开**连接应用（Connect apps）**，滑到列表底部，选择**添加自定义连接器（Add a custom connector）**。
+2. 名称填 **MeiGen**，类型保留 **Remote HTTPS**，在服务器地址栏粘贴下方链接。HTTP 请求头和 Client ID 留空。
+
+```text
+https://www.meigen.ai/api/mcp
+```
+
+3. 点击 **Add plugin**，再点 **Connect**，登录 MeiGen 并授权。在下一条消息里让 Grok Bot 列出 MeiGen 模型。
+
+已经添加过 MeiGen 时，直接打开已有连接器，按需点击 **Connect**。详见 [Grok Bot 连接说明](https://docs.grok.com/grok-bot/computer-and-apps)。
 
 ### Codex
+
+新增连接时先运行第一条命令。若浏览器自动打开授权页，完成登录即可。仅在需要单独登录时运行第二条。
 
 ```bash
 codex mcp add meigen --url https://www.meigen.ai/api/mcp
@@ -32,11 +65,24 @@ Codex 桌面端／IDE 在 MCP 设置中填写同一地址，再完成登录。�
 
 ### Claude
 
+**网页版和桌面端**
+
+1. 打开 [Connectors](https://claude.ai/customize/connectors)，选择 **+ Add → Add custom connector**。
+2. 粘贴 `https://www.meigen.ai/api/mcp`，点击 **Continue**。确认名称为 **MeiGen**，保留 **OAuth**。若询问客户端身份，选择 Claude 自带的 OAuth 客户端或自动注册。
+3. 点击 **Add → Connect**，登录 MeiGen，在对话中启用连接器。
+
+团队版或企业版可能需要管理员先添加连接器。详见 [Claude 自定义连接器说明](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)。
+
+**Claude Code**
+
+在要使用 MeiGen 的项目目录中运行以下命令。已有 OAuth 配置时跳过第一条。
+
 ```bash
 claude mcp add --transport http meigen https://www.meigen.ai/api/mcp
+claude mcp login meigen
 ```
 
-在 Claude Code 中打开 `/mcp`，选择 MeiGen 并登录。详见 [Claude 官方说明](https://code.claude.com/docs/en/mcp)。自动注册不需要预先配置 MeiGen 客户端 ID。
+浏览器中确认授权后，可在 Claude Code 的 `/mcp` 中查看连接。没有登录命令的旧版本也可以在这里选择 MeiGen 登录。详见 [Claude Code 官方说明](https://code.claude.com/docs/en/mcp)。
 
 ### OpenClaw
 
@@ -122,7 +168,15 @@ openclaw mcp login meigen
 
 ## 首次验证
 
-重连后询问：**“列出 MeiGen 当前可用的 Skills 和价格。”**确认真实工具调用成功；仅保存配置不能证明连接成功。这不会生成或扣点。然后提供实际材料，选择[五项工作流](/zh/api-reference/skills/overview)之一。Skills 提交后用 `check_skill` 查询；通用生成用 `check_generation` 恢复。
+如需**验证账号连接**，可以发送下面的指令。该查询需要 `meigen:read` 权限，不扣积分。即使聊天里不显示余额，助手也会读取已购积分余额。
+
+```text
+请复用已有的 MeiGen 连接，只调用一次 get_credit_balance。只告诉我是否成功，不要显示余额、重新连接或花费积分。
+```
+
+**只检查公开工具**时，可以说“列出 MeiGen 可用的模型。”这会免费调用 `list_models`，无需分享余额。未登录也能成功。
+
+提交[工作流](/zh/api-reference/skills/overview)后用 `check_skill` 查询进度。通用图片或视频任务用 `check_generation` 查询。
 
 ### 画廊搜索
 

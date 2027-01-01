@@ -3,17 +3,23 @@ title: "MCP Server Overview"
 description: "Connect AI assistants to image and video generation, gallery search, and local workflows."
 ---
 
-Use MeiGen in ChatGPT or [connect your MCP client](/en/mcp/remote). For a stdio-only host or an existing BYOK integration, see [npm setup](/en/mcp/setup).
+Choose the [ChatGPT plugin](#chatgpt), [Grok Bot connector](/en/mcp/remote#grok-bot), [read-only Muse connection](/en/mcp/remote#muse) or [another MCP client](/en/mcp/remote). For stdio-only hosts and existing BYOK integrations, see [npm setup](/en/mcp/setup).
 
 ## ChatGPT
 
 1. Open [MeiGen in the official ChatGPT store](https://chatgpt.com/plugins/plugin_asdk_app_6ab66d24f56481919361b6c33f7c1928) and select **Install**.
-2. Sign in to your MeiGen account and complete the connection. No API key or Node.js is needed.
-3. Select or mention **MeiGen** in a conversation, then ask it to find inspiration or create an image or video.
+2. Select **Connect**, sign in to MeiGen and approve access.
+3. Select MeiGen or mention **@MeiGen** in a conversation, then ask it to find inspiration or create an image or video.
 
 Search the gallery with `search_gallery`. Search uses the account’s search allowance. Image and video generation use purchased credits. Check the available models and prices with `list_models` before generating.
 
 For available tools and permissions, see [the tool reference](/en/mcp/remote#tools). For a cutout, poster or other image workflow, get the required materials and price with `list_skills`. See [Skills inputs](/en/api-reference/skills/overview), [video drafts](/en/mcp/drafts) and [recovering a request](/en/mcp/composable-workflows).
+
+## Creative guides and image tools
+
+Start with **Create with MeiGen** for inspiration, a single image or video, a quote or task recovery. Choose **Remix** to adapt a reference, **Series** for a coordinated set, **Director** for shots, **Marketing** for commercial stills and **Motion** for loops or timed edits. Precise edits require a capable host.
+
+Clients with the MCP Skills extension discover guides through `skills/list`. You can also install individual guides from the [public repository](https://github.com/jau123/MeiGen-AI-Design-MCP/tree/main/skills). For current inputs and prices for the five image tools, use `list_skills`. These paid tools are unavailable on the read-only Muse connection.
 
 ## GIF, SVG and image editing
 
