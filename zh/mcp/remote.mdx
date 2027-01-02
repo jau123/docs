@@ -23,21 +23,23 @@ https://www.meigen.ai/api/mcp
 
 可续期授权从首次换取令牌或上次成功刷新起算，有效期为 30 天，最迟在同意授权 180 天后到期。可随时在[已连接应用](https://www.meigen.ai/oauth/connections)中撤销。付费调用仅使用已购积分，不使用每日免费积分或网页端免费次数。
 
+首次连接时，一次授权即可搜索灵感、上传参考素材、生成图片和视频、使用图片工具并查询结果。已有只读连接需要重新授权才能创作。登录本身不扣积分。付费前请确认任务和总价，已批准的任务在预算内无需反复确认。客户端可能另行询问是否允许调用工具。
+
 ### Muse
 
-1. 在 Muse 新对话里粘贴这条指令，添加只读连接器。已连接 **MeiGen Read** 可跳过安装。
+1. 在 Muse 新对话里粘贴以下指令。
 
 ```text
-Add a separate custom MCP connector named MeiGen Read at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and only meigen:read. Show the secure sign-in card. Stop after connecting.
+Add MeiGen Create as a custom MCP connector at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and scope "meigen:read meigen:generate meigen:upload meigen:search meigen:skills:read meigen:skills:write". Show the secure sign-in card and stop after connecting.
 ```
 
-2. 在 **MeiGen Read** 卡片上点击**连接**，在确认框里再点一次**连接**。登录 MeiGen，核对**查询积分余额和请求结果**。展开**权限和数据使用详情**，确认只有“查询你的积分余额、生成请求及结果”这一项后再批准。
+2. 在 **MeiGen Create** 卡片上点**连接**，按提示登录 MeiGen，核对并批准创作权限。
 
-请 Muse 展示三张 MeiGen 精选图片可检查公开访问。如需验证账号，可让它通过 **MeiGen Read** 查询一次已购积分，这会把余额提供给 Muse。两种检查都不扣积分。一次查询可能出现多次确认。请逐次核对，仅对本次 MeiGen Read 查询及时点**允许一次**。
+已连接 **MeiGen Read** 的用户可以保留原连接，创作时选择 **MeiGen Create**。只想查询余额和结果时，将指令中引号内的权限改为 `meigen:read`，并将名称改为 **MeiGen Read**。可让 Muse 查询一次已购积分来验证登录，不消耗积分。
 
-这个自定义连接器通过 OAuth 自动注册，已在 Muse 网页版验证。若出现客户端 ID 输入框或报错，请取消，将报错文字、Muse 版本、尝试时间和时区发给 [MeiGen 支持](mailto:support@meigen.ai)。请勿发送登录链接或凭证。
+如果界面要求填写客户端 ID 或报错，请取消并将错误文字、Muse 版本、时间和时区发给 [MeiGen 支持](mailto:support@meigen.ai)。请勿发送登录链接或凭证。
 
-支持 **Poppy** 的客户端另可通过 `www.meigen.ai` 发现只读服务。发现服务后仍需授权才能读取账号信息。Poppy 只读服务和上述 **MeiGen Read** 授权均不支持上传和生成。
+支持 **Poppy** 的客户端也能通过 `www.meigen.ai` 发现 MeiGen。选择创作权限并登录后即可使用创作工具。只申请 `meigen:read` 会保留只读访问。
 
 ### Grok Bot
 
@@ -62,6 +64,12 @@ codex mcp login meigen
 ```
 
 Codex 桌面端／IDE 在 MCP 设置中填写同一地址，再完成登录。复用已有条目，切换为 OAuth 时移除固定 Authorization 请求头或 `bearer_token_env_var`，保留其他服务。详见 [Codex 官方说明](https://developers.openai.com/codex/mcp)。
+
+仅当已有 Codex 连接只有读取权限时，可用以下命令重新申请创作权限。
+
+```bash
+codex mcp login meigen --scopes meigen:read,meigen:generate,meigen:upload,meigen:search,meigen:skills:read,meigen:skills:write
+```
 
 ### Claude
 

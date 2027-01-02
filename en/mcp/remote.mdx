@@ -23,21 +23,23 @@ Review the app name, client ID, return address, permissions and expiry on MeiGen
 
 Renewable access expires 30 days after the initial token exchange or the last successful refresh, whichever is later. It always expires within 180 days of approval. Revoke access anytime in [Connected apps](https://www.meigen.ai/oauth/connections). Paid calls use purchased credits only. Daily free credits and free website attempts do not apply.
 
+Approve creation access once to search, upload references, generate images and videos, use image tools and check results. Reconnect to upgrade an existing read-only grant. Connecting costs no credits. Approve a paid task and its total cost before it starts. An approved batch can continue within its budget. Your client may also ask before running tools.
+
 ### Muse
 
-1. To add a read-only connector, paste this into a new Muse chat. If **MeiGen Read** is already connected, skip setup.
+1. Paste this into a new Muse chat.
 
 ```text
-Add a separate custom MCP connector named MeiGen Read at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and only meigen:read. Show the secure sign-in card. Stop after connecting.
+Add MeiGen Create as a custom MCP connector at https://www.meigen.ai/api/mcp. Use OAuth with PKCE S256, automatic client registration at https://www.meigen.ai/api/oauth/register, token auth none, and scope "meigen:read meigen:generate meigen:upload meigen:search meigen:skills:read meigen:skills:write". Show the secure sign-in card and stop after connecting.
 ```
 
-2. Tap **Connect** on the **MeiGen Read** card and again in the confirmation. Sign in to MeiGen and look for **Read credit balance and results**. Open **Permission and data-use details**. Approve only if the sole permission is to read your credit balance and check generation requests and results.
+2. Select **Connect** on the **MeiGen Create** card. Follow the prompts, sign in to MeiGen and approve creation access.
 
-To check public access, ask Muse to show three featured images from MeiGen. To check account access, ask it to use **MeiGen Read** to check your purchased credits once. This shares your balance with Muse. Neither check spends credits. Muse can ask several times during a single check. Choose **Allow once** promptly for each matching request.
+Already connected to **MeiGen Read**? Keep it and select **MeiGen Create** for new work. For read-only access, replace the quoted scopes with `meigen:read` and name the connector **MeiGen Read**. You can ask Muse to check your purchased balance once at no cost.
 
-This custom connector uses OAuth with automatic registration. The setup was tested in Muse on the web. If a client ID field or an error appears, cancel and send the error text, Muse version, time and time zone to [MeiGen support](mailto:support@meigen.ai). Keep sign-in links and credentials private.
+If prompted for a client ID or you see an error, cancel and send the error text, Muse version, time and time zone to [MeiGen support](mailto:support@meigen.ai). Keep sign-in links and credentials private.
 
-**Poppy discovery** is separate. Compatible agents can discover the read-only service at `www.meigen.ai`. Discovery alone does not sign you in. Neither this read-only service nor the **MeiGen Read** permissions allow uploads or generation.
+Clients that support **Poppy** can discover MeiGen at `www.meigen.ai`. Sign in with creation permissions to use the creative tools. Request only `meigen:read` for read-only access.
 
 ### Grok Bot
 
@@ -62,6 +64,12 @@ codex mcp login meigen
 ```
 
 Use the same URL in Codex desktop/IDE MCP settings and complete the login flow. Reuse an existing entry; remove a fixed Authorization header or `bearer_token_env_var` when switching that entry to OAuth. Keep other servers. See the [official Codex guide](https://developers.openai.com/codex/mcp).
+
+If your existing Codex connection is read-only, request creation access with this command.
+
+```bash
+codex mcp login meigen --scopes meigen:read,meigen:generate,meigen:upload,meigen:search,meigen:skills:read,meigen:skills:write
+```
 
 ### Claude
 
